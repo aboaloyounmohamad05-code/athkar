@@ -1,11 +1,16 @@
 package com.athkar.app;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -13,6 +18,39 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
 
     private WebView web;
+    private boolean pageReady = false;
+    private String pendingOpen = null;
+
+    /** الجسر الذي تستخدمه الصفحة لضبط التنبيهات. */
+    private class Bridge {
+        @JavascriptInterface
+        public String getReminders() {
+            return Reminders.toJson(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void setReminder(final String id, final boolean on, final int h, final int m) {
+            if (!"morning".equals(id) && !"evening".equals(id)) return;
+            Reminders.ensureChannel(MainActivity.this);
+            Reminders.set(MainActivity.this, id, on, h, m);
+            if (on) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        askNotificationPermission();
+                    }
+                });
+            }
+        }
+    }
+
+    private void askNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,14 +75,43 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(false);
         s.setTextZoom(100);
 
-        web.setWebViewClient(new WebViewClient());
+        web.addJavascriptInterface(new Bridge(), "AthkarApp");
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                pageReady = true;
+                openPending();
+            }
+        });
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+
+        pendingOpen = getIntent() != null ? getIntent().getStringExtra("open") : null;
 
         if (savedInstanceState != null) {
             web.restoreState(savedInstanceState);
         } else {
             web.loadUrl("file:///android_asset/index.html");
         }
+
+        Reminders.rescheduleAll(this);
+    }
+
+    private void openPending() {
+        if (pendingOpen != null && pageReady) {
+            String m = pendingOpen;
+            pendingOpen = null;
+            if ("morning".equals(m) || "evening".equals(m)) {
+                web.evaluateJavascript("start('" + m + "')", null);
+            }
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        pendingOpen = intent.getStringExtra("open");
+        openPending();
     }
 
     @Override
@@ -56,10 +123,12 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        // إذا كان القارئ مفتوحًا، ارجع للقائمة الرئيسية بدل إغلاق التطبيق
+        // يعود للقائمة الرئيسية من القارئ أو شاشة الإنهاء أو الإعدادات قبل إغلاق التطبيق
         web.evaluateJavascript(
-            "(function(){var r=document.getElementById('reader');var f=document.getElementById('finish');" +
-            "if((r&&r.classList.contains('on'))||(f&&f.classList.contains('on'))){document.getElementById('back').click();return 'handled';}return 'exit';})()",
+            "(function(){var ids=['settings','reader','finish'];" +
+            "for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);" +
+            "if(e&&e.classList.contains('on')){document.getElementById(ids[i]==='settings'?'sback':'back').click();return 'handled';}}" +
+            "return 'exit';})()",
             value -> {
                 if (value == null || !value.contains("handled")) {
                     MainActivity.super.onBackPressed();

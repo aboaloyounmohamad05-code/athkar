@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">أذكار الصباح والمساء</string>
+    <string name="app_name">أذكار المسلم</string>
+    <string name="channel_name">تذكير الأذكار</string>
+    <string name="notif_title_morning">أذكار الصباح</string>
+    <string name="notif_text_morning">حان وقت أذكار الصباح، حصّن يومك بذكر الله</string>
+    <string name="notif_title_evening">أذكار المساء</string>
+    <string name="notif_text_evening">حان وقت أذكار المساء، اختم يومك بذكر الله</string>
 </resources>
