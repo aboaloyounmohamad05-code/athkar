@@ -29,6 +29,35 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void vibrate(int ms) {
+            try {
+                android.os.Vibrator v = (android.os.Vibrator) getSystemService(android.content.Context.VIBRATOR_SERVICE);
+                if (v == null || !v.hasVibrator()) return;
+                long d = Math.max(1, Math.min(200, ms));
+                if (Build.VERSION.SDK_INT >= 26) {
+                    v.vibrate(android.os.VibrationEffect.createOneShot(d, android.os.VibrationEffect.DEFAULT_AMPLITUDE));
+                } else {
+                    v.vibrate(d);
+                }
+            } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public void share(final String text) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType("text/plain");
+                        i.putExtra(Intent.EXTRA_TEXT, text);
+                        startActivity(Intent.createChooser(i, null));
+                    } catch (Exception ignored) { }
+                }
+            });
+        }
+
+        @JavascriptInterface
         public boolean notifEnabled() {
             android.app.NotificationManager nm = getSystemService(android.app.NotificationManager.class);
             return nm != null && nm.areNotificationsEnabled();
@@ -142,10 +171,7 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         // يعود للقائمة الرئيسية من القارئ أو شاشة الإنهاء أو الإعدادات قبل إغلاق التطبيق
         web.evaluateJavascript(
-            "(function(){var ids=['settings','reader','finish'];" +
-            "for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);" +
-            "if(e&&e.classList.contains('on')){document.getElementById(ids[i]==='settings'?'sback':'back').click();return 'handled';}}" +
-            "return 'exit';})()",
+            "(window.__back ? window.__back() : 'exit')",
             value -> {
                 if (value == null || !value.contains("handled")) {
                     MainActivity.super.onBackPressed();
