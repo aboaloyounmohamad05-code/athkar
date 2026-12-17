@@ -302,6 +302,7 @@ body[data-mode="sleep"]{--bg1:#1d1f4f;--bg2:#080a22;--muted:#b7bbe0;--glow:rgba(
     <div class="sstatus" id="sstatus"></div>
     <div class="row">
       <button class="btn primary" id="ssave">حفظ</button>
+      <button class="btn" id="stest">تجربة تنبيه الآن</button>
       <button class="btn" id="sback">رجوع</button>
     </div>
   </div>
@@ -597,11 +598,16 @@ function openSettings(){
     $("on_" + id).checked = !!x.on;
     $("t_" + id).value = pad2(x.h) + ":" + pad2(x.m);
   }
-  $("snote").textContent = hasApp() ? "" : "التنبيهات تعمل داخل تطبيق أندرويد فقط.";
+  $("snote").textContent = hasApp() ? (AthkarApp.notifEnabled() ? "" : "الإشعارات معطّلة لهذا التطبيق في إعدادات الهاتف.") : "التنبيهات تعمل داخل تطبيق أندرويد فقط.";
   $("sstatus").textContent = "";
   show("settings");
 }
 $("gear").addEventListener("click", openSettings);
+$("stest").addEventListener("click", () => {
+  if(!hasApp()){ $("sstatus").textContent = "التجربة تعمل داخل تطبيق أندرويد فقط."; return; }
+  try{ AthkarApp.testNotification(); }catch(e){}
+  setTimeout(() => { $("sstatus").textContent = AthkarApp.notifEnabled() ? "أُرسل تنبيه تجريبي، تحقق من شريط الإشعارات." : "الإشعارات معطّلة لهذا التطبيق: فعّلها من إعدادات الهاتف ← التطبيقات ← أذكار المسلم ← الإشعارات."; }, 700);
+});
 $("sback").addEventListener("click", () => show("home"));
 $("ssave").addEventListener("click", () => {
   const out = {};

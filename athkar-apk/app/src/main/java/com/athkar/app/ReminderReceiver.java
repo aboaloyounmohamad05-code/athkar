@@ -14,7 +14,12 @@ public class ReminderReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent intent) {
         String id = intent.getStringExtra("id");
         if (id == null || !Reminders.isOn(c, id)) return;
+        show(c, id);
+        // جدولة موعد الغد
+        Reminders.schedule(c, id);
+    }
 
+    static void show(Context c, String id) {
         Reminders.ensureChannel(c);
         boolean morning = "morning".equals(id);
 
@@ -41,8 +46,5 @@ public class ReminderReceiver extends BroadcastReceiver {
                 // لم يُمنح إذن الإشعارات
             }
         }
-
-        // جدولة موعد الغد
-        Reminders.schedule(c, id);
     }
 }

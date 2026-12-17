@@ -77,7 +77,10 @@ public class Reminders {
         }
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am != null) {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pending(c, id));
+            Intent showI = new Intent(c, MainActivity.class);
+            PendingIntent show = PendingIntent.getActivity(c, 3, showI,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(cal.getTimeInMillis(), show), pending(c, id));
         }
     }
 

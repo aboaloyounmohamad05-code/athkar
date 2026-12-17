@@ -29,6 +29,23 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean notifEnabled() {
+            android.app.NotificationManager nm = getSystemService(android.app.NotificationManager.class);
+            return nm != null && nm.areNotificationsEnabled();
+        }
+
+        @JavascriptInterface
+        public void testNotification() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    askNotificationPermission();
+                    ReminderReceiver.show(MainActivity.this, "morning");
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void setReminder(final String id, final boolean on, final int h, final int m) {
             if (!"morning".equals(id) && !"evening".equals(id)) return;
             Reminders.ensureChannel(MainActivity.this);
