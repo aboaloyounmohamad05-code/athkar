@@ -12,11 +12,14 @@ public class ReminderReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context c, Intent intent) {
-        String id = intent.getStringExtra("id");
-        if (id == null || !Reminders.isOn(c, id)) return;
-        show(c, id);
-        // جدولة موعد الغد
-        Reminders.schedule(c, id);
+        CrashLog.install(c);
+        try {
+            String id = intent.getStringExtra("id");
+            if (id == null || !Reminders.isOn(c, id)) return;
+            // نجدول موعد الغد أولًا حتى لا ينقطع التنبيه لو فشل العرض
+            Reminders.schedule(c, id);
+            show(c, id);
+        } catch (Exception ignored) { }
     }
 
     static void show(Context c, String id) {

@@ -8,6 +8,7 @@ import android.content.Intent;
 public class BootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent intent) {
-        Reminders.rescheduleAll(c);
+        CrashLog.install(c);
+        try { Reminders.rescheduleAll(c); } catch (Exception ignored) { }
     }
 }

@@ -24,6 +24,37 @@ public class MainActivity extends Activity {
     /** الجسر الذي تستخدمه الصفحة لضبط التنبيهات. */
     private class Bridge {
         @JavascriptInterface
+        public boolean exactAllowed() {
+            return Reminders.canExact(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void openExactSettings() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        if (Build.VERSION.SDK_INT >= 31) {
+                            Intent i = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                    android.net.Uri.parse("package:" + getPackageName()));
+                            startActivity(i);
+                        }
+                    } catch (Exception ignored) { }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String getLastCrash() {
+            return CrashLog.last(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void clearCrash() {
+            CrashLog.clear(MainActivity.this);
+        }
+
+        @JavascriptInterface
         public String getReminders() {
             return Reminders.toJson(MainActivity.this);
         }
@@ -77,8 +108,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setReminder(final String id, final boolean on, final int h, final int m) {
             if (!"morning".equals(id) && !"evening".equals(id)) return;
-            Reminders.ensureChannel(MainActivity.this);
-            Reminders.set(MainActivity.this, id, on, h, m);
+            try {
+                Reminders.ensureChannel(MainActivity.this);
+                Reminders.set(MainActivity.this, id, on, h, m);
+            } catch (Exception ignored) { }
             if (on) {
                 runOnUiThread(new Runnable() {
                     @Override
@@ -101,6 +134,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        CrashLog.install(this);
 
         Window w = getWindow();
         w.setStatusBarColor(Color.parseColor("#06180f"));
@@ -139,14 +173,21 @@ public class MainActivity extends Activity {
             web.loadUrl("file:///android_asset/index.html");
         }
 
-        Reminders.rescheduleAll(this);
+        try { Reminders.rescheduleAll(this); } catch (Exception ignored) { }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // قد يعود المستخدم من شاشة إذن التنبيه الدقيق، فنعيد الجدولة بالطريقة الأدق
+        try { Reminders.rescheduleAll(this); } catch (Exception ignored) { }
     }
 
     private void openPending() {
         if (pendingOpen != null && pageReady) {
             String m = pendingOpen;
             pendingOpen = null;
-            if ("morning".equals(m) || "evening".equals(m)) {
+            if (m.matches("[a-z]{2,20}")) {
                 web.evaluateJavascript("start('" + m + "')", null);
             }
         }

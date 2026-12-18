@@ -75,23 +75,51 @@ public class Reminders {
         if (cal.getTimeInMillis() <= System.currentTimeMillis() + 1000) {
             cal.add(Calendar.DAY_OF_YEAR, 1);
         }
-        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        if (am != null) {
-            Intent showI = new Intent(c, MainActivity.class);
-            PendingIntent show = PendingIntent.getActivity(c, 3, showI,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            am.setAlarmClock(new AlarmManager.AlarmClockInfo(cal.getTimeInMillis(), show), pending(c, id));
+        long when = cal.getTimeInMillis();
+        try {
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            PendingIntent pi = pending(c, id);
+            if (canExact(c)) {
+                try {
+                    Intent showI = new Intent(c, MainActivity.class);
+                    PendingIntent show = PendingIntent.getActivity(c, 3, showI,
+                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                    am.setAlarmClock(new AlarmManager.AlarmClockInfo(when, show), pi);
+                    return;
+                } catch (SecurityException ignored) {
+                    // لا إذن للتنبيه الدقيق: نستخدم الجدولة التقريبية أدناه
+                }
+            }
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
+        } catch (Exception ignored) {
+            // لا نترك أي خطأ في الجدولة يُسقط التطبيق
         }
     }
 
+    /** هل يسمح النظام بالتنبيهات الدقيقة؟ (أندرويد ١٢+ يتطلب إذنًا خاصًا) */
+    static boolean canExact(Context c) {
+        try {
+            if (Build.VERSION.SDK_INT >= 31) {
+                AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+                return am != null && am.canScheduleExactAlarms();
+            }
+        } catch (Exception ignored) { }
+        return true;
+    }
+
     static void cancel(Context c, String id) {
-        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        if (am != null) am.cancel(pending(c, id));
+        try {
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am != null) am.cancel(pending(c, id));
+        } catch (Exception ignored) { }
     }
 
     static void rescheduleAll(Context c) {
         for (String id : IDS) {
-            if (isOn(c, id)) schedule(c, id);
+            try {
+                if (isOn(c, id)) schedule(c, id);
+            } catch (Exception ignored) { }
         }
     }
 
