@@ -1,0 +1,380 @@
+<body data-mode="morning">
+
+<!-- ================= رموز SVG ================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4e2b0"/><stop offset="1" stop-color="#9b7a35"/></linearGradient>
+    <symbol id="i-morning" viewBox="0 0 48 48"><circle cx="24" cy="30" r="9"/><path d="M24 8v7M9 15l5 5M39 15l-5 5M3 30h7M38 30h7M6 42h36"/></symbol>
+    <symbol id="i-evening" viewBox="0 0 48 48"><path d="M32 6A18 18 0 1 0 42 34 15 15 0 0 1 32 6z"/><path d="M38 6v8M34 10h8"/></symbol>
+    <symbol id="i-afterprayer" viewBox="0 0 48 48"><circle cx="36" cy="19" r="2.8"/><circle cx="32.5" cy="27.5" r="2.8"/><circle cx="24" cy="31" r="2.8"/><circle cx="15.5" cy="27.5" r="2.8"/><circle cx="12" cy="19" r="2.8"/><circle cx="15.5" cy="10.5" r="2.8"/><circle cx="24" cy="7" r="2.8"/><circle cx="32.5" cy="10.5" r="2.8"/><path d="M24 34v5"/><circle cx="24" cy="42" r="2.8"/></symbol>
+    <symbol id="i-sleep" viewBox="0 0 48 48"><path d="M22 10A16 16 0 1 0 38 36 13 13 0 0 1 22 10z"/><path d="M31 8h9l-9 10h9"/></symbol>
+    <symbol id="i-wake" viewBox="0 0 48 48"><circle cx="24" cy="27" r="14"/><path d="M24 19v8l5 3M7 12l7-6M41 12l-7-6"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2C12 2 5 8.500 5 14.500a7 7 0 0 0 14 0c0-2.600-1.300-4.700-2.600-6.300-.3 1.700-1.200 2.900-2.400 3.300C13.600 8.600 12.800 4.500 12 2zM12 21a3.500 3.500 0 0 1-3.500-3.500c0-1.800 1.600-3 3.500-5 1.900 2 3.500 3.200 3.500 5A3.500 3.500 0 0 1 12 21z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.600 13.500l6.800 4M15.400 6.500l-6.800 4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.900 1-6.100L3.200 9.500l6.100-.9z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-mosque" viewBox="0 0 24 24"><path d="M5 21v-8a7 7 0 0 1 14 0v8M2 21h20M12 6V2.500M10.500 3.500h3M10 21v-4a2 2 0 0 1 4 0v4"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  </defs>
+</svg>
+
+<!-- ================= شاشة البداية ================= -->
+<div id="splash" aria-hidden="true">
+  <svg viewBox="0 0 120 120">
+    <defs><mask id="spm"><rect width="120" height="120" fill="#fff"/><circle cx="72" cy="50" r="25" fill="#000"/></mask></defs>
+    <circle cx="60" cy="60" r="55" fill="none" stroke="url(#gg)" stroke-width="3"/>
+    <circle cx="60" cy="60" r="47" fill="none" stroke="url(#gg)" stroke-width="1" stroke-opacity=".5"/>
+    <circle cx="57" cy="62" r="29" fill="url(#gg)" mask="url(#spm)"/>
+    <path d="M84 30l3 10 10 3-10 3-3 10-3-10-10-3 10-3z" fill="#f4e2b0"/>
+  </svg>
+  <div class="sp-t">أذكار المسلم</div>
+  <div class="sp-s">فَاذْكُرُونِي أَذْكُرْكُمْ</div>
+</div>
+
+<!-- ================= HOME ================= -->
+<section class="screen on" id="home">
+  <div class="hero" id="hero">
+    <svg class="scene" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="sunG"><stop offset="0" stop-color="#fff3c4"/><stop offset=".4" stop-color="#ffd978" stop-opacity=".55"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient>
+        <radialGradient id="moonG"><stop offset="0" stop-color="#dfe6ff" stop-opacity=".55"/><stop offset="1" stop-color="#dfe6ff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="lanG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#c9822a"/></linearGradient>
+        <radialGradient id="lanGlow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".6"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+        <mask id="moonM"><rect x="-30" y="-30" width="60" height="60" fill="#fff"/><circle cx="7" cy="-4" r="12" fill="#000"/></mask>
+        <g id="lantern">
+          <line x1="0" y1="0" x2="0" y2="34" stroke="#d8b46a" stroke-width="1.2"/>
+          <circle cx="0" cy="58" r="24" fill="url(#lanGlow)" class="flick"/>
+          <path d="M-7 40L-4 34H4L7 40Z" fill="#d8b46a"/>
+          <path d="M-9 40C-14 52-14 62-7 72H7C14 62 14 52 9 40Z" fill="url(#lanG)" stroke="#f4e2b0" stroke-width="1"/>
+          <ellipse cx="0" cy="56" rx="4" ry="9" fill="#fff6cf" opacity=".9" class="flick"/>
+          <path d="M-7 72H7L3 78H-3Z" fill="#d8b46a"/>
+          <circle cx="0" cy="80" r="1.8" fill="#d8b46a"/>
+        </g>
+      </defs>
+      <g id="stars"></g>
+      <g id="cel"><g id="sun"><circle r="42" fill="url(#sunG)"/><circle r="13" fill="#fff0b8"/></g><g id="moon"><circle r="36" fill="url(#moonG)"/><circle r="13" fill="#f4e8c0" mask="url(#moonM)"/></g></g>
+      <path id="far" d=""/>
+      <g class="sil">
+        <rect x="0" y="228" width="400" height="32"/>
+        <rect x="14" y="208" width="30" height="32"/><rect x="52" y="218" width="26" height="22"/><rect x="306" y="214" width="28" height="26"/><rect x="340" y="204" width="26" height="36"/><rect x="372" y="218" width="28" height="22"/>
+        <rect x="76" y="214" width="26" height="26"/>
+        <path d="M118 240V226C118 210 127 204 133 196C139 204 148 210 148 226V240Z"/>
+        <path d="M252 240V226C252 210 261 204 267 196C273 204 282 210 282 226V240Z"/>
+        <rect x="148" y="210" width="104" height="30"/>
+        <path d="M152 212C152 182 180 174 200 148C220 174 248 182 248 212Z"/>
+        <rect x="100" y="156" width="11" height="84"/><rect x="96" y="151" width="19" height="5" rx="1"/><rect x="101" y="130" width="9" height="21"/><path d="M99.500 130L105.500 106L111.500 130Z"/>
+        <rect x="289" y="156" width="11" height="84"/><rect x="285" y="151" width="19" height="5" rx="1"/><rect x="290" y="130" width="9" height="21"/><path d="M288.500 130L294.500 106L300.500 130Z"/>
+      </g>
+      <g fill="#d8b46a">
+        <rect x="199.300" y="124" width="1.400" height="26"/>
+        <path d="M200 112a7 7 0 1 0 5 12 5.500 5.500 0 1 1-5-12z"/>
+        <rect x="105" y="96" width="1" height="10"/><circle cx="105.500" cy="94.500" r="2"/>
+        <rect x="294" y="96" width="1" height="10"/><circle cx="294.500" cy="94.500" r="2"/>
+      </g>
+      <g id="wins" fill="#ffd886">
+        <rect x="170" y="220" width="8" height="20" rx="4"/><rect x="196" y="220" width="8" height="20" rx="4"/><rect x="222" y="220" width="8" height="20" rx="4"/>
+        <rect x="129" y="224" width="7" height="16" rx="3.500"/><rect x="263" y="224" width="7" height="16" rx="3.500"/>
+        <rect x="104.500" y="168" width="2" height="9" rx="1"/><rect x="104.500" y="186" width="2" height="9" rx="1"/>
+        <rect x="293.500" y="168" width="2" height="9" rx="1"/><rect x="293.500" y="186" width="2" height="9" rx="1"/>
+        <rect x="24" y="218" width="5" height="9" rx="2"/><rect x="350" y="214" width="5" height="9" rx="2"/><rect x="62" y="226" width="5" height="9" rx="2"/><rect x="316" y="224" width="5" height="9" rx="2"/>
+      </g>
+      <g class="lan a" transform="translate(92 0)"><g class="swing"><use href="#lantern"/></g></g>
+      <g class="lan b" transform="translate(310 0)"><g class="swing"><use href="#lantern" y="22"/></g></g>
+    </svg>
+    <div class="hero-txt">
+      <div class="bism">بسم الله الرحمن الرحيم</div>
+      <h1 class="gold">أذكار المسلم</h1>
+      <div class="greet" id="greet"></div>
+      <div class="hdate" id="hdate"></div>
+    </div>
+    <button class="hbtn" id="themebtn" aria-label="تبديل المظهر"><svg class="ic"><use href="#i-theme"/></svg></button>
+  </div>
+
+  <div class="hbody">
+    <div class="streak" id="streak"><svg class="ic fl"><use href="#i-flame"/></svg><span id="streaktxt"></span></div>
+
+    <button class="nowcard" id="nowcard" data-m="morning">
+      <svg class="ic art" id="nc_art"><use href="#i-morning"/></svg>
+      <div class="info">
+        <span class="chip" id="nc_chip">الوقت المناسب الآن</span>
+        <h2 class="gold" id="nc_t"></h2>
+        <p id="nc_d"></p>
+        <div class="mini"><b id="nc_bar"></b></div>
+      </div>
+      <span class="go"><svg class="ic" id="nc_go"><use href="#i-left"/></svg></span>
+    </button>
+
+    <button class="nextp" id="nextp" aria-label="الصلاة القادمة">
+      <span class="np-i"><svg class="ic"><use href="#i-mosque"/></svg></span>
+      <span class="np-t"><span class="np-l">الصلاة القادمة</span><b id="np_n"></b></span>
+      <span class="np-r"><b id="np_t"></b><span id="np_r"></span></span>
+    </button>
+
+    <div class="sec">أقسام الأذكار</div>
+    <div class="rings" id="rings"></div>
+
+    <div class="sec">أدعية وأذكار أخرى</div>
+    <div class="cats" id="cats"></div>
+
+    <div class="daily" id="daily">
+      <div class="dl">ذكر اليوم</div>
+      <div class="dt" id="d_t"></div>
+      <div class="dr" id="d_r"></div>
+      <div class="da">
+        <button class="pill" id="d_share"><svg class="ic"><use href="#i-share"/></svg>مشاركة</button>
+        <button class="pill" id="d_copy"><svg class="ic"><use href="#i-copy"/></svg>نسخ</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STATS ================= -->
+<section class="screen tabbed" id="stats">
+  <div class="pg">
+    <h2 class="pgt gold">تقدّمك</h2>
+    <div class="bigstreak">
+      <svg class="ic fl"><use href="#i-flame"/></svg>
+      <b id="st_now">٠</b>
+      <span>يومًا متتاليًا</span>
+    </div>
+    <div class="statrow">
+      <div><b id="st_best">٠</b><span>أطول سلسلة</span></div>
+      <div><b id="st_month">٠</b><span>أيام هذا الشهر</span></div>
+      <div><b id="st_total">٠</b><span>أذكار أُتمّت</span></div>
+    </div>
+    <div class="panel">
+      <div class="calh">
+        <button id="cprev" aria-label="الشهر السابق"><svg class="ic"><use href="#i-right"/></svg></button>
+        <b id="cmon"></b>
+        <button id="cnext" aria-label="الشهر التالي"><svg class="ic"><use href="#i-left"/></svg></button>
+      </div>
+      <div class="dow"><span>س</span><span>ح</span><span>ن</span><span>ث</span><span>ر</span><span>خ</span><span>ج</span></div>
+      <div class="cgrid" id="cgrid"></div>
+    </div>
+    <div class="panel"><h3>آخر ٧ أيام</h3><div class="week" id="week"></div></div>
+    <div class="panel"><h3>الشارات</h3><div class="badges" id="badges"></div></div>
+    <div class="panel"><h3>ما أتممته</h3><div id="bymode"></div></div>
+  </div>
+</section>
+
+<!-- ================= READER ================= -->
+<section class="screen" id="reader">
+  <div class="top">
+    <button class="icon-btn" id="back" aria-label="القائمة الرئيسية">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>
+    </button>
+    <div class="title gold" id="rtitle"></div>
+    <button class="icon-btn fav" id="favbtn" aria-label="المفضلة"><svg class="ic" style="width:22px;height:22px"><use href="#i-star"/></svg></button>
+    <button class="icon-btn aa" id="fsbtn" aria-label="حجم الخط">Aa</button>
+    <button class="icon-btn" id="restart" aria-label="البدء من جديد"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></button>
+  </div>
+  <div class="prog">
+    <div class="bar" role="progressbar" id="pbar" aria-valuemin="0" aria-valuemax="100"><b id="pfill"></b></div>
+    <div class="meta"><span id="ptxt"></span><span id="ppct"></span></div>
+  </div>
+  <div class="card" id="card">
+    <div class="tagrow">
+      <button class="mbtn" id="share" aria-label="مشاركة"><svg class="ic"><use href="#i-share"/></svg></button>
+      <div class="tag" id="tag"></div>
+      <button class="mbtn" id="copy" aria-label="نسخ"><svg class="ic"><use href="#i-copy"/></svg></button>
+    </div>
+    <div class="body">
+      <div class="text" id="text"></div>
+      <div class="fadl" id="fadl"></div>
+      <div class="ref" id="ref"></div>
+    </div>
+    <button class="counter" id="counter" aria-label="عدّ التكرار">
+      <svg viewBox="0 0 100 100"><circle id="ring" cx="50" cy="50" r="46" stroke-dasharray="289" stroke-dashoffset="0"/></svg>
+      <span id="cnum"></span><small id="clab">اضغط للعدّ</small>
+    </button>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>السابق</button>
+    <button class="btn primary" id="next">التالي<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  </div>
+  <div class="hint">اسحب يمينًا أو يسارًا للتنقّل · اقرص بإصبعين لتكبير الخط</div>
+</section>
+
+<!-- ================= PRAYER ================= -->
+<section class="screen tabbed" id="prayer">
+  <div class="pg">
+    <h2 class="pgt gold">الصلاة</h2>
+    <div class="panel pnext">
+      <div class="pn-l">الصلاة القادمة</div>
+      <div class="pn-n gold" id="pn_name"></div>
+      <div class="pn-t" id="pn_time"></div>
+      <div class="pn-r" id="pn_rem"></div>
+    </div>
+    <div class="panel"><div class="plist" id="plist"></div></div>
+    <div class="panel">
+      <h3>الموقع وطريقة الحساب</h3>
+      <select id="p_city" aria-label="المدينة"></select>
+      <button class="btn" id="p_loc" style="width:100%;margin-top:8px">استخدم موقعي الحالي</button>
+      <div class="snote" id="p_locnote"></div>
+      <select id="p_method" aria-label="طريقة الحساب"></select>
+      <select id="p_asr" aria-label="العصر"><option value="1">العصر: المذاهب الثلاثة (ظل المثل)</option><option value="2">العصر: الحنفي (ظل المثلين)</option></select>
+    </div>
+    <div class="panel">
+      <h3>اتجاه القبلة</h3>
+      <div class="qibla">
+        <svg viewBox="0 0 200 200" id="qsvg" aria-label="بوصلة القبلة">
+          <path d="M100 4L91 20H109Z" fill="#d8b46a"/>
+          <g id="qdial"><circle cx="100" cy="100" r="78" class="qring" id="qring"/><g id="qticks"></g>
+            <text x="100" y="38" class="qn">ش</text><text x="162" y="106" class="ql">ق</text><text x="100" y="172" class="ql">ج</text><text x="38" y="106" class="ql">غ</text>
+            <g id="qk"><rect x="91" y="12" width="18" height="18" rx="2" fill="#111"/><rect x="91" y="17" width="18" height="3.500" fill="#d8b46a"/></g>
+          </g>
+          <circle cx="100" cy="100" r="4" fill="#d8b46a"/>
+        </svg>
+        <div class="qdeg" id="q_deg"></div>
+      </div>
+      <div class="snote" id="q_note"></div>
+    </div>
+    <div class="panel">
+      <h3>تنبيهات الصلاة</h3>
+      <div class="srow"><label><input type="checkbox" id="p_adhan"> تنبيه عند دخول الوقت</label></div>
+      <div class="srow"><label><input type="checkbox" id="p_after"> تذكير بأذكار بعد الصلاة (بعد ٢٠ دقيقة)</label></div>
+      <div class="snote" id="p_nnote"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TASBIH ================= -->
+<section class="screen tabbed" id="tasbih">
+  <div class="pg">
+    <h2 class="pgt gold">السبحة</h2>
+    <div class="chips wrap" id="tsd"></div>
+    <div class="tsmain">
+      <button class="tsbtn" id="tsbtn" aria-label="سبّح">
+        <svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="tsring" cx="50" cy="50" r="46"/></svg>
+        <span id="tsnum">٠</span><small id="tsdh"></small>
+      </button>
+    </div>
+    <div class="chips" id="tst"></div>
+    <div class="srow2"><button class="btn" id="tsundo">تراجع ١</button><button class="btn" id="tsreset">تصفير</button></div>
+    <div class="statrow">
+      <div><b id="ts_today">٠</b><span>تسبيح اليوم</span></div>
+      <div><b id="ts_rounds">٠</b><span>دورات اليوم</span></div>
+      <div><b id="ts_all">٠</b><span>الإجمالي</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CUSTOM ================= -->
+<section class="screen" id="customscr">
+  <div class="pg">
+    <div class="top">
+      <button class="icon-btn" id="cback" aria-label="القائمة الرئيسية"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></button>
+      <div class="title gold">أذكاري</div>
+      <div style="width:44px"></div>
+    </div>
+    <div class="panel">
+      <h3>إضافة ذكر أو دعاء</h3>
+      <textarea id="cu_t" rows="3" placeholder="اكتب الذكر أو الدعاء هنا"></textarea>
+      <div class="srow2" style="align-items:center">
+        <label class="cnlab">التكرار <input type="number" id="cu_n" min="1" max="1000" value="1"></label>
+        <button class="btn primary" id="cu_add">إضافة</button>
+      </div>
+    </div>
+    <div class="panel"><h3>قائمتي</h3><div id="cu_list"></div></div>
+    <button class="btn primary" id="cu_start">ابدأ القراءة</button>
+  </div>
+</section>
+
+<!-- ================= FINISH ================= -->
+<section class="screen" id="finish">
+  <div class="frame">
+    <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br_"></i>
+    <svg class="seal" viewBox="0 0 100 100" fill="none">
+      <path d="M50 5l8.5 16.5 18.5-5.5-4 18.5 18.5 8-16.5 10 7.5 17.5-19.5-2-4.5 18.5-8.5-16.5-8.5 16.5-4.5-18.5-19.5 2 7.5-17.5L7 46.5l18.5-8-4-18.5 18.5 5.5z" fill="url(#gg)" fill-opacity=".18" stroke="url(#gg)" stroke-width="2"/>
+      <circle cx="50" cy="50" r="26" stroke="url(#gg)" stroke-width="2"/>
+      <path d="M38 51l9 9 17-19" stroke="url(#gg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h2 class="gold" id="fh">تقبّل الله طاعتكم</h2>
+    <div class="fstreak" id="fstreak"><svg class="ic fl"><use href="#i-flame"/></svg><span id="fstxt"></span></div>
+    <div class="msg"><span class="br">﴿</span> وَالذَّاكِرِينَ اللَّهَ كَثِيرًا وَالذَّاكِرَاتِ أَعَدَّ اللَّهُ لَهُم مَّغْفِرَةً وَأَجْرًا عَظِيمًا <span class="br">﴾</span></div>
+    <div class="sub" id="fsub"></div>
+    <div class="row">
+      <button class="btn primary" id="again">إعادة الأذكار</button>
+      <button class="btn" id="home2">القائمة الرئيسية</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<section class="screen tabbed" id="settings">
+  <div class="pg">
+    <h2 class="pgt gold">الإعدادات</h2>
+    <div class="panel">
+      <h3>التنبيهات اليومية</h3>
+      <div class="snote">يصلك تنبيه يوميًا في الوقت الذي تختاره، وتفتح عليه الأذكار مباشرة.</div>
+      <div class="srow"><label><input type="checkbox" id="on_morning"> أذكار الصباح</label><input type="time" id="t_morning" value="06:00"></div>
+      <div class="srow"><label><input type="checkbox" id="on_evening"> أذكار المساء</label><input type="time" id="t_evening" value="17:30"></div>
+      <div class="snote" id="snote"></div>
+      <div class="sstatus" id="sexact"></div>
+      <button class="btn" id="sexactbtn" style="display:none;margin-bottom:8px;width:100%">السماح بالتنبيه في وقته بالضبط</button>
+      <div class="sstatus" id="sstatus"></div>
+      <div class="srow2">
+        <button class="btn primary" id="ssave">حفظ</button>
+        <button class="btn" id="stest">تجربة تنبيه الآن</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>المظهر</h3>
+      <div class="chips" id="themechips">
+        <button data-th="auto">تلقائي</button><button data-th="dark">داكن</button><button data-th="light">فاتح</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>الاهتزاز</h3>
+      <div class="srow"><label><input type="checkbox" id="on_hap"> اهتزاز خفيف عند العدّ</label></div>
+    </div>
+    <div class="panel">
+      <h3>القراءة</h3>
+      <div class="srow"><label><input type="checkbox" id="on_auto"> الانتقال التلقائي بعد إتمام العدّ</label></div>
+      <div class="srow"><label><input type="checkbox" id="on_fadl"> إظهار فضل الذكر</label></div>
+      <div class="srow"><label><input type="checkbox" id="on_ref"> إظهار المرجع</label></div>
+      <div class="srow"><label><input type="checkbox" id="on_tk"> إظهار التشكيل</label></div>
+    </div>
+    <div class="panel">
+      <h3>نسخة احتياطية</h3>
+      <div class="snote">احفظ تقدّمك ومفضلتك وأذكارك لتنقلها إلى هاتف آخر.</div>
+      <div class="srow2"><button class="btn" id="bk_share">تصدير</button><button class="btn" id="bk_copy">نسخ</button></div>
+      <textarea id="bk_in" rows="3" placeholder="الصق النسخة هنا ثم اضغط استيراد"></textarea>
+      <div class="srow2"><button class="btn primary" id="bk_imp">استيراد</button></div>
+    </div>
+    <div class="panel" id="crashp" style="display:none">
+      <h3>آخر خطأ في التطبيق</h3>
+      <div class="snote">إن توقّف التطبيق فجأة فأرسل لي هذا النص لأصلح السبب.</div>
+      <textarea id="crashtxt" readonly rows="6" style="font-size:12px;direction:ltr;text-align:left"></textarea>
+      <div class="srow2"><button class="btn" id="crash_copy">نسخ</button><button class="btn" id="crash_clear">مسح</button></div>
+    </div>
+    <div class="about">أذكار المسلم · بلا إعلانات ويعمل دون إنترنت<br>تُنقل الأذكار مع ذكر مراجعها من كتب السنة</div>
+  </div>
+</section>
+
+<!-- ================= TABBAR ================= -->
+<nav class="tabbar" id="tabbar">
+  <button class="tab on" id="tab_home" data-to="home"><svg class="ic"><use href="#i-home"/></svg>الأذكار</button>
+  <button class="tab" id="tab_prayer" data-to="prayer"><svg class="ic"><use href="#i-mosque"/></svg>الصلاة</button>
+  <button class="tab" id="tab_tasbih" data-to="tasbih"><svg class="ic"><use href="#i-afterprayer"/></svg>السبحة</button>
+  <button class="tab" id="tab_stats" data-to="stats"><svg class="ic"><use href="#i-stats"/></svg>التقدّم</button>
+  <button class="tab" id="tab_settings" data-to="settings"><svg class="ic"><use href="#i-bell"/></svg>الإعدادات</button>
+</nav>
+<div id="sheet" class="sheet" aria-hidden="true">
+  <div class="sheet-card">
+    <h4>مشاركة الذكر</h4>
+    <button class="btn primary" id="sh_img">مشاركة كصورة</button>
+    <button class="btn" id="sh_text">مشاركة كنص</button>
+    <button class="btn" id="sh_copy">نسخ النص</button>
+    <button class="btn" id="sh_x">إلغاء</button>
+  </div>
+</div>
+<div id="toast" aria-live="polite"></div>
+

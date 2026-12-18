@@ -1,0 +1,976 @@
+/* ===================== المنطق ===================== */
+const $ = id => document.getElementById(id);
+const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const hasApp = () => typeof AthkarApp !== "undefined";
+const pad2 = n => String(n).padStart(2, "0");
+const dkey = (d = new Date()) => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+const ORDER = ["morning", "evening", "afterprayer", "sleep", "wake"];
+let compassOn = false;
+const EXTRA = ["home", "food", "wudu", "mosque", "travel", "rain", "istikhara", "distress", "sick", "daily"];
+const META = {
+  morning:     {short: "الصباح",     desc: "من بعد الفجر حتى طلوع الشمس وما بعده", icon: "i-morning"},
+  evening:     {short: "المساء",     desc: "من بعد العصر حتى غروب الشمس وما بعده", icon: "i-evening"},
+  afterprayer: {short: "بعد الصلاة", desc: "بعد كل صلاة مكتوبة",                    icon: "i-afterprayer"},
+  sleep:       {short: "النوم",      desc: "عند الذهاب إلى الفراش",                 icon: "i-sleep"},
+  wake:        {short: "الاستيقاظ",  desc: "عند الاستيقاظ من النوم",                icon: "i-wake"}
+};
+
+/* ---------- الإعدادات والمظهر ---------- */
+const SET = Object.assign({theme: "dark", haptics: true, fs: 1, auto: false, showFadl: true, showRef: true, tashkeel: true}, store.get("athkar_set_v1", {}));
+const saveSet = () => store.set("athkar_set_v1", SET);
+const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+function applyTheme(){
+  const light = SET.theme === "light" || (SET.theme === "auto" && mq && mq.matches);
+  document.documentElement.dataset.theme = light ? "light" : "dark";
+}
+if(mq && mq.addEventListener) mq.addEventListener("change", applyTheme);
+applyTheme();
+function applyFs(){ document.documentElement.style.setProperty("--fs", SET.fs); }
+applyFs();
+
+function buzz(ms){
+  if(!SET.haptics) return;
+  try{
+    if(hasApp() && typeof AthkarApp.vibrate === "function") AthkarApp.vibrate(ms);
+    else if(navigator.vibrate) navigator.vibrate(ms);
+  }catch(e){}
+}
+let toastT;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 1600);
+}
+
+/* ---------- السجل: الإنجاز اليومي والسلسلة ---------- */
+let hist = store.get("athkar_hist_v1", {});
+function markDone(m){
+  const k = dkey();
+  hist[k] = hist[k] || {};
+  hist[k][m] = (hist[k][m] || 0) + 1;
+  store.set("athkar_hist_v1", hist);
+}
+const doneToday = m => !!(hist[dkey()] && hist[dkey()][m]);
+const dayDone = k => { const h = hist[k]; return !!h && Object.keys(h).some(x => h[x] > 0); };
+function streakInfo(){
+  const d = new Date();
+  if(!dayDone(dkey(d))) d.setDate(d.getDate() - 1);
+  let cur = 0;
+  while(dayDone(dkey(d))){ cur++; d.setDate(d.getDate() - 1); }
+  const keys = Object.keys(hist).filter(dayDone).sort();
+  let best = 0, run = 0, prev = null;
+  for(const k of keys){
+    const p = k.split("-").map(Number), t = new Date(p[0], p[1] - 1, p[2]);
+    if(prev && Math.round((t - prev) / 864e5) === 1) run++; else run = 1;
+    if(run > best) best = run;
+    prev = t;
+  }
+  return {cur, best: Math.max(best, cur)};
+}
+
+/* ---------- حفظ التقدّم داخل الذكر ---------- */
+const PKEY = "athkar_prog_v2";
+const readProg = () => store.get(PKEY, {});
+function loadProg(m){
+  const p = readProg()[m], items = DATA[m].items;
+  if(!p || p.d !== dkey() || !Array.isArray(p.counts) || p.counts.length !== items.length || !(p.idx >= 0 && p.idx < items.length)) return null;
+  return p;
+}
+function clearProg(m){ const o = readProg(); delete o[m]; store.set(PKEY, o); }
+function saveProg(){
+  if(!mode || !screens.reader.classList.contains("on")) return;
+  const items = DATA[mode].items, o = readProg();
+  const touched = idx > 0 || counts.some((c, i) => c !== items[i].n);
+  if(touched) o[mode] = {d: dkey(), idx: idx, counts: counts.slice()}; else delete o[mode];
+  store.set(PKEY, o);
+}
+function fracOf(m){
+  if(doneToday(m) && !loadProg(m)) return 1;
+  const p = loadProg(m);
+  if(!p) return 0;
+  return p.counts.filter(c => c === 0).length / p.counts.length;
+}
+
+/* ---------- التنقّل بين الشاشات ---------- */
+const screens = {home: $("home"), stats: $("stats"), reader: $("reader"), finish: $("finish"), settings: $("settings"), tasbih: $("tasbih"), custom: $("customscr"), prayer: $("prayer")};
+let mode = "morning", idx = 0, counts = [];
+const hourNow = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+const timeMode = () => { const h = hourNow(); return (h >= 4.5 && h < 15.5) ? "morning" : "evening"; };
+const suggestMode = () => { const h = hourNow(); return (h >= 4.5 && h < 15.5) ? "morning" : (h >= 15.5 && h < 21) ? "evening" : "sleep"; };
+
+function show(name){
+  for(const k in screens) screens[k].classList.toggle("on", k === name);
+  const tabbed = name === "home" || name === "stats" || name === "settings" || name === "tasbih" || name === "prayer";
+  document.body.classList.toggle("has-tabs", tabbed);
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.to === name));
+  if(name === "home"){ document.body.dataset.mode = timeMode(); refreshDyn(); refreshHome(); }
+  if(name === "tasbih") renderTasbih();
+  if(name !== "prayer") stopCompass();
+  if(name === "prayer"){ renderPrayer(); startCompass(); }
+  if(name === "stats") renderStats();
+  if(name === "settings") fillSettings();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => { buzz(8); show(t.dataset.to); }));
+window.__back = function(){
+  if(!screens.home.classList.contains("on")){ show("home"); return "handled"; }
+  return "exit";
+};
+
+/* ---------- مشهد الرأس (يتبدّل مع الوقت) ---------- */
+const PHASES = [
+  {k: "night",   a: 19.5, b: 28.5, s: ["#060919", "#111641", "#232a63"], sil: "#030712", far: "#0d1433", stars: 1,   win: 1,  g: "ليلة هانئة، لا تنسَ أذكار النوم"},
+  {k: "fajr",    a: 4.5,  b: 6,    s: ["#171a45", "#4c4585", "#e49a78"], sil: "#0a0d24", far: "#2b2c63", stars: .55, win: .8, g: "بارك الله في فجرك"},
+  {k: "morning", a: 6,    b: 11,   s: ["#1c7d69", "#58b293", "#f6e2a8"], sil: "#0b3a2e", far: "#2d7d68", stars: 0,   win: 0,  g: "صباح الخير"},
+  {k: "noon",    a: 11,   b: 15.5, s: ["#1f8a99", "#74c6c3", "#eef2cf"], sil: "#0f4a3c", far: "#4a9a88", stars: 0,   win: 0,  g: "ظهر مبارك"},
+  {k: "asr",     a: 15.5, b: 17.7, s: ["#2f7469", "#d7a65c", "#f8d48e"], sil: "#10382e", far: "#7d8a5c", stars: 0,   win: .2, g: "عصر مبارك"},
+  {k: "sunset",  a: 17.7, b: 19.5, s: ["#2b2457", "#b8503f", "#f0a24f"], sil: "#14091a", far: "#5a2f4f", stars: .35, win: .9, g: "مساء الخير"}
+];
+function phaseOf(h){
+  const hh = h < 4.5 ? h + 24 : h;
+  return PHASES.find(p => hh >= p.a && hh < p.b) || PHASES[0];
+}
+(function buildScene(){
+  // نجوم (ثابتة بالبذرة)
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let st = "";
+  for(let i = 0; i < 34; i++){
+    const x = (rnd() * 400).toFixed(1), y = (rnd() * 130 + 4).toFixed(1), r = (rnd() * 1.2 + .5).toFixed(2);
+    st += `<circle class="twk" cx="${x}" cy="${y}" r="${r}" fill="#fff" style="animation-delay:${(-rnd() * 3).toFixed(2)}s;animation-duration:${(2 + rnd() * 3).toFixed(2)}s"/>`;
+  }
+  $("stars").innerHTML = st;
+  // أفق بعيد
+  let x = -4, d = "M-4 240";
+  while(x < 404){
+    const w = 14 + Math.floor(rnd() * 18), h = 24 + Math.floor(rnd() * 34), t = rnd();
+    const top = 240 - h;
+    if(t < .38) d += `V${top + 10}a${w / 2} 10 0 0 1 ${w} 0`; // قبة
+    else if(t < .55) d += `V${top - 14}h2v14h${w - 4}v-14h2`;   // مئذنة رفيعة
+    else d += `V${top}h${w}`;                                     // مبنى
+    d += `V240`; x += w;
+    d += `H${x}`;
+  }
+  $("far").setAttribute("d", d + "V260H-4Z");
+})();
+function updateSky(){
+  const h = hourNow(), P = phaseOf(h), hero = $("hero").style;
+  hero.setProperty("--s1", P.s[0]); hero.setProperty("--s2", P.s[1]); hero.setProperty("--s3", P.s[2]);
+  hero.setProperty("--sil", P.sil); hero.setProperty("--far", P.far);
+  hero.setProperty("--stars", P.stars); hero.setProperty("--win", P.win);
+  const dayT = (h - 5.5) / 13.5, sunUp = dayT >= 0 && dayT <= 1;
+  const nh = h >= 18.5 ? h - 18.5 : h + 5.5, nightT = nh / 11;
+  const t = sunUp ? dayT : Math.min(1, Math.max(0, nightT));
+  const cx = 70 + t * 260, cy = 200 - Math.sin(Math.PI * t) * 60;
+  $("cel").setAttribute("transform", `translate(${cx.toFixed(1)} ${cy.toFixed(1)})`);
+  $("sun").style.display = sunUp ? "" : "none";
+  $("moon").style.display = sunUp ? "none" : "";
+  $("greet").textContent = P.g;
+}
+const DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+function dateLine(){
+  let hj = "";
+  try{
+    hj = AR(new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", {day: "numeric", month: "long", year: "numeric"}).format(new Date()));
+    hj = hj.replace(/\s*هـ\s*$/, "") + " هـ";
+  }catch(e){}
+  return DAYS[new Date().getDay()] + (hj ? " · " + hj : "");
+}
+
+/* ---------- ذكر اليوم ---------- */
+const DAILY = (function(){
+  const seen = new Set(), list = [];
+  for(const m of ORDER.concat(EXTRA)) for(const it of DATA[m].items){
+    if(it.t.length >= 18 && it.t.length <= 170 && !seen.has(it.t)){ seen.add(it.t); list.push(it); }
+  }
+  const d = new Date(), doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
+  return list[doy % list.length];
+})();
+const shareText = it => it.t + "\n\n" + (it.r || "") + "\n\n— تطبيق أذكار المسلم";
+function doShare(text){
+  if(hasApp() && typeof AthkarApp.share === "function"){ AthkarApp.share(text); return; }
+  if(navigator.share){ navigator.share({text}).catch(() => {}); return; }
+  copyText(text);
+}
+function copyText(t){
+  const ta = document.createElement("textarea");
+  ta.value = t; ta.style.cssText = "position:fixed;opacity:0;top:0;left:0";
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try{ ok = document.execCommand("copy"); }catch(e){}
+  ta.remove();
+  toast(ok ? "تم النسخ ✓" : "تعذّر النسخ");
+}
+
+/* ---------- بناء الشاشة الرئيسية ---------- */
+const CIRC = 182.2;
+$("rings").innerHTML = ORDER.map(m => `
+  <button class="ringbtn" data-go="${m}" aria-label="${DATA[m].title}">
+    <div class="rb">
+      <svg class="r" viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="29"/><circle class="fg" cx="32" cy="32" r="29"/></svg>
+      <div class="ico"><svg class="ic"><use href="#${META[m].icon}"/></svg></div>
+      <span class="ok"><svg class="ic"><use href="#i-check"/></svg></span>
+    </div>
+    <div class="rl">${META[m].short}</div>
+    <div class="rs" data-rs="${m}"></div>
+  </button>`).join("");
+function renderCats(){
+  $("cats").innerHTML = EXTRA.map(m => `<button class="cat" data-go="${m}">${DATA[m].title}</button>`).join("")
+    + `<button class="cat special" data-go="fav">★ مفضلتي${FAV.length ? " (" + AR(FAV.length) + ")" : ""}</button>`
+    + `<button class="cat special" data-go="custom">✎ أذكاري${CUSTOM.length ? " (" + AR(CUSTOM.length) + ")" : ""}</button>`;
+  $("cats").querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+}
+function go(m){ buzz(10); if(m === "custom"){ openCustom(); return; } start(m); }
+document.querySelectorAll("#rings [data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+
+function refreshHome(){
+  updateSky();
+  $("hdate").textContent = dateLine();
+  // السلسلة
+  const sk = streakInfo();
+  $("streaktxt").textContent = sk.cur > 0 ? (sk.cur === 1 ? "يوم واحد متتالٍ" : AR(sk.cur) + (sk.cur <= 10 ? " أيام متتالية" : " يومًا متتاليًا")) : "ابدأ سلسلتك اليوم";
+  $("streak").classList.toggle("zero", sk.cur === 0);
+  if(hasApp() && typeof AthkarApp.setWidget === "function"){ try{ AthkarApp.setWidget(DAILY.t, DAILY.r, sk.cur > 0 ? "🔥 " + AR(sk.cur) + " يوم متتالٍ" : ""); }catch(e){} }
+  updateNextPrayer();
+  // بطاقة الآن
+  const m = suggestMode(), nc = $("nowcard"), p = loadProg(m), done = doneToday(m) && !p;
+  nc.dataset.m = m;
+  $("nc_art").innerHTML = `<use href="#${META[m].icon}"/>`;
+  $("nc_t").textContent = DATA[m].title;
+  $("nc_d").textContent = done ? "أتممتَ هذا القسم اليوم ✓ · اضغط للإعادة"
+    : p ? "تابع من الذكر " + AR(p.idx + 1) + " من " + AR(DATA[m].items.length)
+        : META[m].desc;
+  $("nc_chip").textContent = done ? "أحسنت" : "الوقت المناسب الآن";
+  $("nc_bar").style.width = Math.round(fracOf(m) * 100) + "%";
+  nc.onclick = () => { buzz(10); start(m, done); };
+  // الحلقات
+  document.querySelectorAll(".ringbtn").forEach(b => {
+    const k = b.dataset.go, f = fracOf(k), n = DATA[k].items.length, pr = loadProg(k);
+    b.classList.toggle("done", f >= 1);
+    b.querySelector(".fg").style.strokeDashoffset = (CIRC * (1 - f)).toFixed(1);
+    b.querySelector(".rs").textContent = f >= 1 ? "تمّ ✓" : pr ? "متابعة" : AR(n) + " ذكرًا";
+  });
+}
+$("d_t").textContent = DAILY.t;
+$("d_r").textContent = DAILY.r;
+$("d_share").addEventListener("click", () => openShare(DAILY));
+$("d_copy").addEventListener("click", () => copyText(shareText(DAILY)));
+$("themebtn").addEventListener("click", () => {
+  const light = document.documentElement.dataset.theme === "light";
+  SET.theme = light ? "dark" : "light"; saveSet(); applyTheme(); buzz(10);
+});
+
+/* ---------- صفحة التقدّم ---------- */
+const MONTHS = ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"];
+let cm = new Date(); cm.setDate(1);
+function renderStats(){
+  const sk = streakInfo();
+  $("st_now").textContent = AR(sk.cur);
+  $("st_best").textContent = AR(sk.best);
+  const mk = new Date().getFullYear() + "-" + pad2(new Date().getMonth() + 1);
+  let total = 0, monthDays = 0; const per = {};
+  for(const k in hist){
+    if(k.startsWith(mk) && dayDone(k)) monthDays++;
+    for(const m in hist[k]){ total += hist[k][m]; per[m] = (per[m] || 0) + hist[k][m]; }
+  }
+  $("st_month").textContent = AR(monthDays);
+  $("st_total").textContent = AR(total);
+  // التقويم
+  const y = cm.getFullYear(), mo = cm.getMonth();
+  $("cmon").textContent = MONTHS[mo] + " " + AR(y);
+  const lead = (new Date(y, mo, 1).getDay() + 1) % 7, days = new Date(y, mo + 1, 0).getDate();
+  const today = dkey(), tdy = new Date(); tdy.setHours(0, 0, 0, 0);
+  let g = "";
+  for(let i = 0; i < lead; i++) g += "<div></div>";
+  for(let d = 1; d <= days; d++){
+    const k = y + "-" + pad2(mo + 1) + "-" + pad2(d), h = hist[k];
+    const n = h ? Math.min(3, Object.keys(h).filter(x => h[x] > 0).length) : 0;
+    const fut = new Date(y, mo, d) > tdy;
+    g += `<div class="d${n ? " on" + n : ""}${k === today ? " today" : ""}${fut ? " fut" : ""}">${AR(d)}</div>`;
+  }
+  $("cgrid").innerHTML = g;
+  renderWeek(); renderBadges();
+  const other = total - ORDER.reduce((a, m) => a + (per[m] || 0), 0);
+  $("bymode").innerHTML = ORDER.map(m => `<div class="bm"><svg class="ic"><use href="#${META[m].icon}"/></svg><span>${DATA[m].title}</span><b>${AR(per[m] || 0)}</b></div>`).join("") + `<div class="bm"><svg class="ic"><use href="#i-star"/></svg><span>أذكار أخرى</span><b>${AR(other)}</b></div>`;
+}
+$("cprev").addEventListener("click", () => { cm.setMonth(cm.getMonth() - 1); renderStats(); });
+$("cnext").addEventListener("click", () => { cm.setMonth(cm.getMonth() + 1); renderStats(); });
+
+/* ---------- القارئ ---------- */
+function start(m, fresh){
+  if(m === "fav" || m === "custom") refreshDyn();
+  if(!DATA[m].items.length){ toast(m === "fav" ? "اضغط ★ في أي ذكر لإضافته هنا" : "أضف أذكارك أولًا"); return; }
+  mode = m; idx = 0;
+  counts = DATA[m].items.map(i => i.n);
+  if(!fresh){ const p = loadProg(m); if(p){ idx = p.idx; counts = p.counts.slice(); } }
+  else clearProg(m);
+  document.body.dataset.mode = m;
+  $("rtitle").textContent = DATA[m].title;
+  show("reader");
+  render(0);
+}
+
+const TK = /[\u064B-\u065F\u0670\u06D6-\u06ED]/g;
+function sizeClass(len){ return len < 90 ? "s0" : len < 200 ? "s1" : len < 400 ? "s2" : "s3"; }
+
+function render(dir){
+  const items = DATA[mode].items, it = items[idx], total = items.length;
+  const card = $("card");
+  card.style.setProperty("--dx", dir >= 0 ? "-26px" : "26px");
+  card.classList.remove("swap"); void card.offsetWidth; card.classList.add("swap");
+
+  $("tag").textContent = it.tag;
+  const tx = $("text");
+  tx.className = "text " + sizeClass(it.t.length);
+  tx.textContent = SET.tashkeel ? it.t : it.t.replace(TK, "");
+  $("fadl").textContent = it.f || "";
+  $("fadl").style.display = (it.f && SET.showFadl) ? "" : "none";
+  $("ref").textContent = it.r || "";
+  $("ref").style.display = (it.r && SET.showRef) ? "" : "none";
+  $("favbtn").classList.toggle("on", isFav(it));
+  card.querySelector(".body").scrollTop = 0;
+
+  const pct = Math.round(((idx + 1) / total) * 100);
+  $("pfill").style.width = pct + "%";
+  $("pbar").setAttribute("aria-valuenow", pct);
+  $("ptxt").textContent = "الذكر " + AR(idx + 1) + " من " + AR(total);
+  $("ppct").textContent = AR(pct) + "٪";
+
+  $("prev").disabled = idx === 0;
+  $("next").firstChild.nodeValue = idx === total - 1 ? "إنهاء" : "التالي";
+  drawCounter();
+}
+
+function drawCounter(){
+  const it = DATA[mode].items[idx], left = counts[idx], c = $("counter");
+  const once = it.n === 1;
+  c.classList.toggle("once", once);
+  c.classList.toggle("done", left === 0);
+  $("cnum").textContent = left === 0 ? "✓" : AR(left);
+  $("clab").textContent = left === 0 ? "تمّ" : (once ? "مرة واحدة" : "اضغط للعدّ");
+  $("ring").style.strokeDashoffset = 289 - 289 * ((it.n - left) / it.n);
+  saveProg();
+}
+
+function pulse(el){ el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse"); }
+function burst(){
+  const c = $("counter");
+  for(let i = 0; i < 12; i++){
+    const s = document.createElement("i"), a = i / 12 * Math.PI * 2, r = 56 + Math.random() * 20;
+    s.className = "sp";
+    s.style.setProperty("--x", Math.cos(a) * r + "px"); s.style.setProperty("--y", Math.sin(a) * r + "px");
+    c.appendChild(s); setTimeout(() => s.remove(), 750);
+  }
+}
+$("counter").addEventListener("click", () => {
+  if(counts[idx] > 0){
+    counts[idx]--;
+    pulse($("counter"));
+    if(counts[idx] === 0){
+      buzz(45); burst();
+      if(SET.auto){ const mi = idx, mm = mode; setTimeout(() => { if(screens.reader.classList.contains("on") && idx === mi && mode === mm && counts[idx] === 0) next(); }, 750); }
+    } else buzz(12);
+    drawCounter();
+  } else next();
+});
+
+function next(){
+  const total = DATA[mode].items.length;
+  if(idx < total - 1){ idx++; buzz(8); render(1); } else finish();
+}
+function prev(){ if(idx > 0){ idx--; buzz(8); render(-1); } }
+$("next").addEventListener("click", next);
+$("prev").addEventListener("click", prev);
+$("back").addEventListener("click", () => show("home"));
+$("restart").addEventListener("click", () => { clearProg(mode); start(mode, true); });
+$("share").addEventListener("click", () => openShare(DATA[mode].items[idx]));
+$("copy").addEventListener("click", () => copyText(shareText(DATA[mode].items[idx])));
+
+/* حجم الخط: زر + قرص بإصبعين */
+const FS_STEPS = [.9, 1, 1.15, 1.3, 1.5];
+function setFs(v, persist){
+  SET.fs = Math.min(1.7, Math.max(.8, +v.toFixed(2))); applyFs();
+  if(persist) saveSet();
+}
+$("fsbtn").addEventListener("click", () => {
+  let i = FS_STEPS.findIndex(s => s > SET.fs + .01);
+  setFs(FS_STEPS[i < 0 ? 0 : i], true);
+  toast("حجم الخط " + AR(Math.round(SET.fs * 100)) + "٪");
+});
+
+/* السحب للتنقّل + القرص للتكبير */
+(function(){
+  const card = $("card");
+  let sx = 0, sy = 0, multi = false, pd = 0, pfs = 1;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  card.addEventListener("touchstart", e => {
+    if(e.touches.length === 2){ multi = true; pd = dist(e.touches); pfs = SET.fs; }
+    else if(e.touches.length === 1 && !multi){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+  }, {passive: true});
+  card.addEventListener("touchmove", e => {
+    if(e.touches.length === 2 && pd){ e.preventDefault(); setFs(pfs * dist(e.touches) / pd, false); }
+  }, {passive: false});
+  card.addEventListener("touchend", e => {
+    if(multi){ if(e.touches.length === 0){ multi = false; pd = 0; saveSet(); } return; }
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if(Math.abs(dx) > 70 && Math.abs(dy) < 60 && Math.abs(dx) > Math.abs(dy) * 1.6){ if(dx < 0) next(); else prev(); }
+  }, {passive: true});
+})();
+
+/* ---------- الإنهاء ---------- */
+function celebrate(){
+  for(let i = 0; i < 22; i++){
+    const s = document.createElement("i");
+    s.className = "spark" + (i % 3 === 0 ? " st" : "");
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.setProperty("--x", (Math.random() * 80 - 40) + "px");
+    s.style.setProperty("--t", (2 + Math.random() * 1.8) + "s");
+    s.style.setProperty("--d", (Math.random() * .9) + "s");
+    s.style.width = s.style.height = (6 + Math.random() * 9) + "px";
+    document.body.appendChild(s); setTimeout(() => s.remove(), 4200);
+  }
+}
+const FIN = {
+  morning:     ["تقبّل الله أذكار صباحكم", "أتممتَ أذكار الصباح، جعلها الله نورًا لك وحفظًا في يومك،<br>وبارك لك في وقتك وعملك ورزقك."],
+  evening:     ["تقبّل الله أذكار مسائكم", "أتممتَ أذكار المساء، جعلها الله حفظًا لك في ليلتك،<br>وغفر لك وسترك وجعل خاتمة يومك خيرًا."],
+  afterprayer: ["تقبّل الله صلاتكم", "أتممتَ أذكار ما بعد الصلاة، تقبّل الله منك وجعلها في ميزان حسناتك."],
+  sleep:       ["نومًا هانئًا", "أتممتَ أذكار النوم، حفظك الله في ليلتك وجعل نومك راحةً وطمأنينة."],
+  wake:        ["صباحٌ مبارك", "أتممتَ أذكار الاستيقاظ، بارك الله لك في يومك وجعله يوم خيرٍ وطاعة."]
+};
+function finish(){
+  clearProg(mode); markDone(mode);
+  if(hasApp() && (mode === "morning" || mode === "evening")){ try{ AthkarApp.markDone(mode, dkey()); }catch(e){} }
+  const fin = FIN[mode] || ["تقبّل الله منك", "أتممتَ «" + DATA[mode].title + "»، جعله الله في ميزان حسناتك."];
+  $("fh").textContent = fin[0];
+  $("fsub").innerHTML = fin[1] + "<br>اللهم صلِّ وسلِّم على نبينا محمد.";
+  const c = streakInfo().cur;
+  $("fstxt").textContent = c <= 1 ? "بدأتَ سلسلتك اليوم، واصل غدًا" : "سلسلتك: " + AR(c) + (c <= 10 ? " أيام متتالية" : " يومًا متتاليًا");
+  show("finish");
+  buzz(60); celebrate(); checkBadges();
+}
+$("again").addEventListener("click", () => start(mode, true));
+$("home2").addEventListener("click", () => show("home"));
+
+document.addEventListener("keydown", e => {
+  if(!screens.reader.classList.contains("on")) return;
+  if(e.key === "ArrowLeft") next();
+  else if(e.key === "ArrowRight") prev();
+  else if(e.key === "Escape") show("home");
+});
+
+/* ---------- الإعدادات والتنبيهات ---------- */
+const REM_DEF = {morning: {on: false, h: 6, m: 0}, evening: {on: false, h: 17, m: 30}};
+function getRem(){
+  try{ if(hasApp()) return JSON.parse(AthkarApp.getReminders()); }catch(e){}
+  return Object.assign({}, REM_DEF, store.get("athkar_rem", {}));
+}
+function fillSettings(){
+  const r = getRem();
+  for(const id of ["morning", "evening"]){
+    const x = r[id] || REM_DEF[id];
+    $("on_" + id).checked = !!x.on;
+    $("t_" + id).value = pad2(x.h) + ":" + pad2(x.m);
+  }
+  let note = "";
+  if(!hasApp()) note = "التنبيهات تعمل داخل تطبيق أندرويد فقط.";
+  else { try{ if(!AthkarApp.notifEnabled()) note = "الإشعارات معطّلة لهذا التطبيق في إعدادات الهاتف."; }catch(e){} }
+  $("snote").textContent = note;
+  let exact = true;
+  if(hasApp()){ try{ exact = AthkarApp.exactAllowed(); }catch(e){} }
+  $("sexact").textContent = hasApp() && !exact ? "التنبيه الدقيق غير مسموح، فقد يتأخر التنبيه بضع دقائق. اسمح به لضمان وصوله في وقته." : "";
+  $("sexactbtn").style.display = hasApp() && !exact ? "" : "none";
+  let crash = "";
+  if(hasApp()){ try{ crash = AthkarApp.getLastCrash() || ""; }catch(e){} }
+  $("crashp").style.display = crash ? "" : "none";
+  $("crashtxt").value = crash;
+  $("sstatus").textContent = "";
+  $("on_hap").checked = !!SET.haptics;
+  $("on_auto").checked = !!SET.auto; $("on_fadl").checked = !!SET.showFadl; $("on_ref").checked = !!SET.showRef; $("on_tk").checked = !!SET.tashkeel;
+  document.querySelectorAll("#themechips button").forEach(b => b.classList.toggle("on", b.dataset.th === SET.theme));
+}
+$("ssave").addEventListener("click", () => {
+  const out = {};
+  for(const id of ["morning", "evening"]){
+    const parts = ($("t_" + id).value || "06:00").split(":").map(Number);
+    out[id] = {on: $("on_" + id).checked, h: parts[0], m: parts[1]};
+    if(hasApp()){ try{ AthkarApp.setReminder(id, out[id].on, out[id].h, out[id].m); }catch(e){} }
+  }
+  store.set("athkar_rem", out);
+  $("sstatus").textContent = "تم الحفظ ✓";
+  buzz(15);
+});
+$("stest").addEventListener("click", () => {
+  if(!hasApp()){ $("sstatus").textContent = "التجربة تعمل داخل تطبيق أندرويد فقط."; return; }
+  try{ AthkarApp.testNotification(); }catch(e){}
+  setTimeout(() => {
+    let ok = true; try{ ok = AthkarApp.notifEnabled(); }catch(e){}
+    $("sstatus").textContent = ok ? "أُرسل تنبيه تجريبي، تحقق من شريط الإشعارات."
+      : "الإشعارات معطّلة: فعّلها من إعدادات الهاتف ← التطبيقات ← أذكار المسلم ← الإشعارات.";
+  }, 700);
+});
+$("sexactbtn").addEventListener("click", () => { try{ AthkarApp.openExactSettings(); }catch(e){} });
+$("crash_copy").addEventListener("click", () => copyText($("crashtxt").value));
+$("crash_clear").addEventListener("click", () => { try{ AthkarApp.clearCrash(); }catch(e){} fillSettings(); });
+document.querySelectorAll("#themechips button").forEach(b => b.addEventListener("click", () => {
+  SET.theme = b.dataset.th; saveSet(); applyTheme(); fillSettings();
+}));
+$("on_hap").addEventListener("change", e => { SET.haptics = e.target.checked; saveSet(); if(SET.haptics) buzz(25); });
+
+/* ---------- المفضلة وأذكاري ---------- */
+let FAV = store.get("athkar_fav_v1", []);
+let CUSTOM = store.get("athkar_custom_v1", []);
+const favKey = it => it.tag + "|" + it.t.slice(0, 50);
+const isFav = it => FAV.some(f => favKey(f) === favKey(it));
+function refreshDyn(){
+  DATA.fav.items = FAV.slice();
+  DATA.custom.items = CUSTOM.map(c => ({tag: "ذكر خاص", n: c.n, t: c.t, f: "", r: ""}));
+  renderCats();
+}
+$("favbtn").addEventListener("click", () => {
+  const it = DATA[mode].items[idx];
+  if(isFav(it)){ FAV = FAV.filter(f => favKey(f) !== favKey(it)); toast("أُزيل من المفضلة"); }
+  else { FAV.push({tag: it.tag, n: it.n, t: it.t, f: it.f || "", r: it.r || ""}); toast("أُضيف إلى مفضلتي ★"); }
+  store.set("athkar_fav_v1", FAV); buzz(15);
+  $("favbtn").classList.toggle("on", isFav(it));
+});
+function openCustom(){ show("custom"); renderCustom(); }
+function renderCustom(){
+  $("cu_list").innerHTML = CUSTOM.length ? CUSTOM.map((c, i) => `<div class="cuitem"><p>${c.t.replace(/[<>&]/g, ch => ({"<": "&lt;", ">": "&gt;", "&": "&amp;"}[ch]))}</p><b>×${AR(c.n)}</b><button data-del="${i}" aria-label="حذف">✕</button></div>`).join("")
+    : '<div class="empty">لم تضف شيئًا بعد</div>';
+  $("cu_list").querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
+    CUSTOM.splice(+b.dataset.del, 1); store.set("athkar_custom_v1", CUSTOM); renderCustom();
+  }));
+}
+$("cu_add").addEventListener("click", () => {
+  const t = $("cu_t").value.trim(), n = Math.max(1, Math.min(1000, parseInt($("cu_n").value) || 1));
+  if(!t){ toast("اكتب الذكر أولًا"); return; }
+  CUSTOM.push({t: t.slice(0, 1500), n}); store.set("athkar_custom_v1", CUSTOM);
+  $("cu_t").value = ""; $("cu_n").value = 1; buzz(15); renderCustom(); toast("تمت الإضافة ✓");
+});
+$("cu_start").addEventListener("click", () => start("custom"));
+$("cback").addEventListener("click", () => show("home"));
+
+/* ---------- السبحة ---------- */
+const TS_D = [
+  ["سُبْحَانَ اللَّهِ", "سبحان الله"], ["الْحَمْدُ لِلَّهِ", "الحمد لله"], ["اللَّهُ أَكْبَرُ", "الله أكبر"],
+  ["لَا إِلَهَ إِلَّا اللَّهُ", "لا إله إلا الله"], ["أَسْتَغْفِرُ اللَّهَ", "أستغفر الله"],
+  ["اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ", "الصلاة على النبي"], ["لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", "لا حول ولا قوة"]
+];
+const TS_T = [33, 100, 1000, 0];
+let TS = Object.assign({d: 0, t: 33, cur: 0, all: 0, days: {}, rounds: {}}, store.get("athkar_tasbih_v1", {}));
+const saveTs = () => store.set("athkar_tasbih_v1", TS);
+function renderTasbih(){
+  $("tsd").innerHTML = TS_D.map((d, i) => `<button data-d="${i}" class="${i === TS.d ? "on" : ""}">${d[1]}</button>`).join("");
+  $("tst").innerHTML = TS_T.map(t => `<button data-t="${t}" class="${t === TS.t ? "on" : ""}">${t ? AR(t) : "∞"}</button>`).join("");
+  $("tsd").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { TS.d = +b.dataset.d; TS.cur = 0; saveTs(); renderTasbih(); buzz(8); }));
+  $("tst").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { TS.t = +b.dataset.t; TS.cur = 0; saveTs(); renderTasbih(); buzz(8); }));
+  drawTasbih();
+}
+function drawTasbih(){
+  const k = dkey();
+  $("tsnum").textContent = AR(TS.cur);
+  $("tsdh").textContent = TS_D[TS.d][0];
+  $("tsring").style.strokeDashoffset = TS.t ? 289 - 289 * Math.min(1, TS.cur / TS.t) : 289 - 289 * ((TS.cur % 100) / 100);
+  $("ts_today").textContent = AR(TS.days[k] || 0);
+  $("ts_rounds").textContent = AR(TS.rounds[k] || 0);
+  $("ts_all").textContent = AR(TS.all);
+}
+$("tsbtn").addEventListener("click", () => {
+  const k = dkey();
+  TS.cur++; TS.all++; TS.days[k] = (TS.days[k] || 0) + 1;
+  pulse($("tsbtn"));
+  if(TS.t && TS.cur >= TS.t){
+    TS.rounds[k] = (TS.rounds[k] || 0) + 1; buzz(80);
+    toast("أتممتَ " + AR(TS.t) + " ✓"); TS.cur = 0;
+  } else buzz(10);
+  saveTs(); drawTasbih(); checkBadges();
+});
+$("tsundo").addEventListener("click", () => {
+  if(TS.cur > 0){ TS.cur--; TS.all--; const k = dkey(); TS.days[k] = Math.max(0, (TS.days[k] || 0) - 1); saveTs(); drawTasbih(); buzz(8); }
+});
+$("tsreset").addEventListener("click", () => { TS.cur = 0; saveTs(); drawTasbih(); buzz(20); });
+
+/* ---------- الأسبوع والشارات ---------- */
+function renderWeek(){
+  const L = ["ح", "ن", "ث", "ر", "خ", "ج", "س"], vals = [], d = new Date();
+  for(let i = 0; i < 7; i++){
+    const k = dkey(d), h = hist[k] || {};
+    vals.push({n: Object.keys(h).filter(x => h[x] > 0).length, l: L[d.getDay()], today: i === 0});
+    d.setDate(d.getDate() - 1);
+  }
+  const mx = Math.max(5, ...vals.map(v => v.n));
+  $("week").innerHTML = vals.map(v => `<div class="wc${v.today ? " today" : ""}"><div class="wb${v.n ? " on" : ""}" style="height:${Math.round(v.n / mx * 78) + 5}px"></div><div class="wl">${v.l}</div></div>`).join("");
+}
+function fullStats(){
+  let total = 0, full = false;
+  for(const k in hist){
+    const h = hist[k];
+    for(const m in h) total += h[m];
+    if(ORDER.every(m => h[m] > 0)) full = true;
+  }
+  const sk = streakInfo();
+  return {total, full, best: sk.best, tasbih: TS.all};
+}
+const BADGES = [
+  {id: "s3",  t: "٣",   n: "٣ أيام متتالية",   ok: s => s.best >= 3},
+  {id: "s7",  t: "٧",   n: "أسبوع كامل",       ok: s => s.best >= 7},
+  {id: "s14", t: "١٤",  n: "أسبوعان",          ok: s => s.best >= 14},
+  {id: "s30", t: "٣٠",  n: "شهر متواصل",       ok: s => s.best >= 30},
+  {id: "s100", t: "١٠٠", n: "١٠٠ يوم",          ok: s => s.best >= 100},
+  {id: "t10", t: "١٠",  n: "١٠ أقسام",         ok: s => s.total >= 10},
+  {id: "t50", t: "٥٠",  n: "٥٠ قسمًا",         ok: s => s.total >= 50},
+  {id: "t200", t: "٢٠٠", n: "٢٠٠ قسم",          ok: s => s.total >= 200},
+  {id: "all", t: "★",   n: "يوم كامل",         ok: s => s.full},
+  {id: "tb1", t: "١ك",  n: "ألف تسبيحة",       ok: s => s.tasbih >= 1000},
+  {id: "tb10", t: "١٠ك", n: "١٠ آلاف تسبيحة",  ok: s => s.tasbih >= 10000},
+  {id: "fav", t: "♥",   n: "جامع المفضلة",     ok: s => FAV.length >= 5}
+];
+function renderBadges(){
+  const s = fullStats(), got = store.get("athkar_badges_v1", []);
+  $("badges").innerHTML = BADGES.map(b => `<div class="badge${(got.includes(b.id) || b.ok(s)) ? "" : " lock"}"><i>${b.t}</i><b>${b.n}</b></div>`).join("");
+}
+function checkBadges(){
+  const s = fullStats(), got = store.get("athkar_badges_v1", []);
+  const fresh = BADGES.filter(b => b.ok(s) && !got.includes(b.id));
+  if(fresh.length){
+    store.set("athkar_badges_v1", got.concat(fresh.map(b => b.id)));
+    setTimeout(() => { toast("شارة جديدة: " + fresh[0].n); buzz(40); }, 900);
+  }
+}
+
+/* ---------- النسخة الاحتياطية ---------- */
+const BK_KEYS = ["athkar_hist_v1", "athkar_set_v1", "athkar_fav_v1", "athkar_custom_v1", "athkar_tasbih_v1", "athkar_badges_v1", "athkar_rem"];
+function backupText(){
+  const data = {};
+  for(const k of BK_KEYS){ try{ const v = localStorage.getItem(k); if(v !== null) data[k] = v; }catch(e){} }
+  return JSON.stringify({app: "athkar", v: 1, data});
+}
+$("bk_share").addEventListener("click", () => doShare(backupText()));
+$("bk_copy").addEventListener("click", () => copyText(backupText()));
+$("bk_imp").addEventListener("click", () => {
+  try{
+    const o = JSON.parse($("bk_in").value.trim());
+    if(o.app !== "athkar" || !o.data) throw 0;
+    for(const k of BK_KEYS) if(typeof o.data[k] === "string"){ JSON.parse(o.data[k]); localStorage.setItem(k, o.data[k]); }
+    toast("تم الاستيراد ✓"); setTimeout(() => location.reload(), 900);
+  }catch(e){ toast("النسخة غير صالحة"); }
+});
+for(const [id, key] of [["on_auto", "auto"], ["on_fadl", "showFadl"], ["on_ref", "showRef"], ["on_tk", "tashkeel"]])
+  $(id).addEventListener("change", e => { SET[key] = e.target.checked; saveSet(); });
+
+/* ===================== الصلاة والقبلة ===================== */
+const CITIES = [
+  ["دمشق", 33.5138, 36.2765], ["حلب", 36.2021, 37.1343], ["حمص", 34.7324, 36.7137], ["حماة", 35.1318, 36.7578],
+  ["اللاذقية", 35.5317, 35.7900], ["طرطوس", 34.8890, 35.8866], ["دير الزور", 35.3359, 40.1408], ["الرقة", 35.9528, 39.0079],
+  ["الحسكة", 36.5024, 40.7477], ["القامشلي", 37.0522, 41.2314], ["درعا", 32.6189, 36.1021], ["السويداء", 32.7089, 36.5663],
+  ["إدلب", 35.9306, 36.6339], ["بيروت", 33.8938, 35.5018], ["عمّان", 31.9454, 35.9284], ["القدس", 31.7683, 35.2137],
+  ["غزة", 31.5017, 34.4668], ["بغداد", 33.3152, 44.3661], ["الرياض", 24.7136, 46.6753], ["مكة المكرمة", 21.3891, 39.8579],
+  ["المدينة المنورة", 24.5247, 39.5692], ["جدة", 21.4858, 39.1925], ["الكويت", 29.3759, 47.9774], ["الدوحة", 25.2854, 51.5310],
+  ["دبي", 25.2048, 55.2708], ["مسقط", 23.5880, 58.3829], ["صنعاء", 15.3694, 44.1910], ["القاهرة", 30.0444, 31.2357],
+  ["الإسكندرية", 31.2001, 29.9187], ["الخرطوم", 15.5007, 32.5599], ["طرابلس (ليبيا)", 32.8872, 13.1913], ["تونس", 36.8065, 10.1815],
+  ["الجزائر", 36.7538, 3.0588], ["الرباط", 34.0209, -6.8416], ["إسطنبول", 41.0082, 28.9784], ["أنقرة", 39.9334, 32.8597],
+  ["لندن", 51.5074, -0.1278], ["باريس", 48.8566, 2.3522], ["برلين", 52.5200, 13.4050], ["نيويورك", 40.7128, -74.0060]
+];
+const METHODS = {
+  mwl:     {n: "رابطة العالم الإسلامي", f: 18, i: 17},
+  makkah:  {n: "أم القرى (مكة المكرمة)", f: 18.5, im: 90},
+  egypt:   {n: "الهيئة المصرية العامة للمساحة", f: 19.5, i: 17.5},
+  karachi: {n: "جامعة العلوم الإسلامية بكراتشي", f: 18, i: 18},
+  isna:    {n: "أمريكا الشمالية (ISNA)", f: 15, i: 15}
+};
+const PRAY5 = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
+const PNAME = {fajr: "الفجر", sunrise: "الشروق", dhuhr: "الظهر", asr: "العصر", maghrib: "المغرب", isha: "العشاء"};
+let PR = Object.assign({city: 0, lat: 33.5138, lng: 36.2765, method: "mwl", asr: 1, adhan: false, after: false}, store.get("athkar_pray_v1", {}));
+const savePr = () => store.set("athkar_pray_v1", PR);
+
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+const dsin = d => Math.sin(rad(d)), dcos = d => Math.cos(rad(d)), dtan = d => Math.tan(rad(d));
+const darcsin = x => deg(Math.asin(x)), darccos = x => deg(Math.acos(x)), darctan2 = (y, x) => deg(Math.atan2(y, x)), darccot = x => deg(Math.atan(1 / x));
+const fixa = a => { a -= 360 * Math.floor(a / 360); return a < 0 ? a + 360 : a; };
+const fixh = a => { a -= 24 * Math.floor(a / 24); return a < 0 ? a + 24 : a; };
+function julian(y, m, d){
+  if(m <= 2){ y -= 1; m += 12; }
+  const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+}
+function sunPos(jd){
+  const D = jd - 2451545.0;
+  const g = fixa(357.529 + 0.98560028 * D), q = fixa(280.459 + 0.98564736 * D);
+  const L = fixa(q + 1.915 * dsin(g) + 0.020 * dsin(2 * g));
+  const e = 23.439 - 0.00000036 * D;
+  const RA = fixh(darctan2(dcos(e) * dsin(L), dcos(L)) / 15);
+  return {decl: darcsin(dsin(e) * dsin(L)), eq: q / 15 - RA};
+}
+/** أوقات الصلاة بالساعات العشرية (بتوقيت الجهاز) ليوم معيّن */
+function prayerTimes(date, lat, lng){
+  const tz = -date.getTimezoneOffset() / 60;
+  const jd = julian(date.getFullYear(), date.getMonth() + 1, date.getDate()) - lng / (15 * 24);
+  const M = METHODS[PR.method] || METHODS.mwl;
+  const mid = t => fixh(12 - sunPos(jd + t).eq);
+  const at = (ang, t, ccw) => {
+    const dc = sunPos(jd + t).decl;
+    const n = (-dsin(ang) - dsin(dc) * dsin(lat)) / (dcos(dc) * dcos(lat));
+    const v = darccos(n) / 15;
+    return mid(t) + (ccw ? -v : v);
+  };
+  const asrT = (f, t) => { const dc = sunPos(jd + t).decl; return at(-darccot(f + dtan(Math.abs(lat - dc))), t, false); };
+  let t = {fajr: 5 / 24, sunrise: 6 / 24, dhuhr: 12 / 24, asr: 13 / 24, sunset: 18 / 24, isha: 18 / 24}, r;
+  for(let i = 0; i < 2; i++){
+    r = {fajr: at(M.f, t.fajr, true), sunrise: at(0.833, t.sunrise, true), dhuhr: mid(t.dhuhr),
+         asr: asrT(PR.asr, t.asr), maghrib: at(0.833, t.sunset, false), isha: M.im ? 0 : at(M.i, t.isha, false)};
+    t = {fajr: r.fajr / 24, sunrise: r.sunrise / 24, dhuhr: r.dhuhr / 24, asr: r.asr / 24, sunset: r.maghrib / 24, isha: (M.im ? r.maghrib : r.isha) / 24};
+  }
+  const adj = tz - lng / 15;
+  for(const k in r) r[k] += adj;
+  if(M.im) r.isha = r.maghrib + M.im / 60;
+  return r;
+}
+function hoursToDate(day, h){
+  if(!isFinite(h)) return null;
+  const b = new Date(day.getFullYear(), day.getMonth(), day.getDate());
+  return new Date(b.getTime() + Math.round(h * 3600000));
+}
+const fmtTime = d => {
+  if(!d) return "—";
+  const h = d.getHours(), m = d.getMinutes();
+  return AR(pad2(h % 12 || 12) + ":" + pad2(m)) + " " + (h >= 12 ? "م" : "ص");
+};
+function dayTimes(day){
+  const r = prayerTimes(day, PR.lat, PR.lng), o = {};
+  for(const k of ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"]) o[k] = hoursToDate(day, r[k]);
+  return o;
+}
+function nextPrayer(){
+  const now = new Date();
+  for(let d = 0; d < 2; d++){
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d), tm = dayTimes(day);
+    for(const p of PRAY5) if(tm[p] && tm[p] > now) return {p, at: tm[p]};
+  }
+  return null;
+}
+function remText(ms){
+  const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60), mm = m % 60;
+  if(h === 0) return "بعد " + AR(mm) + " د";
+  return "بعد " + AR(h) + " س" + (mm ? " و" + AR(mm) + " د" : "");
+}
+function updateNextPrayer(){
+  const n = nextPrayer();
+  if(!n){ $("np_n").textContent = "—"; $("np_t").textContent = ""; $("np_r").textContent = ""; return; }
+  $("np_n").textContent = PNAME[n.p];
+  $("np_t").textContent = fmtTime(n.at);
+  $("np_r").textContent = remText(n.at - new Date());
+}
+$("nextp").addEventListener("click", () => { buzz(8); show("prayer"); });
+
+function cityName(){ return PR.city >= 0 && CITIES[PR.city] ? CITIES[PR.city][0] : "موقعي الحالي"; }
+function renderPrayer(){
+  // الخيارات
+  $("p_city").innerHTML = (PR.city < 0 ? '<option value="-1">موقعي الحالي</option>' : "") + CITIES.map((c, i) => `<option value="${i}">${c[0]}</option>`).join("");
+  $("p_city").value = String(PR.city);
+  $("p_method").innerHTML = Object.keys(METHODS).map(k => `<option value="${k}">${METHODS[k].n}</option>`).join("");
+  $("p_method").value = PR.method; $("p_asr").value = String(PR.asr);
+  $("p_adhan").checked = !!PR.adhan; $("p_after").checked = !!PR.after;
+  $("p_nnote").textContent = hasApp() ? "تصلك التنبيهات حتى لو كان التطبيق مغلقًا. افتح التطبيق مرة كل أسبوع على الأقل لتتجدّد." : "التنبيهات تعمل داخل تطبيق أندرويد فقط.";
+  // الأوقات
+  const now = new Date(), tm = dayTimes(now), n = nextPrayer();
+  $("plist").innerHTML = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"].map(k => {
+    const past = tm[k] && tm[k] < now, isNext = n && n.p === k && n.at.toDateString() === now.toDateString();
+    return `<div class="pr${k === "sunrise" ? " sun" : ""}${isNext ? " next" : ""}${past && !isNext ? " past" : ""}"><span>${PNAME[k]}</span><b>${fmtTime(tm[k])}</b></div>`;
+  }).join("");
+  if(n){
+    $("pn_name").textContent = PNAME[n.p]; $("pn_time").textContent = fmtTime(n.at); $("pn_rem").textContent = remText(n.at - now) + " · " + cityName();
+  }
+  $("q_deg").textContent = "";
+  drawCompass();
+}
+$("p_city").addEventListener("change", e => {
+  const i = +e.target.value; if(i < 0) return;
+  PR.city = i; PR.lat = CITIES[i][1]; PR.lng = CITIES[i][2]; savePr(); renderPrayer(); syncPrayerAlarms(); updateNextPrayer(); startCompass();
+});
+$("p_method").addEventListener("change", e => { PR.method = e.target.value; savePr(); renderPrayer(); syncPrayerAlarms(); updateNextPrayer(); });
+$("p_asr").addEventListener("change", e => { PR.asr = +e.target.value; savePr(); renderPrayer(); syncPrayerAlarms(); updateNextPrayer(); });
+for(const [id, key] of [["p_adhan", "adhan"], ["p_after", "after"]]){
+  $(id).addEventListener("change", e => {
+    PR[key] = e.target.checked; savePr();
+    if(PR[key] && hasApp()){ try{ AthkarApp.askNotifPermission(); }catch(err){} }
+    syncPrayerAlarms();
+  });
+}
+$("p_loc").addEventListener("click", () => {
+  if(!hasApp() || typeof AthkarApp.requestLocation !== "function"){ $("p_locnote").textContent = "تحديد الموقع يعمل داخل تطبيق أندرويد فقط، اختر مدينتك من القائمة."; return; }
+  $("p_locnote").textContent = "جارٍ تحديد موقعك…";
+  try{ AthkarApp.requestLocation(); }catch(e){ $("p_locnote").textContent = "تعذّر تحديد الموقع."; }
+});
+window.onLocation = function(lat, lng){
+  if(lat === null || lat === undefined){ $("p_locnote").textContent = "تعذّر تحديد الموقع. فعّل الموقع في الهاتف أو اختر مدينتك."; return; }
+  PR.city = -1; PR.lat = +lat; PR.lng = +lng; savePr();
+  renderPrayer(); $("p_locnote").textContent = "تم تحديد موقعك ✓"; syncPrayerAlarms(); updateNextPrayer(); startCompass();
+};
+
+/* تنبيهات الصلاة: نُمرّر أحداث الأيام السبعة القادمة إلى أندرويد */
+function syncPrayerAlarms(){
+  if(!hasApp() || typeof AthkarApp.setPrayerAlarms !== "function") return;
+  const ev = [], now = Date.now();
+  if(PR.adhan || PR.after){
+    for(let d = 0; d < 7; d++){
+      const day = new Date(); day.setDate(day.getDate() + d);
+      const tm = dayTimes(day);
+      for(const p of PRAY5){
+        if(!tm[p]) continue;
+        const t = tm[p].getTime();
+        if(PR.adhan && t > now) ev.push({t, k: "adhan", p});
+        if(PR.after && t + 20 * 60000 > now) ev.push({t: t + 20 * 60000, k: "after", p});
+      }
+    }
+  }
+  try{ AthkarApp.setPrayerAlarms(JSON.stringify(ev)); }catch(e){}
+}
+
+/* القبلة */
+function qiblaBearing(lat, lng){
+  const KL = 21.4225, KG = 39.8262, dl = rad(KG - lng);
+  const y = Math.sin(dl), x = Math.cos(rad(lat)) * Math.tan(rad(KL)) - Math.sin(rad(lat)) * Math.cos(dl);
+  return (deg(Math.atan2(y, x)) + 360) % 360;
+}
+function kaabaKm(lat, lng){
+  const R = 6371, dLat = rad(21.4225 - lat), dLn = rad(39.8262 - lng);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat)) * Math.cos(rad(21.4225)) * Math.sin(dLn / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(a)));
+}
+let heading = null, qHit = false;
+(function(){
+  let t = "";
+  for(let a = 0; a < 360; a += 15){
+    const l = a % 90 === 0 ? 0 : a % 30 === 0 ? 6 : 3;
+    if(l) t += `<line x1="100" y1="${22 + 0}" x2="100" y2="${22 + l}" transform="rotate(${a} 100 100)"/>`;
+  }
+  $("qticks").innerHTML = t;
+})();
+function startCompass(){
+  if(!hasApp() || typeof AthkarApp.hasCompass !== "function") return;
+  try{ if(AthkarApp.hasCompass()){ AthkarApp.startCompass(PR.lat, PR.lng); compassOn = true; } }catch(e){}
+}
+function stopCompass(){
+  if(!compassOn) return;
+  try{ AthkarApp.stopCompass(); }catch(e){}
+  compassOn = false; heading = null;
+}
+window.onHeading = function(h){ heading = h; drawCompass(); };
+function drawCompass(){
+  const q = qiblaBearing(PR.lat, PR.lng);
+  $("qk").setAttribute("transform", `rotate(${q.toFixed(1)} 100 100)`);
+  const km = kaabaKm(PR.lat, PR.lng);
+  if(heading === null){
+    $("qdial").style.transform = "rotate(0deg)";
+    $("q_deg").textContent = "القبلة " + AR(Math.round(q)) + "° من الشمال";
+    $("q_note").textContent = (hasApp() ? "ضع الهاتف أفقيًا ليعمل مؤشر الاتجاه. " : "") + "المسافة إلى الكعبة نحو " + AR(km) + " كم.";
+    $("qring").classList.remove("hit"); qHit = false;
+    return;
+  }
+  $("qdial").style.transform = `rotate(${-heading}deg)`;
+  let diff = ((q - heading + 540) % 360) - 180;
+  const hit = Math.abs(diff) < 4;
+  $("qring").classList.toggle("hit", hit);
+  if(hit && !qHit) buzz(30);
+  qHit = hit;
+  $("q_deg").textContent = hit ? "أنت متجه نحو القبلة ✓" : "القبلة " + AR(Math.round(q)) + "° · انحرف " + AR(Math.abs(Math.round(diff))) + "° " + (diff > 0 ? "يمينًا" : "يسارًا");
+  $("q_note").textContent = "ابتعد عن المعادن والمغناطيس، وحرّك الهاتف على شكل ٨ لمعايرته. المسافة نحو " + AR(km) + " كم.";
+}
+
+/* ===================== المشاركة كنص أو صورة ===================== */
+let shareItem = null;
+function openShare(it){
+  shareItem = it; $("sheet").classList.add("on"); $("sheet").setAttribute("aria-hidden", "false"); buzz(8);
+}
+function closeShare(){ $("sheet").classList.remove("on"); $("sheet").setAttribute("aria-hidden", "true"); }
+$("sheet").addEventListener("click", e => { if(e.target === $("sheet")) closeShare(); });
+$("sh_x").addEventListener("click", closeShare);
+$("sh_text").addEventListener("click", () => { closeShare(); doShare(shareText(shareItem)); });
+$("sh_copy").addEventListener("click", () => { closeShare(); copyText(shareText(shareItem)); });
+$("sh_img").addEventListener("click", async () => {
+  const it = shareItem; closeShare(); toast("جارٍ تجهيز الصورة…");
+  try{
+    const url = await makeImage(it);
+    if(hasApp() && typeof AthkarApp.canShareImage === "function" && AthkarApp.canShareImage()){
+      AthkarApp.shareImage(url.split(",")[1]);
+    } else {
+      const a = document.createElement("a"); a.href = url; a.download = "athkar.png"; document.body.appendChild(a); a.click(); a.remove();
+      if(hasApp()) doShare(shareText(it));
+    }
+  }catch(e){ toast("تعذّر إنشاء الصورة"); }
+});
+function wrapText(g, text, maxW){
+  const words = text.split(/\s+/), lines = []; let cur = "";
+  for(const w of words){
+    const test = cur ? cur + " " + w : w;
+    if(g.measureText(test).width > maxW && cur){ lines.push(cur); cur = w; } else cur = test;
+  }
+  if(cur) lines.push(cur);
+  return lines;
+}
+async function makeImage(it){
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  try{ await document.fonts.load("70px Qomra"); await document.fonts.load("40px Brackets"); await document.fonts.ready; }catch(e){}
+  const fam = "Qomra, Brackets, serif";
+  // الخلفية
+  let bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#176a52"); bg.addColorStop(1, "#06180f");
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const glow = g.createRadialGradient(W / 2, 260, 20, W / 2, 260, 700); glow.addColorStop(0, "rgba(244,226,176,.22)"); glow.addColorStop(1, "rgba(244,226,176,0)");
+  g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  // الإطار
+  g.strokeStyle = "#d8b46a"; g.lineWidth = 4; g.strokeRect(44, 44, W - 88, H - 88);
+  g.lineWidth = 1.5; g.globalAlpha = .6; g.strokeRect(62, 62, W - 124, H - 124); g.globalAlpha = 1;
+  g.direction = "rtl"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+  // الرأس
+  g.fillStyle = "#f4e2b0"; g.font = `42px ${fam}`; g.fillText("بسم الله الرحمن الرحيم", W / 2, 140);
+  // الوسم
+  g.font = `38px ${fam}`;
+  const tw = g.measureText(it.tag).width + 70, tx = (W - tw) / 2;
+  const pg = g.createLinearGradient(0, 180, 0, 240); pg.addColorStop(0, "#f7e7b5"); pg.addColorStop(1, "#d8b46a");
+  g.fillStyle = pg; g.beginPath(); g.roundRect ? g.roundRect(tx, 180, tw, 62, 31) : g.rect(tx, 180, tw, 62); g.fill();
+  g.fillStyle = "#2a1d00"; g.fillText(it.tag, W / 2, 224);
+  // النص: نصغّر الخط حتى يتسع
+  const text = it.t, maxW = 860, boxTop = 290, boxH = 640;
+  let size = 76, lines = [];
+  for(; size >= 30; size -= 4){
+    g.font = `${size}px ${fam}`; lines = wrapText(g, text, maxW);
+    if(lines.length * size * 1.85 <= boxH) break;
+  }
+  const lh = size * 1.85, total = lines.length * lh;
+  let y = boxTop + (boxH - total) / 2 + lh * .72;
+  g.fillStyle = "#fbf1d2";
+  for(const ln of lines){ g.fillText(ln, W / 2, y); y += lh; }
+  // الفاصل والمرجع
+  g.strokeStyle = "#d8b46a"; g.globalAlpha = .6; g.beginPath(); g.moveTo(W / 2 - 120, 985); g.lineTo(W / 2 + 120, 985); g.stroke(); g.globalAlpha = 1;
+  if(it.r){
+    g.font = `34px ${fam}`; g.fillStyle = "#c9d6c6";
+    const rl = wrapText(g, it.r, 840).slice(0, 3); let ry = 1050;
+    for(const ln of rl){ g.fillText(ln, W / 2, ry); ry += 52; }
+  }
+  // التذييل
+  g.fillStyle = "#d8b46a"; g.font = `44px ${fam}`; g.fillText("أذكار المسلم", W / 2, 1255);
+  return c.toDataURL("image/png");
+}
+
+/* ===================== فتح قسم من خارج الصفحة (إشعار أو اختصار) ===================== */
+window.openFromApp = function(m){
+  if(m === "tasbih" || m === "prayer" || m === "stats"){ show(m); return; }
+  if(DATA[m] && m !== "fav" && m !== "custom") start(m);
+};
+
+/* ---------- البدء ---------- */
+document.body.classList.add("has-tabs");
+document.body.dataset.mode = timeMode();
+refreshDyn();
+refreshHome();
+syncPrayerAlarms();
+setInterval(() => { if(screens.home.classList.contains("on")){ updateSky(); updateNextPrayer(); } if(screens.prayer.classList.contains("on")) renderPrayer(); }, 60000);
+document.addEventListener("visibilitychange", () => { if(!document.hidden && screens.home.classList.contains("on")) refreshHome(); });
+setTimeout(() => {
+  const sp = $("splash"); sp.classList.add("out");
+  setTimeout(() => sp.remove(), 900);
+}, 1500);
