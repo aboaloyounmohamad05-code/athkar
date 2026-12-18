@@ -6,4 +6,8 @@
     <string name="notif_text_morning">حان وقت أذكار الصباح، حصّن يومك بذكر الله</string>
     <string name="notif_title_evening">أذكار المساء</string>
     <string name="notif_text_evening">حان وقت أذكار المساء، اختم يومك بذكر الله</string>
+    <string name="sc_morning">أذكار الصباح</string>
+    <string name="sc_evening">أذكار المساء</string>
+    <string name="sc_sleep">أذكار النوم</string>
+    <string name="sc_tasbih">السبحة</string>
 </resources>

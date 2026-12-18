@@ -25,6 +25,21 @@ public class Reminders {
     static int defH(String id) { return "morning".equals(id) ? 6 : 17; }
     static int defM(String id) { return "morning".equals(id) ? 0 : 30; }
 
+    static String today() {
+        Calendar k = Calendar.getInstance();
+        return String.format(java.util.Locale.US, "%04d-%02d-%02d",
+                k.get(Calendar.YEAR), k.get(Calendar.MONTH) + 1, k.get(Calendar.DAY_OF_MONTH));
+    }
+
+    static void markDone(Context c, String id, String date) {
+        if (!"morning".equals(id) && !"evening".equals(id)) return;
+        sp(c).edit().putString(id + "_done", date == null ? "" : date).apply();
+    }
+
+    static boolean doneToday(Context c, String id) {
+        return today().equals(sp(c).getString(id + "_done", ""));
+    }
+
     static boolean isOn(Context c, String id) {
         return sp(c).getBoolean(id + "_on", false);
     }

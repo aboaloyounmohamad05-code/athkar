@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="morning" android:enabled="true"
+        android:shortcutShortLabel="@string/sc_morning" android:shortcutLongLabel="@string/sc_morning">
+        <intent android:action="android.intent.action.MAIN" android:targetPackage="com.athkar.app" android:targetClass="com.athkar.app.MainActivity">
+            <extra android:name="open" android:value="morning" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="evening" android:enabled="true"
+        android:shortcutShortLabel="@string/sc_evening" android:shortcutLongLabel="@string/sc_evening">
+        <intent android:action="android.intent.action.MAIN" android:targetPackage="com.athkar.app" android:targetClass="com.athkar.app.MainActivity">
+            <extra android:name="open" android:value="evening" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="sleep" android:enabled="true"
+        android:shortcutShortLabel="@string/sc_sleep" android:shortcutLongLabel="@string/sc_sleep">
+        <intent android:action="android.intent.action.MAIN" android:targetPackage="com.athkar.app" android:targetClass="com.athkar.app.MainActivity">
+            <extra android:name="open" android:value="sleep" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="tasbih" android:enabled="true"
+        android:shortcutShortLabel="@string/sc_tasbih" android:shortcutLongLabel="@string/sc_tasbih">
+        <intent android:action="android.intent.action.MAIN" android:targetPackage="com.athkar.app" android:targetClass="com.athkar.app.MainActivity">
+            <extra android:name="open" android:value="tasbih" />
+        </intent>
+    </shortcut>
+</shortcuts>

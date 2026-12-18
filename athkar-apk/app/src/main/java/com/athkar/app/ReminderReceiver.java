@@ -18,6 +18,8 @@ public class ReminderReceiver extends BroadcastReceiver {
             if (id == null || !Reminders.isOn(c, id)) return;
             // نجدول موعد الغد أولًا حتى لا ينقطع التنبيه لو فشل العرض
             Reminders.schedule(c, id);
+            // لا ننبّه من أتمّ هذا القسم اليوم
+            if (Reminders.doneToday(c, id)) return;
             show(c, id);
         } catch (Exception ignored) { }
     }

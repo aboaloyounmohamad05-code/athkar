@@ -10,5 +10,6 @@ public class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent intent) {
         CrashLog.install(c);
         try { Reminders.rescheduleAll(c); } catch (Exception ignored) { }
+        try { Prayers.scheduleNext(c); } catch (Exception ignored) { }
     }
 }

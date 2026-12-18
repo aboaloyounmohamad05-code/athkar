@@ -14,6 +14,16 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.hardware.GeomagneticField;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.os.Looper;
+import android.os.SystemClock;
 
 public class MainActivity extends Activity {
 
@@ -23,6 +33,106 @@ public class MainActivity extends Activity {
 
     /** الجسر الذي تستخدمه الصفحة لضبط التنبيهات. */
     private class Bridge {
+        @JavascriptInterface
+        public void markDone(String id, String date) {
+            Reminders.markDone(MainActivity.this, id, date);
+        }
+
+        @JavascriptInterface
+        public void setWidget(String text, String ref, String streak) {
+            DhikrWidget.save(MainActivity.this, text == null ? "" : text, ref == null ? "" : ref, streak == null ? "" : streak);
+        }
+
+        @JavascriptInterface
+        public boolean canShareImage() {
+            return Build.VERSION.SDK_INT >= 29;
+        }
+
+        @JavascriptInterface
+        public void shareImage(final String base64) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        byte[] bytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
+                        android.content.ContentValues v = new android.content.ContentValues();
+                        v.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "athkar_" + System.currentTimeMillis() + ".png");
+                        v.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png");
+                        v.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/Athkar");
+                        android.net.Uri u = getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                        if (u == null) return;
+                        java.io.OutputStream os = getContentResolver().openOutputStream(u);
+                        if (os == null) return;
+                        os.write(bytes);
+                        os.close();
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType("image/png");
+                        i.putExtra(Intent.EXTRA_STREAM, u);
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(Intent.createChooser(i, null));
+                    } catch (Exception ignored) { }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void setPrayerAlarms(String json) {
+            try { Prayers.setEvents(MainActivity.this, json); } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public void askNotifPermission() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    askNotificationPermission();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void requestLocation() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    fetchLocation();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean hasCompass() {
+            SensorManager m = (SensorManager) getSystemService(SENSOR_SERVICE);
+            return m != null && m.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) != null;
+        }
+
+        @JavascriptInterface
+        public void startCompass(final double lat, final double lng) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        decl = new GeomagneticField((float) lat, (float) lng, 0f, System.currentTimeMillis()).getDeclination();
+                    } catch (Exception e) {
+                        decl = 0f;
+                    }
+                    compassWanted = true;
+                    registerCompass();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void stopCompass() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    compassWanted = false;
+                    unregisterCompass();
+                }
+            });
+        }
+
         @JavascriptInterface
         public boolean exactAllowed() {
             return Reminders.canExact(MainActivity.this);
@@ -123,6 +233,110 @@ public class MainActivity extends Activity {
         }
     }
 
+    // ---------- البوصلة ----------
+    private boolean compassWanted = false;
+    private boolean compassRegistered = false;
+    private float decl = 0f;
+    private long lastSend = 0;
+    private final float[] rotM = new float[9];
+    private final float[] ori = new float[3];
+    private final SensorEventListener compassListener = new SensorEventListener() {
+        @Override
+        public void onSensorChanged(SensorEvent e) {
+            long now = SystemClock.uptimeMillis();
+            if (now - lastSend < 120 || web == null) return;
+            lastSend = now;
+            float[] v = e.values.length > 4 ? java.util.Arrays.copyOf(e.values, 4) : e.values;
+            SensorManager.getRotationMatrixFromVector(rotM, v);
+            SensorManager.getOrientation(rotM, ori);
+            double az = Math.toDegrees(ori[0]) + decl;
+            az = ((az % 360) + 360) % 360;
+            web.evaluateJavascript("window.onHeading&&window.onHeading(" + Math.round(az) + ")", null);
+        }
+
+        @Override
+        public void onAccuracyChanged(Sensor s, int a) { }
+    };
+
+    private void registerCompass() {
+        if (compassRegistered) return;
+        try {
+            SensorManager m = (SensorManager) getSystemService(SENSOR_SERVICE);
+            Sensor s = m == null ? null : m.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+            if (s != null) {
+                m.registerListener(compassListener, s, SensorManager.SENSOR_DELAY_UI);
+                compassRegistered = true;
+            }
+        } catch (Exception ignored) { }
+    }
+
+    private void unregisterCompass() {
+        if (!compassRegistered) return;
+        try {
+            SensorManager m = (SensorManager) getSystemService(SENSOR_SERVICE);
+            if (m != null) m.unregisterListener(compassListener);
+        } catch (Exception ignored) { }
+        compassRegistered = false;
+    }
+
+    // ---------- الموقع ----------
+    private void sendLocation(final Location l) {
+        final String js = l == null
+                ? "window.onLocation&&window.onLocation(null)"
+                : "window.onLocation&&window.onLocation(" + l.getLatitude() + "," + l.getLongitude() + ")";
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (web != null) web.evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    private void fetchLocation() {
+        try {
+            if (Build.VERSION.SDK_INT >= 23
+                    && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, 8);
+                return;
+            }
+            final LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+            if (lm == null) { sendLocation(null); return; }
+            Location best = null;
+            java.util.List<String> provs = lm.getProviders(true);
+            for (String p : provs) {
+                Location l = lm.getLastKnownLocation(p);
+                if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+            }
+            if (best != null) { sendLocation(best); return; }
+            if (provs.isEmpty()) { sendLocation(null); return; }
+            String prov = provs.contains(LocationManager.NETWORK_PROVIDER) ? LocationManager.NETWORK_PROVIDER : provs.get(0);
+            lm.requestSingleUpdate(prov, new LocationListener() {
+                @Override
+                public void onLocationChanged(Location l) { sendLocation(l); }
+
+                @Override
+                public void onStatusChanged(String p, int s, Bundle b) { }
+
+                @Override
+                public void onProviderEnabled(String p) { }
+
+                @Override
+                public void onProviderDisabled(String p) { }
+            }, Looper.getMainLooper());
+        } catch (Exception e) {
+            sendLocation(null);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == 8) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) fetchLocation();
+            else sendLocation(null);
+        }
+    }
+
     private void askNotificationPermission() {
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
@@ -181,6 +395,14 @@ public class MainActivity extends Activity {
         super.onResume();
         // قد يعود المستخدم من شاشة إذن التنبيه الدقيق، فنعيد الجدولة بالطريقة الأدق
         try { Reminders.rescheduleAll(this); } catch (Exception ignored) { }
+        try { Prayers.scheduleNext(this); } catch (Exception ignored) { }
+        if (compassWanted) registerCompass();
+    }
+
+    @Override
+    protected void onPause() {
+        unregisterCompass();
+        super.onPause();
     }
 
     private void openPending() {
@@ -188,7 +410,7 @@ public class MainActivity extends Activity {
             String m = pendingOpen;
             pendingOpen = null;
             if (m.matches("[a-z]{2,20}")) {
-                web.evaluateJavascript("start('" + m + "')", null);
+                web.evaluateJavascript("window.openFromApp&&window.openFromApp('" + m + "')", null);
             }
         }
     }
