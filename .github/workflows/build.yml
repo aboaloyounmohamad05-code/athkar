@@ -1,13 +1,43 @@
-name: Build APK
+name: Build and test
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, product-redesign]
+  pull_request:
   workflow_dispatch:
 jobs:
-  build:
+  web-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: athkar-apk/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: athkar-apk/web/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Generate assets/index.html from sources
+        run: node build.js
+      - name: Run tests (data guard, build, tasbih, storage, progress, prayer times)
+        run: node --test --test-concurrency=1 "tests/*.test.js"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: index-html
+          path: athkar-apk/app/src/main/assets/index.html
+  apk:
+    needs: web-tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate assets/index.html from sources (never from a committed copy)
+        working-directory: athkar-apk/web
+        run: node build.js
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

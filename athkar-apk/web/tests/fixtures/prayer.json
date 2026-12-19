@@ -1,0 +1,176 @@
+{
+ "source": "astral 3.2 (independent reference); tolerance 150 s",
+ "toleranceSeconds": 150,
+ "cases": [
+  {
+   "id": "damascus-winter-mwl",
+   "lat": 33.5138,
+   "lng": 36.2765,
+   "tz": "Asia/Damascus",
+   "date": "2026-12-18",
+   "method": "mwl",
+   "asr": 1,
+   "expected": {
+    "fajr": "2026-12-18T03:04:19Z",
+    "sunrise": "2026-12-18T04:33:36Z",
+    "dhuhr": "2026-12-18T09:31:14Z",
+    "asr": "2026-12-18T12:11:24Z",
+    "maghrib": "2026-12-18T14:29:14Z",
+    "isha": "2026-12-18T15:53:30Z"
+   }
+  },
+  {
+   "id": "damascus-summer-mwl",
+   "lat": 33.5138,
+   "lng": 36.2765,
+   "tz": "Asia/Damascus",
+   "date": "2026-06-21",
+   "method": "mwl",
+   "asr": 1,
+   "expected": {
+    "fajr": "2026-06-21T00:41:45Z",
+    "sunrise": "2026-06-21T02:25:34Z",
+    "dhuhr": "2026-06-21T09:36:36Z",
+    "asr": "2026-06-21T13:20:46Z",
+    "maghrib": "2026-06-21T16:47:49Z",
+    "isha": "2026-06-21T18:24:49Z"
+   }
+  },
+  {
+   "id": "mecca-summer-makkah",
+   "lat": 21.3891,
+   "lng": 39.8579,
+   "tz": "Asia/Riyadh",
+   "date": "2026-06-21",
+   "method": "makkah",
+   "asr": 1,
+   "expected": {
+    "fajr": "2026-06-21T01:11:13Z",
+    "sunrise": "2026-06-21T02:39:26Z",
+    "dhuhr": "2026-06-21T09:22:17Z",
+    "asr": "2026-06-21T12:42:15Z",
+    "maghrib": "2026-06-21T16:05:17Z",
+    "isha": "2026-06-21T17:35:17Z"
+   }
+  },
+  {
+   "id": "cairo-equinox-egypt",
+   "lat": 30.0444,
+   "lng": 31.2357,
+   "tz": "Africa/Cairo",
+   "date": "2026-03-20",
+   "method": "egypt",
+   "asr": 1,
+   "expected": {
+    "fajr": "2026-03-20T02:32:22Z",
+    "sunrise": "2026-03-20T03:59:20Z",
+    "dhuhr": "2026-03-20T10:02:38Z",
+    "asr": "2026-03-20T13:30:07Z",
+    "maghrib": "2026-03-20T16:06:08Z",
+    "isha": "2026-03-20T17:23:50Z"
+   }
+  },
+  {
+   "id": "london-bst-mwl",
+   "lat": 51.5074,
+   "lng": -0.1278,
+   "tz": "Europe/London",
+   "date": "2026-06-21",
+   "method": "mwl",
+   "asr": 1,
+   "expected": {
+    "fajr": null,
+    "sunrise": "2026-06-21T03:43:27Z",
+    "dhuhr": "2026-06-21T12:02:13Z",
+    "asr": "2026-06-21T16:25:11Z",
+    "maghrib": "2026-06-21T20:21:12Z",
+    "isha": null
+   }
+  },
+  {
+   "id": "london-spring-forward-day",
+   "lat": 51.5074,
+   "lng": -0.1278,
+   "tz": "Europe/London",
+   "date": "2026-03-29",
+   "method": "mwl",
+   "asr": 1,
+   "expected": {
+    "fajr": "2026-03-29T03:46:01Z",
+    "sunrise": "2026-03-29T05:43:07Z",
+    "dhuhr": "2026-03-29T12:05:23Z",
+    "asr": "2026-03-29T15:35:07Z",
+    "maghrib": "2026-03-29T18:28:24Z",
+    "isha": "2026-03-29T20:18:43Z"
+   }
+  },
+  {
+   "id": "london-fall-back-day",
+   "lat": 51.5074,
+   "lng": -0.1278,
+   "tz": "Europe/London",
+   "date": "2026-10-25",
+   "method": "mwl",
+   "asr": 1,
+   "expected": {
+    "fajr": "2026-10-25T04:49:26Z",
+    "sunrise": "2026-10-25T06:41:52Z",
+    "dhuhr": "2026-10-25T11:44:36Z",
+    "asr": "2026-10-25T14:15:22Z",
+    "maghrib": "2026-10-25T16:46:25Z",
+    "isha": "2026-10-25T18:32:14Z"
+   }
+  },
+  {
+   "id": "new-york-dst-isna",
+   "lat": 40.7128,
+   "lng": -74.006,
+   "tz": "America/New_York",
+   "date": "2026-03-08",
+   "method": "isna",
+   "asr": 1,
+   "expected": {
+    "fajr": "2026-03-08T10:04:03Z",
+    "sunrise": "2026-03-08T11:19:06Z",
+    "dhuhr": "2026-03-08T17:06:53Z",
+    "asr": "2026-03-08T20:22:40Z",
+    "maghrib": "2026-03-08T22:54:58Z",
+    "isha": "2026-03-09T00:10:10Z"
+   }
+  },
+  {
+   "id": "karachi-karachi-hanafi",
+   "lat": 24.8607,
+   "lng": 67.0011,
+   "tz": "Asia/Karachi",
+   "date": "2026-12-18",
+   "method": "karachi",
+   "asr": 2,
+   "expected": {
+    "fajr": "2026-12-18T00:49:02Z",
+    "sunrise": "2026-12-18T02:10:45Z",
+    "dhuhr": "2026-12-18T07:28:20Z",
+    "asr": "2026-12-18T11:10:25Z",
+    "maghrib": "2026-12-18T12:46:12Z",
+    "isha": "2026-12-18T14:07:55Z"
+   }
+  },
+  {
+   "id": "istanbul-winter-mwl-hanafi",
+   "lat": 41.0082,
+   "lng": 28.9784,
+   "tz": "Europe/Istanbul",
+   "date": "2026-12-18",
+   "method": "mwl",
+   "asr": 2,
+   "expected": {
+    "fajr": "2026-12-18T03:44:25Z",
+    "sunrise": "2026-12-18T05:24:00Z",
+    "dhuhr": "2026-12-18T10:00:26Z",
+    "asr": "2026-12-18T12:56:40Z",
+    "maghrib": "2026-12-18T14:37:14Z",
+    "isha": "2026-12-18T16:11:17Z"
+   }
+  }
+ ]
+}

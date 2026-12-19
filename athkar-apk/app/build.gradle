@@ -44,3 +44,12 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+// assets/index.html is GENERATED from web/src by `node web/build.js` (it is not committed).
+tasks.register('checkWebAsset') {
+    doLast {
+        if (!file('src/main/assets/index.html').exists())
+            throw new GradleException('assets/index.html is missing. Run: cd athkar-apk/web && npm ci && node build.js')
+    }
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn 'checkWebAsset' }

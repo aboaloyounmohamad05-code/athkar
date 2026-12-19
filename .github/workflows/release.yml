@@ -8,6 +8,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate assets/index.html from sources
+        working-directory: athkar-apk/web
+        run: node build.js
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
