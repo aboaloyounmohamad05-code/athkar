@@ -1,0 +1,13 @@
+{
+  "name": "athkar-web",
+  "private": true,
+  "description": "Web layer of the Athkar app: sources, build script and tests",
+  "scripts": {
+    "build": "node build.js",
+    "build:check": "node build.js --check",
+    "test": "node build.js && node --test --test-concurrency=1 "tests/*.test.js"",
+    "test:data": "node --test tests/data.test.js",
+    "golden:data": "node tools/make-data-golden.js"
+  },
+  "devDependencies": { "playwright": "1.63.0" }
+}

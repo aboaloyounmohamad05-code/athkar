@@ -1,0 +1,5 @@
+{
+  "note": "Frozen registry of localStorage keys. Do not rename or remove without a migration plan (docs/STORAGE.md).",
+  "keys": ["athkar_badges_v1", "athkar_custom_v1", "athkar_fav_v1", "athkar_hist_v1", "athkar_pray_v1", "athkar_prog_v2", "athkar_rem", "athkar_set_v1", "athkar_tasbih_v1"],
+  "backupKeys": ["athkar_hist_v1", "athkar_set_v1", "athkar_fav_v1", "athkar_custom_v1", "athkar_tasbih_v1", "athkar_badges_v1", "athkar_rem"]
+}
