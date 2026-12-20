@@ -21,8 +21,9 @@ const META = {
 };
 
 /* ---------- الإعدادات والمظهر ---------- */
-const SET = Object.assign({theme: "dark", haptics: true, fs: 1, auto: false, showFadl: true, showRef: true, tashkeel: true}, store.get("athkar_set_v1", {}));
+const SET = Object.assign({theme: "light", haptics: true, fs: 1, auto: false, showFadl: true, showRef: true, tashkeel: true}, store.get("athkar_set_v1", {}));
 const saveSet = () => store.set("athkar_set_v1", SET);
+if(!SET.v4){ SET.v4 = 1; SET.theme = "light"; }   /* المظهر الجديد (v3.2) افتراضي مرة واحدة؛ يمكن العودة للداكن من الإعدادات */
 const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
 function applyTheme(){
   const light = SET.theme === "light" || (SET.theme === "auto" && mq && mq.matches);

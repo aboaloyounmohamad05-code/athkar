@@ -344,3 +344,71 @@ html[data-theme="light"] .tsbtn::before{opacity:.12}
   #tsd::-webkit-scrollbar{display:none}
   #tsd button{flex:none;padding:9px 16px}
 }
+
+/* ===== v4 — «الورقة الكريمية»: رأس زمردي + ورقة كريمية + حدود ذهبية رفيعة (المظهر الفاتح) ===== */
+html[data-theme="light"] body{
+  --gr:#0f4d39;--gr2:#1d6b50;--ink:#1d2b24;--muted:#5d6a5b;
+  --gold:#a8812f;--gold-hi:#0f4d39;--gold-lo:#7d5e1c;
+  --bg1:#fdf9ee;--bg2:#f1e8cc;--panel:#fff;--line:rgba(168,129,47,.42);--glow:rgba(15,77,57,.12);
+  --chipbg:rgba(255,252,242,.97);--tabbg:rgba(255,253,246,.94);
+  background:linear-gradient(180deg,var(--bg1),var(--bg2));background-attachment:fixed}
+html[data-theme="light"] body::before{opacity:.22}
+html[data-theme="light"] .card,html[data-theme="light"] .frame,html[data-theme="light"] .panel,html[data-theme="light"] .daily,
+html[data-theme="light"] .statrow>div,html[data-theme="light"] .badge{
+  background:#fff;border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 10px 28px rgba(15,77,57,.09),0 1px 0 rgba(255,255,255,.9) inset}
+html[data-theme="light"] .pnext{background:radial-gradient(circle at 50% 0%,rgba(168,129,47,.14),transparent 70%),#fff}
+html[data-theme="light"] .panel h3,html[data-theme="light"] .sec{color:var(--gr)}
+html[data-theme="light"] .panel h3::after{content:"";display:block;width:34px;height:3px;border-radius:3px;background:var(--gold);margin-top:6px}
+html[data-theme="light"] .sec::after{background:linear-gradient(270deg,var(--gold),transparent)}
+
+/* رأس الصفحات الداخلية */
+html[data-theme="light"] .screen.tabbed{padding-top:0}
+html[data-theme="light"] .pg{padding-top:0}
+html[data-theme="light"] .pgt{margin:0 -16px 2px;padding:max(30px,env(safe-area-inset-top)) 16px 30px;border-radius:0 0 34px 34px;
+  background:
+   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cg fill='none' stroke='%23e2bd72' stroke-opacity='.16' stroke-width='1'%3E%3Cpath d='M45 8l11 21 24 3-17 17 4 24-22-12-22 12 4-24-17-17 24-3z'/%3E%3C/g%3E%3C/svg%3E"),
+   linear-gradient(180deg,var(--gr2),var(--gr));
+  color:#f4e2b0;background-clip:border-box;-webkit-background-clip:border-box;
+  box-shadow:0 14px 30px rgba(15,77,57,.25);border-bottom:2px solid rgba(226,189,114,.7);letter-spacing:.5px}
+html[data-theme="light"] .pgt.gold{color:#f4e2b0;-webkit-text-fill-color:#f4e2b0}
+
+/* الرئيسية */
+html[data-theme="light"] .hero{border-bottom:2px solid rgba(226,189,114,.8);box-shadow:0 16px 36px rgba(15,77,57,.28)}
+html[data-theme="light"] .streak{background:#fff;border:1px solid var(--line);color:var(--gr);box-shadow:0 8px 20px rgba(15,77,57,.16)}
+html[data-theme="light"] .rl{color:var(--gr)}
+html[data-theme="light"] .daily .dt,html[data-theme="light"] .daily .dl{color:var(--gr)}
+html[data-theme="light"] .pill{color:var(--gr);border-color:var(--line);background:#fffdf6}
+
+/* الأزرار: حبّات ذهبية */
+html[data-theme="light"] .btn{background:#fff;color:var(--gr);border:1px solid var(--line);border-radius:99px;box-shadow:0 6px 16px rgba(15,77,57,.08)}
+html[data-theme="light"] .btn:hover:not(:disabled){background:#fbf3d9}
+html[data-theme="light"] .btn.primary,html[data-theme="light"] .btn.primary:hover:not(:disabled){
+  background:linear-gradient(180deg,#f0d489,#c9a04a);color:#143a2b;border-color:#d9b862;box-shadow:0 8px 18px rgba(168,129,47,.35)}
+html[data-theme="light"] .icon-btn{background:#fff;color:var(--gr);border:1px solid var(--line);box-shadow:0 4px 12px rgba(15,77,57,.1)}
+html[data-theme="light"] .chips button{background:#fff;color:var(--gr);border:1px solid var(--line);border-radius:99px}
+html[data-theme="light"] .chips button.on{background:linear-gradient(180deg,#f0d489,#c9a04a);color:#143a2b;border-color:#d9b862}
+
+/* شريط التبويب */
+html[data-theme="light"] .tabbar{background:var(--tabbg);border:1px solid var(--line);box-shadow:0 14px 34px rgba(15,77,57,.22)}
+html[data-theme="light"] .tab{color:var(--gr)}
+html[data-theme="light"] .tab.on{background:linear-gradient(180deg,var(--gr2),var(--gr));color:#f4e2b0}
+
+/* القارئ */
+html[data-theme="light"] .title{color:var(--gr)}
+html[data-theme="light"] .card{border-radius:24px;border:1px solid var(--line)}
+html[data-theme="light"] .text{color:var(--gr)}
+html[data-theme="light"] .fadl{color:#2d3b33}
+html[data-theme="light"] .tag{color:#7d5e1c;background:#fbf3d9;border-color:var(--line)}
+html[data-theme="light"] .ref{border-top:1px solid var(--line)}
+html[data-theme="light"] .counter{background:radial-gradient(circle at 50% 35%,#fffdf4,#f6ecc9);color:var(--gr);border-color:var(--gold);box-shadow:0 0 0 6px rgba(168,129,47,.14),0 8px 20px rgba(15,77,57,.12)}
+html[data-theme="light"] .counter small{color:var(--muted)}
+html[data-theme="light"] .bar{background:rgba(15,77,57,.12);border-color:rgba(168,129,47,.35)}
+html[data-theme="light"] .bar b{background:linear-gradient(90deg,var(--gr2),var(--gold),#e2bd72);box-shadow:none}
+html[data-theme="light"] .tsbtn{background:radial-gradient(circle at 50% 30%,#fffdf4,#f4e9c6)}
+html[data-theme="light"] .tsbtn span{color:var(--gr)}
+html[data-theme="light"] .tsbtn svg .bd{fill:var(--gold)}
+@media (max-height:800px){
+  html[data-theme="light"] .pgt{padding:max(14px,env(safe-area-inset-top)) 16px 14px;font-size:32px;border-radius:0 0 26px 26px}
+  html[data-theme="light"] .pg{gap:12px}
+}
