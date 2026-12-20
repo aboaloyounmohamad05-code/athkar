@@ -23,3 +23,13 @@
 3. أضف الأسرار الأربعة في Settings > Secrets and variables > Actions: `KEYSTORE_BASE64` و`KEYSTORE_PASSWORD` و`KEY_ALIAS` و`KEY_PASSWORD`.
 4. شغّل Actions > Release يدويًا، ونزّل ملف `.aab` من Artifacts وارفعه إلى Play Console.
 5. فعّل GitHub Pages من مجلد `docs` لتحصل على رابط سياسة الخصوصية (`docs/privacy.html`) المطلوب عند النشر.
+
+## هيكل الواجهة والبناء (Web layer)
+`assets/index.html` **ملف مولَّد** ولا يُحفظ في المستودع. مصدره `athkar-apk/web/src/`:
+`css/` (fonts, base, app) · `html/body.html` · `js/data/*.js` (بيانات الأذكار، مفصولة عن المنطق) · `js/app.js` · `index.template.html`.
+```
+cd athkar-apk/web && npm ci && node build.js      # يولّد assets/index.html
+npx playwright install chromium && npm test        # البناء + الاختبارات
+```
+يفشل بناء Gradle برسالة واضحة إن لم يُولَّد الملف. اختبارات `web/tests` تحمي نصوص الأذكار والتخريج والفضل والتكرار (`tests/golden/`)،
+وتغطي السبحة والتخزين والتقدم ومواقيت الصلاة. مفاتيح التخزين موثقة في `docs/STORAGE.md`.
