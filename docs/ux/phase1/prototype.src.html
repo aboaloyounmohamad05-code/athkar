@@ -1,0 +1,535 @@
+<title>نماذج أذكار المسلم</title>
+<meta name="claude:search" content="نموذج تفاعلي مقترح لتصميم تطبيق أذكار المسلم بالعربية واتجاه RTL: الرئيسية، جلسة الذكر، السبحة، الروتين اليومي، التقدم. أخضر زمردي وذهبي. مقترح تصميم للمراجعة وليس التطبيق نفسه.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/*FONTS*/
+/* Concept: a calm "one thing now" app. Emerald ground and gold accent of the current identity,
+   fewer boxes, one primary action per screen, thumb-zone controls at the bottom. */
+:root{
+  --bg1:#0d3a2c; --bg2:#06180f; --ink:#f6ecd0; --muted:#b9c9b8;
+  --gold:#d8b46a; --gold-hi:#f4e2b0; --gold-lo:#9b7a35; --ok:#9fd8b4;
+  --surface:rgba(255,255,255,.055); --surface2:rgba(255,255,255,.1); --line:rgba(216,180,106,.3); --line-hi:rgba(216,180,106,.85);
+  --page:#04100b; --on-gold:#2a1d05;
+  --f-display:"Qomra","Noto Naskh Arabic","Traditional Arabic",serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--page);color:var(--ink);font-family:var(--f-display);line-height:1.5;
+  padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{max-width:1040px;margin:0 auto}
+.top h1{font-size:26px;color:var(--gold-hi);font-weight:800;text-wrap:balance}
+.top p{color:var(--muted);font-size:15px;margin-top:4px;max-width:62ch}
+.note{display:inline-block;margin-top:10px;font-size:13px;color:var(--gold);border:1px solid var(--line);border-radius:14px;padding:6px 14px}
+.pick{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.pick button{padding:8px 16px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:15px;min-height:44px}
+.pick button[aria-pressed=true]{background:var(--gold);color:var(--on-gold);border-color:var(--gold);font-weight:800}
+.stage{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+.why{flex:1 1 300px;max-width:440px;min-width:0}
+.why h2{font-size:20px;color:var(--gold);margin-bottom:8px}
+.why ul{list-style:none;display:grid;gap:10px}
+.why li{padding:12px 14px;background:var(--surface);border-radius:14px;font-size:15px;color:var(--ink)}
+.why li b{color:var(--gold-hi);display:block;font-size:15px}
+.why li span{color:var(--muted);font-size:14px}
+
+/* ---------- phone ---------- */
+.phone{position:relative;width:min(390px,100%);height:790px;border-radius:38px;overflow:hidden;border:1px solid var(--line);
+  background:radial-gradient(900px 560px at 50% 12%,var(--bg1),var(--bg2));box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.scroll{flex:1;overflow-y:auto;padding:0 16px 96px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.tabs{position:absolute;inset:auto 10px 10px 10px;height:66px;display:flex;background:rgba(6,24,15,.94);border:1px solid var(--line);border-radius:24px;padding:5px;gap:2px;z-index:5}
+.tabs.off{display:none}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:18px;font-size:12px;color:var(--muted);min-height:48px}
+.tab svg{width:22px;height:22px}
+.tab[aria-current=page]{background:var(--gold);color:var(--on-gold);font-weight:800}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fill{fill:currentColor;stroke:none}
+.ic{width:24px;height:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:16px;font-size:18px;font-weight:800}
+.btn.gold{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:var(--on-gold)}
+.btn.ghost{border:1px solid var(--line);color:var(--ink)}
+.round{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);color:var(--gold-hi);flex:none}
+.h2{font-size:19px;color:var(--gold);font-weight:800;margin:22px 0 10px}
+.mut{color:var(--muted);font-size:14px}
+.num{font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 12px;border-radius:999px;background:var(--surface2);font-size:13px;color:var(--gold-hi)}
+
+/* ---------- home ---------- */
+.band{position:relative;height:168px;margin:0 -16px 0;padding:22px 20px 0;background:linear-gradient(180deg,#3f9a83 0%,#1c6b55 55%,rgba(13,58,44,0) 100%);overflow:hidden;flex:none}
+.band svg.sil{position:absolute;inset:auto 0 0 0;width:100%;height:58px;stroke:none;fill:#0b3a2d;opacity:.9}
+.band .greet{position:relative;font-size:28px;font-weight:800;color:#fff7dc;text-shadow:0 2px 10px rgba(0,0,0,.3)}
+.band .date{position:relative;font-size:15px;color:#e9f3e3;opacity:.95}
+.streak{position:absolute;left:16px;top:20px;display:flex;align-items:center;gap:6px;font-size:14px;padding:4px 12px;border-radius:999px;background:rgba(6,24,15,.55);color:var(--gold-hi)}
+.now{margin-top:-14px;position:relative;padding:18px;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid var(--line-hi)}
+.now .lbl{font-size:13px;color:var(--gold)}
+.now h3{font-size:28px;color:var(--gold-hi);font-weight:800;line-height:1.3;margin:2px 0}
+.segbar{display:flex;gap:2px;height:6px;margin:12px 0 6px}
+.segbar i{flex:1;border-radius:3px;background:rgba(255,255,255,.14)}
+.segbar i.d{background:var(--gold)} .segbar i.c{background:var(--gold-hi);box-shadow:0 0 8px var(--gold)}
+.now .row{display:flex;gap:10px;margin-top:14px}
+.now .row .btn{flex:1}
+.now .row .btn.ghost{flex:0 0 auto;font-size:15px;min-height:52px}
+.day{display:flex;justify-content:space-between;gap:6px}
+.dn{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);min-height:48px}
+.dn .c{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);color:var(--muted)}
+.dn.done .c{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.dn.cur .c{border-color:var(--gold-hi);color:var(--gold-hi);box-shadow:0 0 0 4px rgba(216,180,106,.18)}
+.dn.cur,.dn.done{color:var(--ink)}
+.strip{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface);width:100%;text-align:start;min-height:56px}
+.strip .grow{flex:1;min-width:0}
+.strip b{font-size:17px;color:var(--gold-hi)}
+.tb{margin-inline-start:auto;font-size:22px;font-weight:800;color:var(--gold-hi)}
+.search{display:flex;align-items:center;gap:10px;height:48px;border-radius:14px;background:var(--surface);padding:0 14px;color:var(--muted)}
+.search input{flex:1;background:none;border:0;color:var(--ink);font:inherit;font-size:16px;outline:none;min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:0 16px;min-height:44px;border-radius:999px;border:1px solid var(--line);font-size:15px;color:var(--ink)}
+.dua{padding:16px;border-radius:18px;background:var(--surface);text-align:center}
+.dua p{font-size:21px;line-height:2;color:var(--gold-hi)}
+
+/* ---------- session ---------- */
+.shead{display:flex;align-items:center;gap:8px;padding:14px 12px 6px;flex:none}
+.shead .t{flex:1;text-align:center;min-width:0}
+.shead .t b{display:block;font-size:19px;color:var(--gold-hi)}
+.shead .t span{font-size:13px;color:var(--muted)}
+.sseg{display:flex;gap:2px;height:5px;padding:0 16px;margin:6px 0 8px;flex:none}
+.sseg i{flex:1;border-radius:3px;background:rgba(255,255,255,.14)}
+.sseg i.d{background:var(--gold)} .sseg i.c{background:var(--gold-hi)}
+.card{flex:1;min-height:0;margin:6px 14px 0;border-radius:22px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;overflow:hidden}
+.card .body{flex:1;overflow-y:auto;padding:16px 18px;text-align:center;scrollbar-width:none}
+.card .body::-webkit-scrollbar{display:none}
+.card .tag{display:inline-block;margin-bottom:12px}
+.dtext{font-size:calc(26px * var(--fs,1));line-height:2.05;color:var(--ink)}
+.fadl{margin-top:14px;text-align:start;border-radius:14px;background:var(--surface);overflow:hidden}
+.fadl button{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;color:var(--gold);font-size:15px;min-height:48px}
+.fadl p{padding:0 14px 14px;color:var(--muted);font-size:15px;line-height:1.9;display:none}
+.fadl.open p{display:block}
+.ref{margin-top:12px;font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.zone{flex:none;height:228px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 6px;gap:8px}
+.zone .side{width:76px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;color:var(--muted)}
+.zone .side .round{width:56px;height:56px}
+.cnt{position:relative;width:176px;height:176px;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(circle,rgba(216,180,106,.16),rgba(216,180,106,.04));user-select:none;touch-action:manipulation}
+.cnt svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.cnt .r0{stroke:rgba(216,180,106,.25);stroke-width:7}
+.cnt .r1{stroke:var(--gold-hi);stroke-width:7;transition:stroke-dashoffset .25s}
+.cnt .n{font-size:60px;font-weight:800;color:var(--gold-hi);line-height:1}
+.cnt .l{font-size:13px;color:var(--muted);margin-top:4px}
+.cnt.pop{animation:pop .18s}
+@keyframes pop{50%{transform:scale(.96)}}
+.cnt.done .n{font-size:46px;color:var(--ok)}
+@media (prefers-reduced-motion:reduce){.cnt.pop{animation:none}.cnt .r1{transition:none}}
+
+/* ---------- sheets ---------- */
+.veil{position:absolute;inset:0;background:rgba(2,10,6,.6);display:none;z-index:20}
+.veil.on{display:block}
+.sheet{position:absolute;inset:auto 0 0 0;max-height:82%;overflow-y:auto;background:#0b2a20;border-top:1px solid var(--line-hi);border-radius:26px 26px 0 0;padding:10px 18px 24px;z-index:21;display:none}
+.sheet.on{display:block}
+.sheet .grip{width:42px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.sheet h3{font-size:21px;color:var(--gold-hi);margin-bottom:10px}
+.srow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 4px;border-bottom:1px solid rgba(255,255,255,.07);font-size:17px;text-align:start}
+.srow:last-child{border:0}
+.srow .grow{flex:1}
+.sw{width:50px;height:30px;border-radius:15px;background:rgba(255,255,255,.18);position:relative;flex:none;transition:background .2s}
+.sw::before{content:"";position:absolute;inset:-9px -3px}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset .2s}
+.sw[aria-checked=true]{background:var(--gold)}
+.sw[aria-checked=true]::after{inset-inline-start:23px;background:var(--on-gold)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.opts button{min-height:46px;padding:0 16px;border-radius:14px;border:1px solid var(--line);font-size:16px}
+.opts button[aria-pressed=true]{background:var(--gold);color:var(--on-gold);border-color:var(--gold);font-weight:800}
+.over{position:absolute;inset:0;z-index:30;background:radial-gradient(700px 500px at 50% 30%,var(--bg1),var(--bg2));display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:30px}
+.over.on{display:flex}
+.over h3{font-size:32px;color:var(--gold-hi)}
+.over p{color:var(--muted);font-size:17px;max-width:28ch}
+
+/* ---------- tasbih ---------- */
+.tshead{display:flex;align-items:center;gap:10px;padding:16px 14px 0;flex:none}
+.dpill{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:999px;border:1px solid var(--line-hi);font-size:20px;color:var(--gold-hi);font-weight:800}
+.tsmain{flex:1;display:flex;flex-direction:column;align-items:center;min-height:0}
+.tsbig{font-size:96px;line-height:1;font-weight:800;color:var(--gold-hi);margin-top:18px}
+.tsdh{font-size:24px;color:var(--ink);margin-top:2px}
+.tsgoal{color:var(--muted);font-size:15px;margin-top:2px}
+.tstap{position:relative;width:292px;height:292px;border-radius:50%;margin-top:14px;display:grid;place-items:center;user-select:none;touch-action:manipulation;background:radial-gradient(circle,rgba(216,180,106,.2),rgba(216,180,106,.05) 70%);flex:none}
+.tstap svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.tstap .r0{stroke:rgba(216,180,106,.22);stroke-width:8}
+.tstap .r1{stroke:var(--gold-hi);stroke-width:8;transition:stroke-dashoffset .2s}
+.tstap span{font-size:19px;color:var(--gold);position:relative}
+.tstap.pop{animation:pop .15s}
+.tsbar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 18px 0}
+.undo{display:flex;align-items:center;gap:8px;min-height:56px;padding:0 20px;border-radius:28px;background:var(--surface2);font-size:17px;color:var(--gold-hi)}
+.stat{display:flex;gap:16px;font-size:13px;color:var(--muted)}
+.stat b{display:block;font-size:19px;color:var(--ink)}
+.hold{position:relative;overflow:hidden;min-height:56px;width:100%;border-radius:16px;border:1px solid var(--line);font-size:17px;margin-top:10px}
+.hold i{position:absolute;inset:0;background:rgba(216,120,106,.45);transform:scaleX(0);transform-origin:right}
+.hold.go i{transform:scaleX(1);transition:transform .9s linear}
+.hold span{position:relative}
+
+/* ---------- routine ---------- */
+.ph{padding:20px 0 4px}
+.ph h2{font-size:30px;color:var(--gold-hi);font-weight:800}
+.ritem{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:var(--surface);margin-bottom:8px}
+.ritem.off{opacity:.55}
+.ritem .main{flex:1;min-width:0;text-align:start;min-height:52px;display:flex;flex-direction:column;justify-content:center}
+.ritem .main b{font-size:19px;color:var(--gold-hi)}
+.mv{display:flex;flex-direction:row;gap:0}
+.mv button{width:44px;height:44px;display:grid;place-items:center;color:var(--muted);border-radius:8px}
+.mv button:disabled{opacity:.25}
+.mv svg{width:20px;height:20px}
+.prog{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:var(--surface)}
+.ringm{width:58px;height:58px;position:relative;flex:none}
+.ringm svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringm b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px;color:var(--gold-hi)}
+.tpl{display:flex;gap:8px;flex-wrap:wrap}
+.tpl button{min-height:46px;padding:0 16px;border-radius:14px;border:1px dashed var(--line-hi);color:var(--gold);font-size:16px}
+.addbtn{width:100%;min-height:56px;border-radius:16px;border:1px dashed var(--line-hi);color:var(--gold-hi);font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
+.dock{position:absolute;inset:auto 0 82px 0;z-index:4;padding:28px 14px 4px;background:linear-gradient(180deg,rgba(6,24,15,0),rgba(6,24,15,.92) 55%)}
+.dock .btn{width:100%;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+
+/* ---------- progress ---------- */
+.seg{display:flex;background:var(--surface);border-radius:14px;padding:4px;gap:4px;margin-top:14px}
+.seg button{flex:1;min-height:44px;border-radius:11px;font-size:16px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--on-gold);font-weight:800}
+.big{margin-top:16px;padding:18px;border-radius:22px;background:var(--surface)}
+.big .v{font-size:54px;font-weight:800;color:var(--gold-hi);line-height:1.1}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.cal .hd{text-align:center;font-size:13px;color:var(--muted)}
+.cal button,.cal i{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:15px;min-height:40px;font-style:normal}
+.cal i{visibility:hidden}
+.cal button{background:rgba(255,255,255,.05);color:var(--muted)}
+.cal button.l1{background:rgba(216,180,106,.3);color:var(--ink)}
+.cal button.l2{background:rgba(216,180,106,.6);color:var(--on-gold)}
+.cal button.l3{background:var(--gold);color:var(--on-gold);font-weight:800}
+.cal button.today{outline:2px solid var(--gold-hi);outline-offset:1px}
+.cal button.fut{opacity:.35}
+.wk{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:110px;margin-top:10px}
+.wk div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-end;height:100%;font-size:12.5px;color:var(--muted)}
+.wk i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:var(--gold);min-height:4px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.three div{padding:12px 8px;border-radius:16px;background:var(--surface);text-align:center}
+.three b{display:block;font-size:28px;color:var(--gold-hi)}
+.three span{font-size:13px;color:var(--muted)}
+.bdg{display:flex;gap:10px;overflow-x:auto;padding:6px 0;scrollbar-width:none}
+.bdg::-webkit-scrollbar{display:none}
+.bdg div{flex:none;width:84px;text-align:center;font-size:12.5px;color:var(--muted)}
+.bdg i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;margin:0 auto 4px;background:var(--gold);color:var(--on-gold);font-style:normal;font-weight:800;font-size:18px}
+.bdg div.no i{background:var(--surface2);color:var(--muted)}
+.soft{margin-top:12px;font-size:15px;color:var(--muted);padding:12px 14px;border-radius:14px;background:var(--surface)}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+  <header class="top">
+    <h1>أذكار المسلم · تصور المرحلة الأولى</h1>
+    <p>نموذج تفاعلي للمراجعة. جرّب العدّ والسحب والتبديل بين الشاشات. هذا مقترح تصميم منفصل ولم يُدخل في التطبيق.</p>
+    <span class="note">أرقام الأيام والتقدم هنا أمثلة للعرض. نصوص الأذكار وعدد تكرارها وتخريجها من بيانات التطبيق دون تعديل.</span>
+  </header>
+  <nav class="pick" id="pick" aria-label="الشاشات"></nav>
+  <div class="stage">
+    <div class="phone" id="phone"></div>
+    <aside class="why" id="why"></aside>
+  </div>
+</div>
+
+<script>
+const DATA = /*DATA*/;
+const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const I = {
+  home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', mosque:'<path d="M5 20v-7a7 7 0 0 1 14 0v7M12 3v3M9 20v-4h6v4"/>',
+  beads:'<circle cx="12" cy="5" r="2.2"/><circle cx="6.5" cy="10" r="2.2"/><circle cx="17.5" cy="10" r="2.2"/><circle cx="8.5" cy="17" r="2.2"/><circle cx="15.5" cy="17" r="2.2"/>',
+  chart:'<path d="M5 20V10M12 20V4M19 20v-7"/>', gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>', more:'<circle class="fill" cx="5" cy="12" r="1.8"/><circle class="fill" cx="12" cy="12" r="1.8"/><circle class="fill" cx="19" cy="12" r="1.8"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', undo:'<path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-3"/>',
+  next:'<path d="M15 5l-7 7 7 7"/>', prev:'<path d="M9 5l7 7-7 7"/>', plus:'<path d="M12 5v14M5 12h14"/>', up:'<path d="M6 15l6-6 6 6"/>', down:'<path d="M6 9l6 6 6-6"/>',
+  chev:'<path d="M6 9l6 6 6-6"/>', star:'<path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 17l-5.6 3 1.3-6.2L3 9.5l6.3-.7z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>',
+  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', bed:'<path d="M3 18v-8M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/>', bell:'<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/>',
+  search:'<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>', full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', vib:'<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 8v8M20 8v8"/>',
+  share:'<circle cx="6" cy="12" r="2.2"/><circle cx="17" cy="6" r="2.2"/><circle cx="17" cy="18" r="2.2"/><path d="M8 11l7-4M8 13l7 4"/>', copy:'<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+  handle:'<path d="M5 9h14M5 15h14"/>', pause:'<path d="M9 5v14M15 5v14"/>', text:'<path d="M5 18l5-13 5 13M7 14h6M17 18l2-5 2 5"/>'
+};
+const ic = (n, c = "ic") => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+
+/* ===== real athkar (unmodified) ===== */
+const M = DATA.morning.items;
+const SEC = {morning:DATA.morning, evening:DATA.evening, afterprayer:DATA.afterprayer, sleep:DATA.sleep, wake:DATA.wake};
+
+/* ===== state ===== */
+const S = {screen:"home", idx:2, counts:M.map(i => i.n), fs:1, auto:false, ts:{cur:12, goal:33, d:0, all:1840, today:120, rounds:3}, fadl:false};
+S.counts[0] = 0; S.counts[1] = 0;
+const TSD = ["سُبْحَانَ اللَّهِ","الْحَمْدُ لِلَّهِ","اللَّهُ أَكْبَرُ","لَا إِلَهَ إِلَّا اللَّهُ","أَسْتَغْفِرُ اللَّهَ","اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ","لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ"];
+
+const phone = $("#phone");
+phone.innerHTML = `
+<section class="screen on" id="s-home"></section>
+<section class="screen" id="s-session"></section>
+<section class="screen" id="s-tasbih"></section>
+<section class="screen" id="s-routine"></section>
+<section class="screen" id="s-progress"></section>
+<nav class="tabs" id="tabs" aria-label="التنقل الرئيسي">
+ <button class="tab" data-go="home">${ic("home")}الأذكار</button>
+ <button class="tab" data-go="prayer">${ic("mosque")}الصلاة</button>
+ <button class="tab" data-go="tasbih">${ic("beads")}السبحة</button>
+ <button class="tab" data-go="progress">${ic("chart")}التقدّم</button>
+ <button class="tab" data-go="settings">${ic("gear")}الإعدادات</button>
+</nav>
+<div class="veil" id="veil"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="over" id="over"></div>`;
+
+const WHY = {
+ home:[["من لوحة أقسام إلى «ما يناسب الآن»","بطاقة واحدة كبيرة بزر واحد: تبدأ أو تستكمل. نصف الشاشة الأول لم يعد زينة، بل إجراء."],
+  ["شريط «يومك» بدل حلقات مخفية","خمس نقاط بحالتها (تم / الآن / لاحقًا) تُرى دون تمرير. كانت الحلقات تحت شريط التنقل."],
+  ["بدء بنقرة واحدة","كان الوصول إلى «استكمال» يحتاج فتح القسم. الآن زر الاستكمال يعرض موضعك (الذكر ٣ من ٢٢)."],
+  ["الأقسام الأخرى خلف بحث وشرائح","عشرة أزرار متطابقة صارت بحثًا وشرائح أفقية، فيقل الازدحام ويبقى الوصول كاملًا."],
+  ["شريط السلسلة هادئ","رقم صغير بلا لهب ولا تحذير من الانقطاع."]],
+ session:[["شاشة تركيز بلا شريط تنقل","أقل تشتيتًا. الخروج بزر ✕ يحفظ الموضع تلقائيًا."],
+  ["منطقة العدّ في الثلث السفلي","تُلمس بالإبهام بيد واحدة. حجمها ١٧٦ بكسلًا بدل ١٠٤."],
+  ["لا انتقال عرضي","بعد اكتمال العدّ يتحول الزر إلى «التالي». كان اللمس بعد الاكتمال ينقلك للذكر التالي دون قصد."],
+  ["تراجع عن ضغطة","زر يرجع ضغطة واحدة (كان الخيار الوحيد إعادة القسم كله)."],
+  ["الفضل مطويّ، المرجع ظاهر","النص أولًا، والفضل بنقرة. التخريج يبقى تحت كل ذكر دون تعديل."],
+  ["قائمة ⋯ للثانويات","حجم الخط، التشكيل، المفضلة، المشاركة، الإيقاف المؤقت. كانت أربعة أزرار صغيرة (٤٠ بكسلًا) في الأعلى."]],
+ tasbih:[["مساحة العدّ ٢٩٢ بكسلًا في وسط الشاشة","كانت ٢٥٠. اللمس في أي مكان من الدائرة يعدّ، والرقم ضخم (٩٦) ليُقرأ من بعيد."],
+  ["اختيار الذكر والهدف من قائمة واحدة","سبعة أزرار وأربعة أهداف في صفوف صارت زرًا واحدًا يفتح ورقة سفلية."],
+  ["التراجع في الأسفل بحجم كبير","في متناول الإبهام."],
+  ["التصفير بالضغط المطوّل","لم يعد بجوار «تراجع» دون تأكيد. يمنع التصفير غير المقصود، ويطلب ٩٠٠ مللي ثانية."],
+  ["جلسات وملء الشاشة","زر ملء الشاشة يخفي شريط التنقل. الجلسة تُحفظ عند الخروج."]],
+ routine:[["المستخدم يرتّب، لا جدول مفروض","فعّل أو عطّل أي عنصر، ورتّبه بالأسهم، وحدد وقته الذي يناسبه."],
+  ["وقت اختياري لكل عنصر","صباحًا / بعد الصلاة / مساءً / قبل النوم / أي وقت. والتذكير اختياري ومنفصل لكل عنصر."],
+  ["قوالب بدء سريعة","«خفيف» و«كامل» نقطتا انطلاق يعدّلهما المستخدم، وليستا إلزامًا."],
+  ["«ابدأ روتيني» جلسة واحدة متصلة","يمر على العناصر المفعّلة بالترتيب دون العودة للرئيسية بين كل قسم."],
+  ["هذه شاشة جديدة","تُفتح من الرئيسية (بطاقة «روتيني اليوم»)، فلا تزيد عدد التبويبات."]],
+ progress:[["من «سلسلة» إلى «أيام نشطة»","العنوان الأكبر هو ما فعله المستخدم هذا الشهر، لا ما قد يخسره."],
+  ["لا ألوان خسارة","الأيام الفارغة رمادية محايدة. رسالة الانقطاع: «ابدأ من اليوم»."],
+  ["اضغط أي يوم لترى تفاصيله","ما أُنجز وعدد التسبيح في ذلك اليوم."],
+  ["أسبوع / شهر / الكل","ملخص أسبوعي وشهري كما طُلب، في مكان واحد."],
+  ["الشارات صف أفقي","بدل ١٢ بطاقة طويلة. غير المكتسب يظهر خافتًا دون قفل ولا لوم."]]
+};
+const NAMES = {home:"الرئيسية", session:"جلسة الذكر", tasbih:"السبحة", routine:"الروتين اليومي", progress:"التقدم"};
+$("#pick").innerHTML = Object.keys(NAMES).map(k => `<button data-s="${k}" aria-pressed="false">${NAMES[k]}</button>`).join("");
+
+function go(name){
+  if(["prayer","settings"].includes(name)){ toast("هذه الشاشة تبقى كما هي في هذه المرحلة"); return; }
+  S.screen = name;
+  $$(".screen").forEach(s => s.classList.toggle("on", s.id === "s-" + name));
+  $("#tabs").classList.toggle("off", name === "session");
+  const tab = name === "routine" ? "home" : name;
+  $$(".tab").forEach(t => t.dataset.go === tab ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current"));
+  $$("#pick button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === name));
+  $("#why").innerHTML = `<h2>ما الذي تغيّر ولماذا</h2><ul>` + WHY[name].map(w => `<li><b>${w[0]}</b><span>${w[1]}</span></li>`).join("") + `</ul>`;
+  closeSheet(); $("#over").classList.remove("on");
+  render[name](); if(location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
+}
+let tT; function toast(m){ let t = $("#toast"); if(!t){ t = document.createElement("div"); t.id = "toast"; t.style.cssText = "position:absolute;inset:auto 20px 92px 20px;z-index:50;background:#f4e2b0;color:#2a1d05;border-radius:14px;padding:12px 16px;text-align:center;font-size:16px;display:none"; phone.append(t); } t.textContent = m; t.style.display = "block"; clearTimeout(tT); tT = setTimeout(() => t.style.display = "none", 2200); }
+function sheet(html){ $("#sheet").innerHTML = `<div class="grip"></div>` + html; $("#sheet").classList.add("on"); $("#veil").classList.add("on"); }
+function closeSheet(){ $("#sheet").classList.remove("on"); $("#veil").classList.remove("on"); }
+$("#veil").onclick = closeSheet;
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]"); if(g){ go(g.dataset.go); return; }
+  const p = e.target.closest("#pick [data-s]"); if(p) go(p.dataset.s);
+});
+
+const render = {};
+/* ================= HOME ================= */
+const HSTEPS = [["morning","الصباح","sun",true],["afterprayer","بعد الصلاة","mosque",false],["evening","المساء","moon",false],["sleep","النوم","bed",false],["wake","الاستيقاظ","bell",false]];
+render.home = () => {
+  const done = M.filter((_, i) => S.counts[i] === 0).length;
+  $("#s-home").innerHTML = `
+  <div class="scroll">
+   <div class="band"><div class="streak">٦ أيام نشطة متتالية</div>
+     <div style="margin-top:30px"><div class="greet">صباح الخير</div><div class="date">الأحد ١١ رجب ١٤٤٨ هـ</div></div>
+     <svg class="sil" viewBox="0 0 390 80" preserveAspectRatio="none"><path d="M0 80V52h40V40l6-12 6 12v12h40V58h30V48a22 22 0 0 1 44 0v10h20V30a26 26 0 0 1 52 0v28h20V48a22 22 0 0 1 44 0v10h30V52h38V40l6-12 6 12v12h14v28z"/></svg></div>
+   <div class="now">
+     <div class="lbl">الوقت المناسب الآن</div><h3>أذكار الصباح</h3>
+     <div class="mut">${AR(M.length)} ذكرًا · نحو ٨ دقائق</div>
+     <div class="segbar" aria-hidden="true">${M.map((_, i) => `<i class="${i < S.idx ? "d" : i === S.idx ? "c" : ""}"></i>`).join("")}</div>
+     <div class="mut">وصلتَ إلى الذكر ${AR(S.idx + 1)} من ${AR(M.length)} · ${DATA.morning.items[S.idx].tag}</div>
+     <div class="row"><button class="btn gold" data-go="session">${ic("next")}استكمال</button><button class="btn ghost" id="fresh">من البداية</button></div>
+   </div>
+   <div class="h2">يومك</div>
+   <div class="day">${HSTEPS.map((s, i) => `<button class="dn ${i === 0 ? "cur" : ""}" data-go="session"><span class="c">${ic(s[2])}</span>${s[1]}</button>`).join("")}</div>
+   <div class="h2">قريبًا</div>
+   <div style="display:grid;gap:8px">
+    <button class="strip" data-go="prayer">${ic("mosque")}<span class="grow"><span class="mut">الصلاة القادمة</span><br><b>الظهر</b> · بعد ٤ س و٢٢ د</span><span class="tb num">١٢:٣٢ م</span></button>
+    <button class="strip" data-go="tasbih">${ic("beads")}<span class="grow"><span class="mut">تابع السبحة</span><br><b>سبحان الله</b></span><span class="tb num">${AR(S.ts.cur)} / ${AR(S.ts.goal)}</span></button>
+    <button class="strip" data-go="routine">${ic("check")}<span class="grow"><span class="mut">روتيني اليوم</span><br><b>٣ من ٥ عناصر</b></span><span class="pill">تعديل</span></button>
+   </div>
+   <div class="h2">كل الأقسام</div>
+   <label class="search">${ic("search")}<input id="q" placeholder="ابحث في الأذكار" aria-label="بحث"></label>
+   <div class="chips">${["دخول المنزل","الطعام والشراب","الوضوء","المسجد","السفر","المطر والريح","الاستخارة","الهمّ والحزن","المريض","المناسبات","★ مفضلتي","✎ أذكاري"].map(c => `<button>${c}</button>`).join("")}</div>
+   <div class="h2">ذكر اليوم</div>
+   <div class="dua"><p>${DATA.daily.items[0].t}</p><div class="mut" style="margin-top:6px">${DATA.daily.items[0].r}</div></div>
+  </div>`;
+  $("#fresh").onclick = () => { S.idx = 0; S.counts = M.map(i => i.n); go("session"); };
+  $("#q").addEventListener("input", e => { if(e.target.value.length > 1) toast("نتائج البحث تظهر هنا في التطبيق"); });
+};
+
+/* ================= SESSION ================= */
+render.session = () => {
+  const it = M[S.idx], left = S.counts[S.idx], done = left === 0, last = S.idx === M.length - 1;
+  const C = 2 * Math.PI * 80, off = C * (left / it.n);
+  $("#s-session").innerHTML = `
+  <div class="shead"><button class="round" id="close" aria-label="إغلاق وحفظ الموضع">${ic("x")}</button>
+    <div class="t"><b>أذكار الصباح</b><span class="num">الذكر ${AR(S.idx + 1)} من ${AR(M.length)}</span></div>
+    <button class="round" id="menu" aria-label="المزيد">${ic("more")}</button></div>
+  <div class="sseg" aria-hidden="true">${M.map((_, i) => `<i class="${S.counts[i] === 0 ? "d" : i === S.idx ? "c" : ""}"></i>`).join("")}</div>
+  <div class="card"><div class="body" id="cbody"><span class="pill tag">${it.tag}</span>
+     <p class="dtext" style="--fs:${S.fs}">${it.t}</p>
+     ${it.f ? `<div class="fadl ${S.fadl ? "open" : ""}" id="fadl"><button>فضل الذكر ${ic("chev")}</button><p>${it.f}</p></div>` : ""}
+     <div class="ref">المرجع: ${it.r}</div></div></div>
+  <div class="zone">
+    <div class="side"><button class="round" id="undo" aria-label="تراجع عن ضغطة" ${left === it.n ? "disabled style='opacity:.35'" : ""}>${ic("undo")}</button>تراجع</div>
+    <button class="cnt ${done ? "done" : ""}" id="cnt" aria-label="${done ? "التالي" : "عدّ"}">
+      <svg viewBox="0 0 176 176"><circle class="r0" cx="88" cy="88" r="80" fill="none"/><circle class="r1" cx="88" cy="88" r="80" fill="none" stroke-dasharray="${C}" stroke-dashoffset="${done ? 0 : C - off}"/></svg>
+      <span style="position:relative;display:flex;flex-direction:column;align-items:center"><span class="n num">${done ? (last ? "إنهاء" : "التالي") : AR(left)}</span><span class="l">${done ? (last ? "أتممتَ الجلسة" : "اضغط للمتابعة") : it.n === 1 ? "مرة واحدة" : "اضغط للعدّ"}</span></span></button>
+    <div class="side"><button class="round" id="prv" aria-label="السابق" ${S.idx === 0 ? "disabled style='opacity:.35'" : ""}>${ic("prev")}</button>السابق</div>
+  </div>`;
+  $("#close").onclick = () => {
+    $("#over").innerHTML = `<h3>حُفظ موضعك</h3><p>تستكمل من الذكر ${AR(S.idx + 1)} من ${AR(M.length)} في أي وقت.</p><button class="btn gold" id="resume">استكمال</button><button class="btn ghost" id="exit">الخروج إلى الرئيسية</button>`;
+    $("#over").classList.add("on");
+    $("#resume").onclick = () => $("#over").classList.remove("on");
+    $("#exit").onclick = () => go("home");
+  };
+  $("#menu").onclick = menuSheet;
+  const f = $("#fadl"); if(f) f.querySelector("button").onclick = () => { S.fadl = !S.fadl; f.classList.toggle("open", S.fadl); };
+  $("#undo").onclick = () => { if(S.counts[S.idx] < it.n){ S.counts[S.idx]++; render.session(); } };
+  $("#prv").onclick = () => { if(S.idx > 0){ S.idx--; render.session(); } };
+  $("#cnt").onclick = () => {
+    if(S.counts[S.idx] > 0){ S.counts[S.idx]--; const c = $("#cnt"); render.session(); const n = $("#cnt"); n.classList.add("pop"); if(navigator.vibrate) try{ navigator.vibrate(10) }catch(e){} if(S.counts[S.idx] === 0 && S.auto) setTimeout(() => { if(S.screen === "session") next(); }, 700); }
+    else next();
+  };
+  let sx = null; const card = $(".card");
+  card.addEventListener("pointerdown", e => sx = e.clientX);
+  card.addEventListener("pointerup", e => { if(sx === null) return; const d = e.clientX - sx; sx = null; if(Math.abs(d) > 70){ d < 0 ? next() : (S.idx > 0 && (S.idx--, render.session())); } });
+};
+function next(){
+  if(S.idx < M.length - 1){ S.idx++; render.session(); return; }
+  $("#over").innerHTML = `<h3>تقبّل الله أذكار صباحكم</h3><p>أتممتَ ${AR(M.length)} ذكرًا. جعلها الله نورًا لك وحفظًا في يومك.</p><div class="three" style="width:100%"><div><b>${AR(M.length)}</b><span>ذكرًا</span></div><div><b>٨</b><span>دقائق</span></div><div><b>٧</b><span>أيام نشطة</span></div></div><button class="btn gold" id="fin">العودة إلى الرئيسية</button>`;
+  $("#over").classList.add("on"); $("#fin").onclick = () => { S.idx = 0; S.counts = M.map(i => i.n); go("home"); };
+}
+function menuSheet(){
+  sheet(`<h3>خيارات الجلسة</h3>
+   <button class="srow" id="m-pause"><span class="grow">إيقاف مؤقت وحفظ الموضع</span>${ic("pause")}</button>
+   <div class="srow"><span class="grow">حجم الخط</span><div class="opts" style="margin:0"><button id="fs-">أصغر</button><button id="fs+">أكبر</button></div></div>
+   <div class="srow"><span class="grow">انتقال تلقائي بعد الاكتمال</span><button class="sw" id="m-auto" role="switch" aria-checked="${S.auto}" aria-label="انتقال تلقائي"></button></div>
+   <button class="srow" id="m-fav"><span class="grow">إضافة إلى مفضلتي</span>${ic("star")}</button>
+   <button class="srow" id="m-share"><span class="grow">مشاركة (نص أو صورة)</span>${ic("share")}</button>
+   <button class="srow" id="m-copy"><span class="grow">نسخ</span>${ic("copy")}</button>
+   <button class="srow" id="m-restart"><span class="grow">إعادة القسم من البداية</span>${ic("undo")}</button>`);
+  $("#m-pause").onclick = () => { closeSheet(); $("#close").click(); };
+  $("#fs-").onclick = () => { S.fs = Math.max(.85, S.fs - .15); render.session(); menuSheet(); };
+  $("#fs\\+").onclick = () => { S.fs = Math.min(1.5, S.fs + .15); render.session(); menuSheet(); };
+  $("#m-auto").onclick = e => { S.auto = !S.auto; e.currentTarget.setAttribute("aria-checked", S.auto); };
+  for(const id of ["m-fav","m-share","m-copy"]) $("#" + id).onclick = () => { closeSheet(); toast("تعمل كما في التطبيق الحالي"); };
+  $("#m-restart").onclick = () => { S.idx = 0; S.counts = M.map(i => i.n); closeSheet(); render.session(); };
+}
+
+/* ================= TASBIH ================= */
+render.tasbih = () => {
+  const t = S.ts, C = 2 * Math.PI * 140, frac = t.goal ? Math.min(1, t.cur / t.goal) : (t.cur % 100) / 100;
+  $("#s-tasbih").innerHTML = `
+  <div class="tshead"><button class="round" id="fullb" aria-label="ملء الشاشة">${ic("full")}</button>
+    <button class="dpill" id="dpill">${TSD[t.d]} ${ic("chev")}</button>
+    <button class="round" id="vibb" aria-label="الاهتزاز">${ic("vib")}</button></div>
+  <div class="tsmain">
+    <div class="tsbig num" id="tsbig">${AR(t.cur)}</div>
+    <div class="tsgoal">${t.goal ? "من " + AR(t.goal) : "بلا حد"} · الجولة ${AR(t.rounds + 1)}</div>
+    <button class="tstap" id="tstap" aria-label="سبّح">
+      <svg viewBox="0 0 292 292"><circle class="r0" cx="146" cy="146" r="140" fill="none"/><circle class="r1" cx="146" cy="146" r="140" fill="none" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}"/></svg>
+      <span>المس في أي مكان من الدائرة</span></button>
+    <div class="tsbar"><button class="undo" id="tsundo">${ic("undo")}تراجع</button>
+      <div class="stat"><div><b class="num">${AR(t.today)}</b>اليوم</div><div><b class="num">${AR(t.rounds)}</b>جولات</div><div><b class="num">${AR(t.all)}</b>الإجمالي</div></div></div>
+    <div style="width:100%;padding:0 18px"><button class="hold" id="hold"><i></i><span>اضغط مطولًا للتصفير</span></button></div>
+  </div>`;
+  const bump = d => { const t = S.ts; if(d > 0){ t.cur++; t.all++; t.today++; if(t.goal && t.cur >= t.goal){ t.cur = 0; t.rounds++; toast("أتممتَ " + AR(t.goal) + " ✓"); } } else if(t.cur > 0){ t.cur--; t.all--; t.today--; } };
+  $("#tstap").onclick = () => { bump(1); if(navigator.vibrate) try{ navigator.vibrate(8) }catch(e){} render.tasbih(); $("#tstap").classList.add("pop"); };
+  $("#tsundo").onclick = () => { bump(-1); render.tasbih(); };
+  $("#dpill").onclick = () => {
+   sheet(`<h3>اختيار الذكر والهدف</h3><div class="opts" id="dl">${TSD.map((d, i) => `<button data-i="${i}" aria-pressed="${i === S.ts.d}">${d}</button>`).join("")}</div>
+     <h3 style="font-size:17px;color:var(--gold)">الهدف</h3><div class="opts" id="gl">${[33, 100, 1000, 0].map(g => `<button data-g="${g}" aria-pressed="${g === S.ts.goal}">${g ? AR(g) : "بلا حد"}</button>`).join("")}</div>
+     <button class="btn ghost" style="width:100%;margin-top:6px" id="endsess">إنهاء الجلسة وحفظها</button>`);
+   $("#dl").onclick = e => { const b = e.target.closest("[data-i]"); if(b){ S.ts.d = +b.dataset.i; S.ts.cur = 0; closeSheet(); render.tasbih(); } };
+   $("#gl").onclick = e => { const b = e.target.closest("[data-g]"); if(b){ S.ts.goal = +b.dataset.g; S.ts.cur = 0; closeSheet(); render.tasbih(); } };
+   $("#endsess").onclick = () => { closeSheet(); toast("حُفظت الجلسة: " + AR(S.ts.today) + " تسبيحة اليوم"); };
+  };
+  $("#fullb").onclick = () => { $("#tabs").classList.toggle("off"); };
+  $("#vibb").onclick = e => { const on = e.currentTarget.style.opacity === "0.4"; e.currentTarget.style.opacity = on ? 1 : .4; toast(on ? "الاهتزاز يعمل" : "الاهتزاز متوقف"); };
+  const h = $("#hold"); let ht;
+  const start = e => { e.preventDefault(); h.classList.add("go"); ht = setTimeout(() => { S.ts.cur = 0; render.tasbih(); toast("صُفّرت الجولة الحالية"); }, 900); };
+  const stop = () => { if(h.classList.contains("go")){ h.classList.remove("go"); if(ht){ clearTimeout(ht); } } };
+  h.addEventListener("pointerdown", start); h.addEventListener("pointerup", stop); h.addEventListener("pointerleave", stop); h.addEventListener("pointercancel", stop);
+};
+
+/* ================= ROUTINE ================= */
+const NAME2 = {morning:"أذكار الصباح", afterprayer:"أذكار بعد الصلاة", evening:"أذكار المساء", sleep:"أذكار النوم", wake:"أذكار الاستيقاظ", home:"دخول المنزل والخروج منه", food:"الطعام والشراب", wudu:"الوضوء والخلاء", mosque:"المسجد والأذان", travel:"السفر", rain:"المطر والرعد والريح", istikhara:"دعاء الاستخارة", distress:"الهمّ والحزن والكرب", sick:"المريض وزيارته", daily:"أذكار المناسبات"};
+const ANCH = ["صباحًا","بعد الصلاة","مساءً","قبل النوم","أي وقت"];
+const COUNTS = {morning:22, afterprayer:12, evening:23, sleep:13, wake:3, home:3, food:5, wudu:5, mosque:5, travel:3, rain:4, istikhara:1, distress:5, sick:5, daily:4};
+const R = {items:[
+  {k:"morning", a:0, r:"06:00", on:true, done:true}, {k:"afterprayer", a:1, r:"", on:true, done:true}, {k:"evening", a:2, r:"17:30", on:true, done:false},
+  {k:"sleep", a:3, r:"", on:true, done:false}, {k:"wake", a:0, r:"", on:false, done:false}]};
+function rItem(i){ const x = R.items[i]; return `<div class="ritem ${x.on ? "" : "off"}">
+  <div class="mv"><button data-mv="${i},-1" aria-label="أعلى" ${i === 0 ? "disabled" : ""}>${ic("up")}</button><button data-mv="${i},1" aria-label="أسفل" ${i === R.items.length - 1 ? "disabled" : ""}>${ic("down")}</button></div>
+  <button class="main" data-ed="${i}"><b>${x.done ? "✓ " : ""}${NAME2[x.k]}</b><span class="mut">${AR(COUNTS[x.k])} ذكرًا · ${ANCH[x.a]}${x.r ? " · تذكير " + AR(x.r) : ""}</span></button>
+  <button class="sw" role="switch" aria-checked="${x.on}" data-sw="${i}" aria-label="تفعيل ${NAME2[x.k]}"></button></div>`; }
+render.routine = () => {
+  const act = R.items.filter(x => x.on), dn = act.filter(x => x.done).length, C = 2 * Math.PI * 26;
+  $("#s-routine").innerHTML = `<div class="scroll" style="padding-bottom:180px">
+   <div class="ph"><h2>روتيني</h2><div class="mut">رتّب أذكارك كما يناسبك. لا جدول ثابت.</div></div>
+   <div class="prog"><div class="ringm"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" stroke="rgba(216,180,106,.25)" stroke-width="5"/><circle cx="30" cy="30" r="26" stroke="var(--gold-hi)" stroke-width="5" stroke-dasharray="${C}" stroke-dashoffset="${act.length ? C * (1 - dn / act.length) : C}"/></svg><b class="num">${AR(dn)}/${AR(act.length)}</b></div>
+     <div><b style="font-size:19px;color:var(--gold-hi)">اليوم</b><div class="mut">${dn === act.length && act.length ? "أتممتَ روتينك اليوم، تقبّل الله" : "أنجزتَ " + AR(dn) + " من " + AR(act.length) + " عناصر مفعّلة"}</div></div></div>
+   <div class="h2">قوالب للبدء</div><div class="tpl"><button data-tpl="l">خفيف: الصباح والمساء</button><button data-tpl="f">كامل: خمسة أقسام</button></div>
+   <div class="h2">عناصر الروتين</div>${R.items.map((_, i) => rItem(i)).join("")}
+   <button class="addbtn" id="add">${ic("plus")}إضافة ذكر أو قسم</button></div>
+   <div class="dock"><button class="btn gold" id="runr">${ic("next")}ابدأ روتيني</button></div>`;
+  $$("#s-routine [data-mv]").forEach(b => b.onclick = () => { const [i, d] = b.dataset.mv.split(",").map(Number); const a = R.items; [a[i], a[i + d]] = [a[i + d], a[i]]; render.routine(); });
+  $$("#s-routine [data-sw]").forEach(b => b.onclick = () => { const x = R.items[+b.dataset.sw]; x.on = !x.on; render.routine(); });
+  $$("#s-routine [data-ed]").forEach(b => b.onclick = () => edit(+b.dataset.ed));
+  $$("#s-routine [data-tpl]").forEach(b => b.onclick = () => { const l = b.dataset.tpl === "l"; R.items = (l ? ["morning","evening"] : ["morning","afterprayer","evening","sleep","wake"]).map((k, i) => ({k, a: {morning:0, afterprayer:1, evening:2, sleep:3, wake:0}[k], r: "", on: true, done: false})); render.routine(); toast("يمكنك تعديل القالب كما تشاء"); });
+  $("#add").onclick = () => { const have = R.items.map(x => x.k), rest = Object.keys(NAME2).filter(k => !have.includes(k));
+    sheet(`<h3>إضافة إلى روتيني</h3>${rest.length ? rest.map(k => `<button class="srow" data-add="${k}"><span class="grow">${NAME2[k]}</span><span class="mut">${AR(COUNTS[k])} ذكرًا</span>${ic("plus")}</button>`).join("") : `<p class="mut">أضفت كل الأقسام.</p>`}<button class="srow" data-add="__custom"><span class="grow">ذكر خاص بي</span>${ic("plus")}</button>`);
+    $$("#sheet [data-add]").forEach(b => b.onclick = () => { const k = b.dataset.add; if(k === "__custom"){ toast("يفتح محرر «أذكاري» الموجود"); return; } R.items.push({k, a: 4, r: "", on: true, done: false}); closeSheet(); render.routine(); }); };
+  $("#runr").onclick = () => { S.idx = 0; S.counts = M.map(i => i.n); go("session"); };
+};
+function edit(i){
+  const x = R.items[i];
+  sheet(`<h3>${NAME2[x.k]}</h3><div class="mut">متى يناسبك؟</div><div class="opts" id="an">${ANCH.map((a, j) => `<button data-a="${j}" aria-pressed="${j === x.a}">${a}</button>`).join("")}</div>
+   <div class="srow"><span class="grow">تذكير</span><input id="rt" type="time" value="${x.r || "07:00"}" style="background:var(--surface2);color:var(--ink);border:0;border-radius:10px;padding:8px;font:inherit"><button class="sw" id="rsw" role="switch" aria-checked="${!!x.r}" aria-label="تذكير"></button></div>
+   <button class="btn ghost" style="width:100%;margin-top:10px;color:#f0b4a8" id="rm">إزالة من روتيني</button>`);
+  $("#an").onclick = e => { const b = e.target.closest("[data-a]"); if(b){ x.a = +b.dataset.a; edit(i); render.routine(); } };
+  $("#rsw").onclick = e => { const on = e.currentTarget.getAttribute("aria-checked") !== "true"; e.currentTarget.setAttribute("aria-checked", on); x.r = on ? $("#rt").value : ""; render.routine(); };
+  $("#rt").onchange = () => { if(x.r) { x.r = $("#rt").value; render.routine(); } };
+  $("#rm").onclick = () => { R.items.splice(i, 1); closeSheet(); render.routine(); };
+}
+
+/* ================= PROGRESS ================= */
+const LV = {1:1,2:2,3:3,4:3,5:2,6:3,7:3,8:0,9:2,10:3,11:3,12:3,13:0,14:3,15:3,16:1,17:3,18:3,19:3};   // sample
+const MONTHS_AR = "كانون الأول";
+const WEEK = [["س",5],["ح",6],["ن",5],["ث",6],["ر",4],["خ",5],["ج",6]];
+let pr = "month";
+render.progress = () => {
+  const days = Object.keys(LV).filter(k => LV[k] > 0).length;
+  const cells = []; for(let i = 0; i < 3; i++) cells.push("<i></i>");      // 1 Dec 2026 = Tuesday; week starts Saturday
+  for(let d = 1; d <= 31; d++){ const l = LV[d] || 0, fut = d > 20; cells.push(`<button class="${l ? "l" + l : ""} ${d === 20 ? "today" : ""} ${fut ? "fut" : ""}" data-d="${d}" ${fut ? "disabled" : ""}>${AR(d)}</button>`); }
+  $("#s-progress").innerHTML = `<div class="scroll"><div class="ph"><h2>تقدّمك</h2></div>
+   <div class="seg" role="group" aria-label="الفترة">${[["week","الأسبوع"],["month","الشهر"],["all","الكل"]].map(b => `<button data-p="${b[0]}" aria-pressed="${pr === b[0]}">${b[1]}</button>`).join("")}</div>
+   ${pr === "week" ? `<div class="big"><div class="mut">آخر ٧ أيام</div><div class="v num">${AR(6)} <span style="font-size:22px">أيام نشطة</span></div><div class="wk">${WEEK.map(w => `<div><i style="height:${w[1] * 15}px"></i>${w[0]}</div>`).join("")}</div></div>` : ""}
+   ${pr === "month" ? `<div class="big"><div class="mut">${MONTHS_AR} ٢٠٢٦</div><div class="v num">${AR(days)} <span style="font-size:22px">يومًا نشطًا</span></div><div class="cal">${["س","ح","ن","ث","ر","خ","ج"].map(d => `<span class="hd">${d}</span>`).join("")}${cells.join("")}</div><div class="mut" style="margin-top:10px">اضغط على يوم لترى ما أنجزته فيه.</div></div>` : ""}
+   ${pr === "all" ? `<div class="big"><div class="mut">منذ بدأتَ</div><div class="v num">${AR(48)} <span style="font-size:22px">يومًا نشطًا</span></div><div class="soft" style="margin-top:12px">أكثر ما أتممته: أذكار الصباح (٤١ مرة).</div></div>` : ""}
+   <div class="three"><div><b class="num">${AR(6)}</b><span>سلسلة حالية</span></div><div><b class="num">${AR(7)}</b><span>أطول سلسلة</span></div><div><b class="num">${AR(112)}</b><span>أذكار مكتملة</span></div></div>
+   <div class="three" style="grid-template-columns:1fr 1fr"><div><b class="num">${AR(S.ts.all)}</b><span>تسبيحة إجمالًا</span></div><div><b class="num">${AR(S.ts.rounds)}</b><span>جولات اليوم</span></div></div>
+   <div class="soft">لا بأس بالانقطاع. كل يوم بداية جديدة.</div>
+   <div class="h2">الشارات</div>
+   <div class="bdg">${[["٣","٣ أيام",1],["١٠","١٠ أقسام",1],["ك","ألف تسبيحة",1],["٧","أسبوع كامل",0],["★","يوم كامل",0],["١٤","أسبوعان",0],["٣٠","شهر متواصل",0],["♥","جامع المفضلة",0]].map(b => `<div class="${b[2] ? "" : "no"}"><i>${b[0]}</i>${b[1]}</div>`).join("")}</div></div>`;
+  $$("#s-progress [data-p]").forEach(b => b.onclick = () => { pr = b.dataset.p; render.progress(); });
+  $$("#s-progress [data-d]").forEach(b => b.onclick = () => { const d = +b.dataset.d, l = LV[d] || 0;
+    const wk = ["الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد","الإثنين"][(d - 1) % 7];
+    sheet(`<h3>${wk} ${AR(d)} كانون الأول</h3>` + (l ? `<div class="srow"><span class="grow">أذكار الصباح</span><span class="pill">✓</span></div>${l > 1 ? `<div class="srow"><span class="grow">أذكار المساء</span><span class="pill">✓</span></div>` : ""}${l > 2 ? `<div class="srow"><span class="grow">أذكار النوم</span><span class="pill">✓</span></div>` : ""}<div class="srow"><span class="grow">السبحة</span><span class="mut num">${AR(l * 40)} تسبيحة</span></div>` : `<p class="mut" style="padding:8px 0">لا نشاط مسجّل هذا اليوم. لا بأس، ابدأ من اليوم.</p>`)); });
+};
+
+/* ===== boot ===== */
+const start = (location.hash || "#home").slice(1);
+go(NAMES[start] ? start : "home");
+addEventListener("hashchange", () => { const h = location.hash.slice(1); if(NAMES[h] && h !== S.screen) go(h); });
+</script>
