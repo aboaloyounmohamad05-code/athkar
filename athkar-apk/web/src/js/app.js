@@ -350,7 +350,7 @@ function drawCounter(){
   c.classList.toggle("once", once);
   c.classList.toggle("done", left === 0);
   $("cnum").textContent = left === 0 ? "✓" : AR(left);
-  $("clab").textContent = left === 0 ? "تمّ" : (once ? "مرة واحدة" : "اضغط للعدّ");
+  $("clab").textContent = left === 0 ? (idx === DATA[mode].items.length - 1 ? "المس للإنهاء" : "المس للتالي") : (once ? "مرة واحدة" : "اضغط للعدّ");
   $("ring").style.strokeDashoffset = 289 - 289 * ((it.n - left) / it.n);
   saveProg();
 }
@@ -365,16 +365,18 @@ function burst(){
     c.appendChild(s); setTimeout(() => s.remove(), 750);
   }
 }
+let doneAt = -1e9;   /* لحظة اكتمال العدّ (performance.now): تُتجاهل اللمسة العرضية التالية */
 $("counter").addEventListener("click", () => {
   if(counts[idx] > 0){
     counts[idx]--;
     pulse($("counter"));
     if(counts[idx] === 0){
+      doneAt = performance.now();
       buzz(45); burst();
       if(SET.auto){ const mi = idx, mm = mode; setTimeout(() => { if(screens.reader.classList.contains("on") && idx === mi && mode === mm && counts[idx] === 0) next(); }, 750); }
     } else buzz(12);
     drawCounter();
-  } else next();
+  } else if(performance.now() - doneAt > 700) next();
 });
 
 function next(){
@@ -385,7 +387,15 @@ function prev(){ if(idx > 0){ idx--; buzz(8); render(-1); } }
 $("next").addEventListener("click", next);
 $("prev").addEventListener("click", prev);
 $("back").addEventListener("click", () => show("home"));
-$("restart").addEventListener("click", () => { clearProg(mode); start(mode, true); });
+let restartT = 0;
+$("restart").addEventListener("click", () => {
+  const b = $("restart"), fresh = idx === 0 && counts.every((c, i) => c === DATA[mode].items[i].n);
+  if(!fresh && !b.classList.contains("armed")){
+    b.classList.add("armed"); toast("اضغط مرة أخرى لإعادة القسم من البداية");
+    clearTimeout(restartT); restartT = setTimeout(() => b.classList.remove("armed"), 3000); return;
+  }
+  b.classList.remove("armed"); clearTimeout(restartT); clearProg(mode); start(mode, true);
+});
 $("share").addEventListener("click", () => openShare(DATA[mode].items[idx]));
 $("copy").addEventListener("click", () => copyText(shareText(DATA[mode].items[idx])));
 
@@ -568,9 +578,22 @@ function renderTasbih(){
   $("tsd").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { TS.d = +b.dataset.d; TS.cur = 0; saveTs(); renderTasbih(); buzz(8); }));
   $("tst").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { TS.t = +b.dataset.t; TS.cur = 0; saveTs(); renderTasbih(); buzz(8); }));
   drawTasbih();
+  const on = $("tsd").querySelector(".on");
+  if(on && $("tsd").scrollWidth > $("tsd").clientWidth) $("tsd").scrollLeft += on.getBoundingClientRect().left + on.offsetWidth / 2 - ($("tsd").getBoundingClientRect().left + $("tsd").clientWidth / 2);
 }
+const BEADS = 33;   /* حبّات السبحة حول الدائرة: عرض بصري فقط للنسبة المنجزة */
+(function buildBeads(){
+  const g = $("tsbeads"), NS = "http://www.w3.org/2000/svg";
+  for(let i = 0; i < BEADS; i++){
+    const a = i / BEADS * Math.PI * 2, c = document.createElementNS(NS, "circle");
+    c.setAttribute("cx", (50 + 46 * Math.cos(a)).toFixed(2)); c.setAttribute("cy", (50 + 46 * Math.sin(a)).toFixed(2));
+    c.setAttribute("r", "2.6"); c.setAttribute("class", "bd"); g.appendChild(c);
+  }
+})();
 function drawTasbih(){
   const k = dkey();
+  const frac = TS.t ? Math.min(1, TS.cur / TS.t) : (TS.cur % 100) / 100, lit = Math.floor(frac * BEADS + 1e-9), bs = $("tsbeads").children;
+  for(let i = 0; i < BEADS; i++){ bs[i].classList.toggle("on", i < lit); bs[i].classList.toggle("cur", i === lit - 1); }
   $("tsnum").textContent = AR(TS.cur);
   $("tsdh").textContent = TS_D[TS.d][0];
   $("tsring").style.strokeDashoffset = TS.t ? 289 - 289 * Math.min(1, TS.cur / TS.t) : 289 - 289 * ((TS.cur % 100) / 100);
@@ -587,11 +610,22 @@ $("tsbtn").addEventListener("click", () => {
     toast("أتممتَ " + AR(TS.t) + " ✓"); TS.cur = 0;
   } else buzz(10);
   saveTs(); drawTasbih(); checkBadges();
+  const cb = $("tsbeads").querySelector(".cur");
+  if(cb){ cb.classList.remove("pop"); void cb.getBoundingClientRect(); cb.classList.add("pop"); }
 });
 $("tsundo").addEventListener("click", () => {
   if(TS.cur > 0){ TS.cur--; TS.all--; const k = dkey(); TS.days[k] = Math.max(0, (TS.days[k] || 0) - 1); saveTs(); drawTasbih(); buzz(8); }
 });
-$("tsreset").addEventListener("click", () => { TS.cur = 0; saveTs(); drawTasbih(); buzz(20); });
+let resetT = 0;
+function disarmReset(){ const b = $("tsreset"); b.classList.remove("armed"); b.textContent = "تصفير"; clearTimeout(resetT); }
+$("tsreset").addEventListener("click", () => {
+  if(TS.cur === 0) return;                       /* لا شيء يُفقد */
+  if(!$("tsreset").classList.contains("armed")){
+    const b = $("tsreset"); b.classList.add("armed"); b.textContent = "اضغط للتأكيد"; buzz(12);
+    clearTimeout(resetT); resetT = setTimeout(disarmReset, 3000); return;
+  }
+  disarmReset(); TS.cur = 0; saveTs(); drawTasbih(); buzz(20);
+});
 
 /* ---------- الأسبوع والشارات ---------- */
 function renderWeek(){
