@@ -441,3 +441,29 @@ html[data-theme="light"] .cat.special{border-style:solid}
 html[data-theme="light"] .cat:active{background:rgba(168,129,47,.1)}
 html[data-theme="light"] .hero{height:clamp(290px,40vh,340px)}
 html[data-theme="light"] .hbtn{bottom:84px;left:14px;background:rgba(10,62,46,.45)}
+
+/* ===== v4 «المحراب»: نافذة عقد مدبّب تحمل مشهد المسجد داخل إطار زخرفي مذهّب ===== */
+html[data-theme="light"] .hero{height:clamp(330px,46vh,390px);border-radius:0 0 40px 40px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23e8c677' stroke-opacity='.2' stroke-width='1'%3E%3Crect x='12' y='12' width='32' height='32'/%3E%3Crect x='12' y='12' width='32' height='32' transform='rotate%2845 28 28%29'/%3E%3Ccircle cx='28' cy='28' r='5'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(120% 90% at 50% 0%,#237a5b,#0c3f30 70%);}
+html[data-theme="light"] .scene{inset:18px 20px 0 20px;width:auto;height:auto;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0,100 V46 C0,31 18,23 34,15 C42,10 47,5 50,0 C53,5 58,10 66,15 C82,23 100,31 100,46 V100 Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0,100 V46 C0,31 18,23 34,15 C42,10 47,5 50,0 C53,5 58,10 66,15 C82,23 100,31 100,46 V100 Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+html[data-theme="light"] .hero::after{inset:18px 20px 0 20px;background:linear-gradient(180deg,rgba(10,62,46,.9),rgba(15,77,57,.5) 50%,rgba(15,77,57,.1));
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0,100 V46 C0,31 18,23 34,15 C42,10 47,5 50,0 C53,5 58,10 66,15 C82,23 100,31 100,46 V100 Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0,100 V46 C0,31 18,23 34,15 C42,10 47,5 50,0 C53,5 58,10 66,15 C82,23 100,31 100,46 V100 Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+html[data-theme="light"] .hero::before{content:"";position:absolute;inset:18px 20px 0 20px;z-index:3;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0,100 V46 C0,31 18,23 34,15 C42,10 47,5 50,0 C53,5 58,10 66,15 C82,23 100,31 100,46 V100 Z' fill='none' stroke='%23e8c677' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M3,100 V47 C3,33 20,26 35,18.5 C43,14 48,9 50,4.5 C52,9 57,14 65,18.5 C80,26 97,33 97,47 V100' fill='none' stroke='%23e8c677' stroke-opacity='.55' stroke-width='1.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;filter:drop-shadow(0 0 6px rgba(232,198,119,.45))}
+html[data-theme="light"] .hero-txt{padding-top:max(58px,env(safe-area-inset-top))}
+html[data-theme="light"] .hero h1{font-size:clamp(44px,12vw,58px)}
+html[data-theme="light"] .bism{font-size:16px;letter-spacing:.5px}
+html[data-theme="light"] .hbtn{left:30px;bottom:90px}
+/* عناوين الأقسام بزخارف */
+html[data-theme="light"] .sec{font-size:22px}
+html[data-theme="light"] .sec::before{content:"";width:14px;height:14px;flex:none;background:var(--gold);transform:rotate(45deg) scale(.8);box-shadow:0 0 0 3px #fff,0 0 0 4.5px var(--gold);margin-inline-start:4px}
+/* بطاقات بزوايا مزخرفة */
+html[data-theme="light"] .rings,html[data-theme="light"] .cats,html[data-theme="light"] .daily{position:relative;outline:1px solid rgba(168,129,47,.25);outline-offset:-7px}
+/* أيقونات الأقسام داخل عقد */
+html[data-theme="light"] .rb svg.r{display:none}
+html[data-theme="light"] .rb{border-radius:50% 50% 14px 14px / 70% 70% 14px 14px;border:1.5px solid var(--gold);background:linear-gradient(180deg,#fffdf4,#f6ecc9);width:min(58px,100%);aspect-ratio:.82;margin-top:4px}
+html[data-theme="light"] .rb .ok{right:-6px;bottom:-4px}
+html[data-theme="light"] .hero::after{background:linear-gradient(180deg,rgba(10,62,46,.62),rgba(15,77,57,.22) 55%,rgba(15,77,57,0))}
+html[data-theme="light"] .hero-txt{padding-top:max(100px,env(safe-area-inset-top))}
+html[data-theme="light"] .hero{height:clamp(350px,48vh,410px)}
