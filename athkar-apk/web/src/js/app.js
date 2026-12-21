@@ -258,7 +258,7 @@ function refreshHome(){
 const SEARCH_MODES = ORDER.concat(EXTRA, ["fav", "custom"]);
 function normalizeSearch(value){
   return String(value || "").normalize("NFKD")
-    .replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]/g, "")
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
     .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي")
     .replace(/ؤ/g, "و").replace(/ئ/g, "ي")
     .toLowerCase().trim();
