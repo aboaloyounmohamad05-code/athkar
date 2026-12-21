@@ -467,3 +467,27 @@ html[data-theme="light"] .rb .ok{right:-6px;bottom:-4px}
 html[data-theme="light"] .hero::after{background:linear-gradient(180deg,rgba(10,62,46,.62),rgba(15,77,57,.22) 55%,rgba(15,77,57,0))}
 html[data-theme="light"] .hero-txt{padding-top:max(100px,env(safe-area-inset-top))}
 html[data-theme="light"] .hero{height:clamp(350px,48vh,410px)}
+
+/* ===== v4 لغة موحّدة: «المحراب» في كل الشاشات + شاشة بداية هادئة ===== */
+:root{--arch-frame:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0,100 V46 C0,31 18,23 34,15 C42,10 47,5 50,0 C53,5 58,10 66,15 C82,23 100,31 100,46 V100 Z' fill='none' stroke='%23e8c677' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M3,100 V47 C3,33 20,26 35,18.5 C43,14 48,9 50,4.5 C52,9 57,14 65,18.5 C80,26 97,33 97,47 V100' fill='none' stroke='%23e8c677' stroke-opacity='.55' stroke-width='1.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");--star-tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23e8c677' stroke-opacity='.2' stroke-width='1'%3E%3Crect x='12' y='12' width='32' height='32'/%3E%3Crect x='12' y='12' width='32' height='32' transform='rotate(45 28 28)'/%3E%3Ccircle cx='28' cy='28' r='5'/%3E%3C/g%3E%3C/svg%3E")}
+html[data-theme="light"] .pgt{position:relative;margin:0 -16px 6px;padding:max(58px,env(safe-area-inset-top)) 16px 22px;border-radius:0 0 40px 40px;
+  background:var(--star-tile),radial-gradient(120% 90% at 50% 0%,#237a5b,#0c3f30 70%);border-bottom:0;box-shadow:0 14px 30px rgba(15,77,57,.25);font-size:34px}
+html[data-theme="light"] .pgt::before{content:"";position:absolute;inset:14px 20px 0 20px;pointer-events:none;background:var(--arch-frame) 0 0/100% 100% no-repeat;filter:drop-shadow(0 0 6px rgba(232,198,119,.45))}
+@media (max-height:800px){
+  html[data-theme="light"] .pgt{padding:max(40px,env(safe-area-inset-top)) 16px 12px;font-size:30px}
+  html[data-theme="light"] .pgt::before{inset:10px 20px 0 20px}
+}
+/* كل البطاقات بنفس الإطار الداخلي المزدوج وعناوين الأقسام بنفس المعيّن */
+html[data-theme="light"] .panel,html[data-theme="light"] .card,html[data-theme="light"] .statrow>div,html[data-theme="light"] .badge,html[data-theme="light"] .nextp{outline:1px solid rgba(168,129,47,.25);outline-offset:-7px}
+html[data-theme="light"] .panel h3{display:flex;align-items:center;gap:10px}
+html[data-theme="light"] .panel h3::before{content:"";width:12px;height:12px;flex:none;background:var(--gold);transform:rotate(45deg) scale(.8);box-shadow:0 0 0 3px #fff,0 0 0 4.5px var(--gold)}
+html[data-theme="light"] .panel h3::after{display:none}
+
+/* شاشة البداية: عقد واحد نظيف + اسم + آية، بلا حلقات */
+#splash{background:var(--star-tile),radial-gradient(120% 90% at 50% 0%,#237a5b,#0a3326 75%)!important}
+#splash::before{content:"";position:absolute;width:min(76vw,320px);height:min(64vh,470px);left:calc(50% - min(38vw,160px));top:calc(50% - min(33vh,235px) - 10px);
+  background:var(--arch-frame) 0 0/100% 100% no-repeat;filter:drop-shadow(0 0 10px rgba(232,198,119,.5));animation:spUp .9s ease both}
+#splash svg>circle:not([mask]){display:none}
+#splash svg{width:112px;height:112px;margin-top:40px}
+#splash .sp-t{font-size:clamp(40px,11vw,52px)}
+#splash .sp-s{color:#e8d9aa;font-size:19px;opacity:.9}
