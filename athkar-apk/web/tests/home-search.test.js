@@ -9,7 +9,7 @@ test.after(async () => { await browser.close(); });
 test("home search finds an adhkar text and opens the exact matching item", async () => {
   const { page, errors } = await openApp(browser, { now: "2026-12-21T09:00:00+03:00" });
   const item = data.morning.items[0];
-  const query = item.t.trim().split(/\\s+/).slice(0, 3).join(" ");
+  const query = item.t.trim().split(/\s+/).slice(0, 3).join(" ");
   await page.locator("#homeSearch").fill(query);
   await page.waitForFunction(() => document.querySelectorAll("#homeSearchResults [data-search-mode]").length > 0);
   assert.equal(await page.locator("#homeSearchResults").isVisible(), true);
@@ -34,8 +34,8 @@ test("Arabic hamza and diacritics are normalized in search", async () => {
   const { page } = await openApp(browser, { now: "2026-12-21T09:00:00+03:00" });
   const item = data.morning.items.find(x => /[أإآٱ]/.test(x.t));
   assert.ok(item, "fixture should contain an Arabic hamza form");
-  const plain = item.t.replace(/[أإآٱ]/g, "ا").replace(/[\\u064B-\\u065F\\u0670]/g, "");
-  const query = plain.split(/\\s+/).slice(0, 4).join(" ");
+  const plain = item.t.replace(/[أإآٱ]/g, "ا").replace(/[\u064B-\u065F\u0670]/g, "");
+  const query = plain.split(/\s+/).slice(0, 4).join(" ");
   await page.locator("#homeSearch").fill(query);
   await page.waitForFunction(() => document.querySelectorAll("#homeSearchResults [data-search-mode]").length > 0);
   assert.ok(await page.locator("#homeSearchResults").textContent().then(t => t.includes(item.t.slice(0, 8))));
