@@ -111,6 +111,17 @@
       <span class="go"><svg class="ic" id="nc_go"><use href="#i-left"/></svg></span>
     </button>
 
+    <div class="home-search">
+      <label class="home-search-label" for="homeSearch">ابحث في الأذكار</label>
+      <div class="home-search-field">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+        <input id="homeSearch" type="search" inputmode="search" autocomplete="off" placeholder="اكتب كلمة من الذكر..." aria-label="ابحث في نصوص الأذكار">
+        <button type="button" id="homeSearchClear" aria-label="مسح البحث" hidden>×</button>
+      </div>
+      <div class="home-search-meta" id="homeSearchMeta">ابحث في الأذكار والأدعية المحفوظة</div>
+    </div>
+    <div class="home-search-results" id="homeSearchResults" hidden aria-live="polite"></div>
+
     <button class="nextp" id="nextp" aria-label="الصلاة القادمة">
       <span class="np-i"><svg class="ic"><use href="#i-mosque"/></svg></span>
       <span class="np-t"><span class="np-l">الصلاة القادمة</span><b id="np_n"></b></span>

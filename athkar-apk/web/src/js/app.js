@@ -254,6 +254,78 @@ function refreshHome(){
     b.querySelector(".rs").textContent = f >= 1 ? "تمّ ✓" : pr ? "متابعة" : AR(n) + " ذكرًا";
   });
 }
+/* ---------- البحث السريع في الأذكار ---------- */
+const SEARCH_MODES = ORDER.concat(EXTRA, ["fav", "custom"]);
+function normalizeSearch(value){
+  return String(value || "").normalize("NFKD")
+    .replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي")
+    .replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+    .toLowerCase().trim();
+}
+function renderHomeSearch(value){
+  const q = normalizeSearch(value), results = $("homeSearchResults");
+  $("home").classList.toggle("searching", !!q);
+  $("homeSearchClear").hidden = !q;
+  results.replaceChildren();
+  if(!q){ results.hidden = true; $("homeSearchMeta").textContent = "ابحث في الأذكار والأدعية المحفوظة"; return; }
+  results.hidden = false;
+  if(q.length < 2){ $("homeSearchMeta").textContent = "اكتب حرفين على الأقل لعرض النتائج"; return; }
+  const matches = [];
+  for(const m of SEARCH_MODES){
+    const group = DATA[m];
+    if(!group || !Array.isArray(group.items)) continue;
+    group.items.forEach((it, i) => {
+      const hay = normalizeSearch([it.t, it.tag, it.f, it.r].join(" "));
+      if(hay.includes(q)) matches.push({m, i, it, title: group.title});
+    });
+  }
+  $("homeSearchMeta").textContent = matches.length
+    ? "نتائج البحث: " + AR(matches.length) + (matches.length > 24 ? " · أول ٢٤ نتيجة" : "")
+    : "لا توجد نتائج مطابقة. جرّب كلمة أخرى.";
+  matches.slice(0, 24).forEach(({m, i, it, title}) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "search-result";
+    button.dataset.searchMode = m;
+    button.dataset.searchIndex = String(i);
+    const head = document.createElement("span");
+    head.className = "search-result-head";
+    const name = document.createElement("strong");
+    name.textContent = title;
+    const tag = document.createElement("span");
+    tag.textContent = it.tag || "ذكر";
+    head.append(name, tag);
+    const excerpt = document.createElement("span");
+    excerpt.className = "search-result-text";
+    excerpt.textContent = it.t;
+    button.append(head, excerpt);
+    results.appendChild(button);
+  });
+  if(!matches.length){
+    const empty = document.createElement("div");
+    empty.className = "search-empty";
+    empty.textContent = "لم نعثر على ذكر بهذه الكلمة.";
+    results.appendChild(empty);
+  }
+}
+$("homeSearch").addEventListener("input", e => renderHomeSearch(e.target.value));
+$("homeSearchClear").addEventListener("click", () => {
+  $("homeSearch").value = "";
+  renderHomeSearch("");
+  $("homeSearch").focus();
+});
+$("homeSearchResults").addEventListener("click", e => {
+  const button = e.target.closest("[data-search-mode]");
+  if(!button) return;
+  const m = button.dataset.searchMode, target = Number(button.dataset.searchIndex);
+  if(!DATA[m] || !DATA[m].items[target]) return;
+  buzz(10);
+  start(m);
+  idx = target;
+  render(0);
+});
+
 $("d_t").textContent = DAILY.t;
 $("d_r").textContent = DAILY.r;
 $("d_share").addEventListener("click", () => openShare(DAILY));
