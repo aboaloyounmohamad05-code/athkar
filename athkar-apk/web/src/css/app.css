@@ -526,3 +526,65 @@ html:not([data-v]) .card,html:not([data-v]) .panel,html:not([data-v]) .rings,htm
 .tab{transition:background .35s,color .3s,transform .18s}
 .bar b{transition:width .5s cubic-bezier(.22,.9,.3,1)}
 @media (prefers-reduced-motion:reduce){.screen.on,.btn,.tab{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* ===== v5 «المخطوطة»: بلا صناديق — الصفحة نفسها هي السطح؛ فواصل رفيعة، حروف كبيرة، أزرار مسطّحة ===== */
+html:not([data-v]) body{--rule:var(--line)}
+/* 1) إزالة الصناديق والظلال والإطارات المزدوجة */
+html:not([data-v]) .card,html:not([data-v]) .panel,html:not([data-v]) .daily,html:not([data-v]) .rings,html:not([data-v]) .cats,
+html:not([data-v]) .statrow>div,html:not([data-v]) .badge,html:not([data-v]) .frame{
+  background:transparent;border:0;box-shadow:none;outline:0;border-radius:0}
+html:not([data-v]) .panel,html:not([data-v]) .rings,html:not([data-v]) .cats,html:not([data-v]) .daily{padding:18px 2px;border-top:1px solid var(--rule)}
+html:not([data-v]) .pg{gap:0}
+/* عناوين الأقسام: كلمة صغيرة ذهبية مباعدة، بلا زخارف */
+html:not([data-v]) .panel h3,html:not([data-v]) .sec{font-size:15px;font-weight:700;letter-spacing:1.5px;color:var(--gold);display:block;margin:0 0 12px}
+html:not([data-v]) .panel h3::before,html:not([data-v]) .panel h3::after,html:not([data-v]) .sec::before{display:none}
+html:not([data-v]) .sec{display:block;border:0}
+html:not([data-v]) .sec::after{display:none}
+/* 2) الإحصاءات: ثلاثة أرقام كبيرة بفواصل عمودية */
+html:not([data-v]) .statrow{gap:0;padding:6px 0 18px}
+html:not([data-v]) .statrow>div{padding:4px 6px;align-items:center;text-align:center}
+html:not([data-v]) .statrow>div+div{border-inline-start:1px solid var(--rule)}
+html:not([data-v]) .statrow b{font-size:44px;font-weight:300;color:var(--tx);letter-spacing:-1px}
+/* 3) الأزرار والشرائح: نص + خط سفلي، والأساسي لون مسطّح */
+html:not([data-v]) .btn{background:transparent;border:1px solid var(--rule);border-radius:12px;box-shadow:none;color:var(--tx)}
+html:not([data-v]) .btn.primary,html:not([data-v]) .btn.primary:hover:not(:disabled){background:var(--gold);color:#10261d;border-color:var(--gold);box-shadow:none}
+html:not([data-v]) .chips button,html:not([data-v]) .pill{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;box-shadow:none;color:var(--muted)}
+html:not([data-v]) .chips button.on{background:transparent;color:var(--tx);border-bottom-color:var(--gold);font-weight:800}
+html:not([data-v]) .icon-btn{background:transparent;border:0;box-shadow:none}
+/* 4) رؤوس الصفحات: شريط زمردي مسطّح بخط ذهبي سفلي (بلا عقد ولا نقشة) */
+html:not([data-v]) .pgt{background:linear-gradient(180deg,#165a43,#0f4d39);border-radius:0;box-shadow:none;border-bottom:2px solid var(--gold);padding:max(38px,env(safe-area-inset-top)) 16px 16px;font-size:28px;font-weight:700;letter-spacing:1px;margin-bottom:10px}
+html:not([data-v]) .pgt::before{display:none}
+@media (max-height:800px){html:not([data-v]) .pgt{padding:max(26px,env(safe-area-inset-top)) 16px 12px;font-size:26px}}
+/* 5) الرئيسية: بلا بطاقة عائمة؛ الصلاة القادمة سطر كبير، والأقسام قائمة نظيفة */
+html:not([data-v]) .hbody{margin-top:0;gap:0}
+html:not([data-v]) .nextp{background:transparent;box-shadow:none;outline:0;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:18px 2px}
+html:not([data-v]) .np-i{background:transparent;color:var(--gold);border:1px solid var(--rule);width:44px;height:44px}
+html:not([data-v]) .np-t b{font-size:34px;font-weight:300;color:var(--tx)}
+html:not([data-v]) .np-r b{font-size:30px;font-weight:300;color:var(--gold)}
+html:not([data-v]) .streak{background:transparent;border:0;box-shadow:none;color:var(--gold);align-self:flex-start;padding:14px 2px}
+html:not([data-v]) .cats{padding:4px 2px}
+html:not([data-v]) .cat::before{content:"‹";background:none;box-shadow:none;color:var(--gold);font-size:26px;padding:0 6px}
+html:not([data-v]) .cat{font-weight:600}
+html:not([data-v]) .rb{border:1px solid var(--rule);background:transparent;border-radius:50%;aspect-ratio:1;width:min(54px,100%)}
+html:not([data-v]) .rb svg.r{display:block}
+/* 6) الصلاة: الصف الحالي بعلامة ذهبية جانبية */
+html:not([data-v]) .plist>*{background:transparent!important;border-radius:0;border-bottom:1px solid var(--rule)}
+html:not([data-v]) .plist>.on,html:not([data-v]) .plist>.cur,html:not([data-v]) .plist>.next{box-shadow:inset -3px 0 0 var(--gold)}
+/* 7) القارئ: النص على الصفحة نفسها */
+html:not([data-v]) .card{padding:6px 2px 12px}
+html:not([data-v]) .tag{background:transparent;border:0;border-bottom:1px solid var(--gold);border-radius:0;color:var(--gold);padding:2px 2px}
+html:not([data-v]) .ref{border-top:1px solid var(--rule)}
+html:not([data-v]) .counter{box-shadow:none;background:transparent;border:1.5px solid var(--gold)}
+html:not([data-v]) .tsbtn{background:transparent;box-shadow:none}
+html:not([data-v]) .tsbtn::before{opacity:.05}
+/* 8) شريط التبويب: شريط ملتصق بالأسفل، التبويب النشط بخط ذهبي علوي */
+html:not([data-v]) .tabbar{left:0;transform:none;bottom:0;border-radius:0;border:0;justify-content:space-around;border-top:1px solid var(--rule);box-shadow:none;width:100%;max-width:none;margin:0;padding-bottom:max(6px,env(safe-area-inset-bottom));background:var(--tabbg)}
+html:not([data-v]) .tab{border-radius:0;background:transparent!important;color:var(--muted);position:relative}
+html:not([data-v]) .tab.on{color:var(--tx)}
+html:not([data-v]) .tab.on::before{content:"";position:absolute;top:-7px;left:22%;right:22%;height:3px;background:var(--gold);border-radius:0 0 3px 3px}
+html[data-theme="dark"] .tab.on{background:transparent;color:var(--tx)}
+html:not([data-v]) .streak{order:2;margin:10px 0 0;position:static}
+html:not([data-v]) .bigstreak{background:transparent;border:0;box-shadow:none;outline:0;border-radius:0;padding:22px 2px 14px}
+html:not([data-v]) .bigstreak b{font-weight:300;font-size:84px;color:var(--tx);letter-spacing:-2px;line-height:1}
+html:not([data-v]) .nowcard{border-radius:16px;box-shadow:none;margin:14px 0}
+html:not([data-v]) .nowcard .art{filter:none}
