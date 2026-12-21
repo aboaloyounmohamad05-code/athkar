@@ -412,3 +412,32 @@ html[data-theme="light"] .tsbtn svg .bd{fill:var(--gold)}
   html[data-theme="light"] .pgt{padding:max(14px,env(safe-area-inset-top)) 16px 14px;font-size:32px;border-radius:0 0 26px 26px}
   html[data-theme="light"] .pg{gap:12px}
 }
+
+/* ===== v4 الرئيسية (المظهر الفاتح): رأس زمردي، بطاقة الصلاة القادمة، قوائم بخطوط رفيعة ===== */
+html[data-theme="light"] .hero{height:clamp(250px,36vh,310px);border-radius:0 0 38px 38px}
+html[data-theme="light"] .hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(10,62,46,.86),rgba(15,77,57,.55) 55%,rgba(15,77,57,.18))}
+html[data-theme="light"] .hero h1{font-size:clamp(38px,10.5vw,54px)}
+html[data-theme="light"] .hbody{margin-top:-56px;position:relative;z-index:4}
+html[data-theme="light"] .nextp{order:-3;background:#fff;border:1px solid var(--line);border-radius:24px;padding:14px 18px;gap:14px;
+  box-shadow:0 18px 38px rgba(15,77,57,.22),0 0 0 5px rgba(255,253,246,.7)}
+html[data-theme="light"] .np-l{color:var(--gold);font-size:14px;font-weight:700}
+html[data-theme="light"] .np-t b{font-size:30px;color:var(--gr);line-height:1.2}
+html[data-theme="light"] .np-r{align-items:flex-end}
+html[data-theme="light"] .np-r b{font-size:26px;color:var(--gold);line-height:1.2}
+html[data-theme="light"] .np-i{width:50px;height:50px;background:linear-gradient(180deg,var(--gr2),var(--gr));color:#f4e2b0}
+html[data-theme="light"] .nowcard{order:-2}
+html[data-theme="light"] .nowcard[data-m]{--nc:linear-gradient(135deg,#1d6b50,#0c3d2d)}
+html[data-theme="light"] .streak{order:-1;margin-top:0;align-self:center}
+html[data-theme="light"] .rings{background:#fff;border:1px solid var(--line);box-shadow:0 10px 28px rgba(15,77,57,.09)}
+html[data-theme="light"] .rb .ok{border-color:#fff}
+/* قائمة الأقسام الأخرى: صفوف بخطوط رفيعة وحبّة ذهبية */
+html[data-theme="light"] .cats{grid-template-columns:1fr;gap:0;background:#fff;border:1px solid var(--line);border-radius:22px;padding:4px 16px;box-shadow:0 10px 28px rgba(15,77,57,.09)}
+html[data-theme="light"] .cat{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;text-align:right;background:none;border:0;border-radius:0;
+  border-bottom:1px solid rgba(168,129,47,.28);padding:15px 2px;font-size:20px;color:var(--gr);box-shadow:none;width:100%}
+html[data-theme="light"] .cat:last-child{border-bottom:0}
+html[data-theme="light"] .cat::before{content:"فتح";font-size:14px;font-weight:800;color:#143a2b;background:linear-gradient(180deg,#f0d489,#c9a04a);border-radius:99px;padding:3px 16px;box-shadow:0 4px 10px rgba(168,129,47,.3)}
+html[data-theme="light"] .cat.special{border-style:solid}
+html[data-theme="light"] .cat:active{background:rgba(168,129,47,.1)}
+html[data-theme="light"] .hero{height:clamp(290px,40vh,340px)}
+html[data-theme="light"] .hbtn{bottom:84px;left:14px;background:rgba(10,62,46,.45)}
