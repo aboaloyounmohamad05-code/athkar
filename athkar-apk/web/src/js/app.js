@@ -296,13 +296,30 @@ function start(m, fresh, at){
 const TK = /[\u064B-\u065F\u0670\u06D6-\u06ED]/g;
 function sizeClass(len){ return len < 90 ? "s0" : len < 200 ? "s1" : len < 400 ? "s2" : "s3"; }
 
+function dhikrIcon(it,category){
+  const t=qNorm((it&&it.t||"")+" "+(it&&it.tag||""));
+  if(/ايه الكرسي|قران|قرآن|سوره/.test(t))return "i-book-open";
+  if(/استغفر|غفر|توب|رحم|مغفره/.test(t))return "i-hand-heart";
+  if(/سبحان|الحمد|الله اكبر|لا اله الا الله|اذكار/.test(t))return "i-prayer-beads";
+  if(/صل على|الصلاه على النبي|محمد رسول الله/.test(t))return "i-mosque";
+  if(/اعوذ|احفظني|احفظنا|الشيطان|الحسد|شر ما/.test(t))return "i-shield";
+  if(/رزق|طعام|اكل|جوع/.test(t))return "i-utensils";
+  if(/سفر|ركوب|مسافر|دابه/.test(t))return "i-plane";
+  if(/مطر|غيث|ريح|رعد|سحاب/.test(t))return "i-cloud-rain";
+  if(/مريض|شفاء|مرض|وجع|الم/.test(t))return "i-heart-pulse";
+  if(/وضوء|طهاره|ماء/.test(t))return "i-droplet";
+  if(/صباح|اصبح|صبح/.test(t))return "i-sunrise";
+  if(/مساء|امسى|ليل|نام|نوم/.test(t))return "i-moon-stars";
+  if(/دعاء|اللهم|ربنا|يا رب/.test(t))return "i-hand-heart";
+  return MODE_ICONS[category]||"i-prayer-beads";
+}
 function render(dir){
   const items = DATA[mode].items, it = items[idx], total = items.length;
   const card = $("card");
   card.style.setProperty("--dx", dir >= 0 ? "-26px" : "26px");
   card.classList.remove("swap"); void card.offsetWidth; card.classList.add("swap");
 
-  $("tag").innerHTML = '<span class="reader-tag-icon"><svg class="ic"><use href="#' + (MODE_ICONS[mode] || "i-star") + '"/></svg></span><span>' + qEsc(it.tag) + '</span>';
+  $("tag").innerHTML = '<span class="reader-tag-icon"><svg class="ic"><use href="#' + dhikrIcon(it,mode) + '"/></svg></span><span>' + qEsc(it.tag) + '</span>';
   const tx = $("text");
   tx.className = "text " + sizeClass(it.t.length);
   tx.textContent = SET.tashkeel ? it.t : it.t.replace(TK, "");
@@ -1037,10 +1054,29 @@ const QURAN_ASSET = "data/quran-uthmani.json";
 const BUKHARI_PARTS = ["data/bukhari-01.json","data/bukhari-02.json","data/bukhari-03.json","data/bukhari-04.json","data/bukhari-05.json","data/bukhari-06.json","data/bukhari-07.json"];
 const MUSLIM_PARTS = ["data/muslim-01.json","data/muslim-02.json","data/muslim-03.json","data/muslim-04.json","data/muslim-05.json","data/muslim-06.json","data/muslim-07.json"];
 async function readBundledJson(path){
-  if(!hasApp()||typeof AthkarApp.readBundledAsset!=="function")return null;
-  const raw=AthkarApp.readBundledAsset(path);
-  if(!raw)throw new Error("Missing packaged asset: "+path);
-  return JSON.parse(raw);
+  if(hasApp()&&typeof AthkarApp.readBundledAssetChunk==="function"){
+    const chunks=[];let offset=0;const chunkSize=192*1024;
+    for(let guard=0;guard<128;guard++){
+      const encoded=AthkarApp.readBundledAssetChunk(path,offset,chunkSize);
+      if(!encoded)break;
+      const binary=atob(encoded),bytes=new Uint8Array(binary.length);
+      for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+      chunks.push(bytes);offset+=bytes.length;
+      if(bytes.length<chunkSize)break;
+    }
+    if(!offset)throw new Error("Missing packaged asset: "+path);
+    const all=new Uint8Array(offset);let pos=0;
+    for(const chunk of chunks){all.set(chunk,pos);pos+=chunk.length;}
+    return JSON.parse(new TextDecoder("utf-8").decode(all));
+  }
+  if(hasApp()&&typeof AthkarApp.readBundledAsset==="function"){
+    const raw=AthkarApp.readBundledAsset(path);
+    if(!raw)throw new Error("Missing packaged asset: "+path);
+    return JSON.parse(raw);
+  }
+  const response=await fetch(path);
+  if(!response.ok)throw new Error("Missing local data file: "+path);
+  return response.json();
 }
 function qNorm(s){return String(s||"").normalize("NFD").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").toLowerCase();}
 function qEsc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
@@ -1084,7 +1120,7 @@ async function fetchTextData(key,url){
 async function loadQuran(){
   if(qData)return qData;
   if(qLoadPromise)return qLoadPromise;
-  qLoadPromise=(hasApp()?readBundledJson(QURAN_ASSET):fetchTextData("quran-uthmani-local-v2",QURAN_URL)).then(j=>{
+  qLoadPromise=readBundledJson(QURAN_ASSET).then(j=>{
     if(!j||j.code!==200||!j.data||!Array.isArray(j.data.surahs))throw new Error("صيغة بيانات القرآن غير متوقعة");
     qData=j.data;
     $("surahSelect").innerHTML=qData.surahs.map(s=>'<option value="'+s.number+'">'+AR(s.number)+' — '+qEsc(s.name)+' ('+AR(s.numberOfAyahs)+' آية)</option>').join("");
@@ -1096,22 +1132,14 @@ async function loadHadith(){
   if(hData)return hData;
   if(hLoadPromise)return hLoadPromise;
   hLoadPromise=(async()=>{
-    if(hasApp()&&typeof AthkarApp.readBundledAsset==="function"){
-      const [bMeta,mMeta,...parts]=await Promise.all([
-        readBundledJson("data/bukhari-meta.json"),
-        readBundledJson("data/muslim-meta.json"),
-        ...BUKHARI_PARTS.map(readBundledJson),
-        ...MUSLIM_PARTS.map(readBundledJson)
-      ]);
-      const bParts=parts.slice(0,BUKHARI_PARTS.length),mParts=parts.slice(BUKHARI_PARTS.length);
-      hData={bukhari:{metadata:bMeta,hadiths:bParts.flat()},muslim:{metadata:mMeta,hadiths:mParts.flat()}};
-      return hData;
-    }
-    const [b,m]=await Promise.all(Object.entries({
-      bukhari:"https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari.json",
-      muslim:"https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-muslim.json"
-    }).map(async([key,url])=>[key,await fetchTextData("hadith-"+key,url)]));
-    hData={bukhari:b,muslim:m};
+    const [bMeta,mMeta,...parts]=await Promise.all([
+      readBundledJson("data/bukhari-meta.json"),
+      readBundledJson("data/muslim-meta.json"),
+      ...BUKHARI_PARTS.map(readBundledJson),
+      ...MUSLIM_PARTS.map(readBundledJson)
+    ]);
+    const bParts=parts.slice(0,BUKHARI_PARTS.length),mParts=parts.slice(BUKHARI_PARTS.length);
+    hData={bukhari:{metadata:bMeta,hadiths:bParts.flat()},muslim:{metadata:mMeta,hadiths:mParts.flat()}};
     return hData;
   })().finally(()=>{hLoadPromise=null;});
   return hLoadPromise;
