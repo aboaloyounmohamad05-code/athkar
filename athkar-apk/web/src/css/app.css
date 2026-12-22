@@ -592,3 +592,6 @@ body>*{position:relative;z-index:1}
 @media(max-width:390px){.mushaf-page{padding:18px 11px}.mushaf-text{font-size:19px;line-height:2.35}}
 
 .cgrid .d{gap:2px;align-content:center}.cgrid .d b{font-size:14px;line-height:1}.cgrid .d small{font-size:9px;line-height:1;color:var(--muted)}
+
+.mushaf-svg-page{width:100%;overflow:hidden;border:1px solid #c8b47d;border-radius:4px;background:#fbf6e8;box-shadow:0 5px 16px rgba(0,0,0,.08)}
+.mushaf-svg-page svg{display:block;width:100%;height:auto;max-width:100%;background:#fbf6e8}
