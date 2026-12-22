@@ -54,7 +54,7 @@ test("daily journey shows three milestones and starts the first unfinished one",
 test("daily journey reflects completed milestones from the existing history", async () => {
   const { page } = await openApp(browser, {
     now: "2026-12-21T09:00:00+03:00",
-    storage: { athkar_hist_v1: { "2026-12-21": { morning: 1, afterprayer: 1 } } }
+    seed: { athkar_hist_v1: { "2026-12-21": { morning: 1, afterprayer: 1 } } }
   });
   assert.equal(await page.locator("#journey_count").textContent(), "٢");
   assert.equal(await page.locator("#journey_steps .complete").count(), 2);
