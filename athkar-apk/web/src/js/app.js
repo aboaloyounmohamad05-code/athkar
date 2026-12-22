@@ -1069,8 +1069,17 @@ async function writeCached(key,value){
 }
 async function fetchTextData(key,url){
   const cached=await readCached(key);if(cached)return cached;
-  const response=await fetch(url);if(!response.ok)throw new Error("HTTP "+response.status);
-  const data=await response.json();await writeCached(key,data);return data;
+  let data;
+  // Android reads packaged assets through the native bridge; this avoids file:// fetch/CORS restrictions.
+  if(hasApp()&&typeof AthkarApp.readBundledAsset==="function"){
+    const raw=AthkarApp.readBundledAsset(url);
+    if(!raw)throw new Error("Bundled asset not found: "+url);
+    data=JSON.parse(raw);
+  }else{
+    const response=await fetch(url);if(!response.ok)throw new Error("HTTP "+response.status);
+    data=await response.json();
+  }
+  await writeCached(key,data);return data;
 }
 async function loadQuran(){
   if(qData)return qData;
