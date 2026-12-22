@@ -1097,14 +1097,24 @@ function renderQuranPage(page){
   qPage=Math.max(1,Math.min(604,page));
   const ayahs=qData.surahs.flatMap(s=>s.ayahs.map(a=>({...a,surahName:s.name,surahNumber:s.number}))).filter(a=>a.page===qPage);
   $("quranPageLabel").textContent="الصفحة "+AR(qPage)+" / ٦٠٤";
-  $("quranResults").innerHTML=ayahs.map((a,i)=>'<article class="mushaf-ayah"><span class="mushaf-text">'+qEsc(a.text)+'</span><span class="ayah-mark">'+AR(a.numberInSurah)+'</span><small>'+qEsc(a.surahName)+' · '+AR(a.numberInSurah)+'</small></article>').join("");
+  let lastSurah=0, html="";
+  for(const a of ayahs){
+    if(a.surahNumber!==lastSurah){
+      lastSurah=a.surahNumber;
+      html+='<div class="mushaf-surah">'+qEsc(a.surahName)+'</div>';
+      if(a.surahNumber!==1&&a.surahNumber!==9&&a.numberInSurah===1)html+='<div class="mushaf-basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>';
+    }
+    html+='<span class="mushaf-text">'+qEsc(a.text)+'</span><span class="ayah-mark">'+AR(a.numberInSurah)+'</span> ';
+  }
+  $("quranResults").innerHTML='<div class="mushaf-page">'+html+'</div>';
 }
 function renderQuranSurah(number){
   if(!qData)return;
   const s=qData.surahs.find(x=>x.number===number);if(!s)return;
   qSurah=number;$("surahSelect").value=String(number);$("quranPagePrev").parentElement.style.display="none";
   $("quranPageLabel").textContent=qEsc(s.name)+" · "+AR(s.numberOfAyahs)+" آية";
-  $("quranResults").innerHTML=s.ayahs.map(a=>'<article class="mushaf-ayah"><span class="mushaf-text">'+qEsc(a.text)+'</span><span class="ayah-mark">'+AR(a.numberInSurah)+'</span></article>').join("");
+  const basmala=(number!==1&&number!==9)?'<div class="mushaf-basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>':"";
+  $("quranResults").innerHTML='<div class="mushaf-page"><div class="mushaf-surah">'+qEsc(s.name)+'</div>'+basmala+s.ayahs.map(a=>'<span class="mushaf-text">'+qEsc(a.text)+'</span><span class="ayah-mark">'+AR(a.numberInSurah)+'</span> ').join("")+'</div>';
 }
 function renderQuranSearch(query){
   if(!qData)return;
