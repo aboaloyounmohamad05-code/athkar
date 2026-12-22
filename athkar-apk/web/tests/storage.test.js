@@ -45,7 +45,7 @@ test("corrupt values do not crash the app (fall back to defaults)", async () => 
   const bad = {}; for (const k of reg.keys) bad[k] = "{not json";
   const { page, errors } = await openApp(b, { now: NOW, seed: bad });
   assert.deepEqual(errors, []);
-  assert.equal(await page.evaluate(() => SET.theme), "dark");
+  assert.equal(await page.evaluate(() => SET.theme), "light");
   await page.click("#tab_tasbih"); await page.click("#tsbtn");
   assert.equal((await ls(page, "athkar_tasbih_v1")).all, 1);
 });
