@@ -266,7 +266,8 @@ function renderStats(){
     const k = y + "-" + pad2(mo + 1) + "-" + pad2(d), h = hist[k];
     const n = h ? Math.min(3, Object.keys(h).filter(x => h[x] > 0).length) : 0;
     const fut = new Date(y, mo, d) > tdy;
-    g += `<div class="d${n ? " on" + n : ""}${k === today ? " today" : ""}${fut ? " fut" : ""}">${AR(d)}</div>`;
+    const hd = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric"}).format(new Date(y, mo, d));
+    g += `<div class="d${n ? " on" + n : ""}${k === today ? " today" : ""}${fut ? " fut" : ""}"><b>${AR(d)}</b><small>${hd}</small></div>`;
   }
   $("cgrid").innerHTML = g;
   renderWeek(); renderBadges();
