@@ -857,3 +857,14 @@ html[data-theme="dark"] .tab.on{background:rgba(212,177,106,.14);color:#f1dfb2}
 @media(prefers-reduced-motion:reduce){
   .screen,.hero,.nowcard,.tab{animation:none!important;transition:none!important}
 }
+
+
+/* Critical touch-target regression fixes after mobile layout tests. */
+#reader .top .icon-btn{width:44px;height:44px;min-width:44px;min-height:44px}
+#reader .counter{width:118px;height:118px;min-width:118px;min-height:118px}
+#tasbih .chips button{min-height:44px}
+#tasbih .tsbtn{min-width:200px;min-height:200px}
+@media(max-height:700px){
+  #reader .counter{width:96px;height:96px;min-width:96px;min-height:96px}
+  #tasbih .tsbtn{min-width:200px;min-height:200px;width:200px;height:200px}
+}
