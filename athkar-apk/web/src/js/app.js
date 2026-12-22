@@ -12,6 +12,7 @@ const store = {
 const ORDER = ["morning", "evening", "afterprayer", "sleep", "wake"];
 let compassOn = false;
 const EXTRA = ["home", "food", "wudu", "mosque", "travel", "rain", "istikhara", "distress", "sick", "daily"];
+const MODE_ICONS = {morning:"i-morning",evening:"i-evening",afterprayer:"i-afterprayer",sleep:"i-sleep",wake:"i-wake",home:"i-home",food:"i-food",wudu:"i-wudu",mosque:"i-mosque",travel:"i-travel",rain:"i-rain",istikhara:"i-istikhara",distress:"i-distress",sick:"i-sick",daily:"i-daily",fav:"i-star",custom:"i-copy"};
 const META = {
   morning:     {short: "الصباح",     desc: "من بعد الفجر حتى طلوع الشمس وما بعده", icon: "i-morning"},
   evening:     {short: "المساء",     desc: "من بعد العصر حتى غروب الشمس وما بعده", icon: "i-evening"},
@@ -191,7 +192,7 @@ $("rings").innerHTML = ORDER.map(m => `
     <div class="rs" data-rs="${m}"></div>
   </button>`).join("");
 function renderCats(){
-  const iconFor = {home:"i-home",food:"i-star",wudu:"i-afterprayer",mosque:"i-mosque",travel:"i-right",rain:"i-evening",istikhara:"i-star",distress:"i-bell",sick:"i-afterprayer",daily:"i-clock"};
+  const iconFor = MODE_ICONS;
   const catButton = (key,title,icon,extra="") => `<button class="cat ${extra}" data-go="${key}"><span class="cat-icon"><svg class="ic"><use href="#${icon}"/></svg></span><span class="cat-name">${title}</span></button>`;
   $("cats").innerHTML = EXTRA.map(m => catButton(m,DATA[m].title,iconFor[m]||"i-star")).join("")
     + catButton("fav","مفضلتي"+(FAV.length ? " ("+AR(FAV.length)+")" : ""),"i-star","special")
@@ -301,7 +302,7 @@ function render(dir){
   card.style.setProperty("--dx", dir >= 0 ? "-26px" : "26px");
   card.classList.remove("swap"); void card.offsetWidth; card.classList.add("swap");
 
-  $("tag").textContent = it.tag;
+  $("tag").innerHTML = '<span class="reader-tag-icon"><svg class="ic"><use href="#' + (MODE_ICONS[mode] || "i-star") + '"/></svg></span><span>' + qEsc(it.tag) + '</span>';
   const tx = $("text");
   tx.className = "text " + sizeClass(it.t.length);
   tx.textContent = SET.tashkeel ? it.t : it.t.replace(TK, "");
