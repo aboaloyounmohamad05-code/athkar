@@ -579,3 +579,5 @@ body>*{position:relative;z-index:1}
 .hadith-hit{padding:12px 0;border-bottom:1px solid var(--line)}
 .hadith-hit p{margin:8px 0 0;color:var(--ink)}
 @media(max-width:390px){.tab{font-size:8px}.tab svg{width:17px;height:17px}#alladhkar .ringbtn{min-height:88px}}
+
+.quran-reading-mode{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}.qview{min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);color:var(--ink);font:inherit;font-size:12px}.qview.on{border-color:var(--gold);color:var(--gold-hi);font-weight:800;background:var(--glow)}.hadith-hit small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
