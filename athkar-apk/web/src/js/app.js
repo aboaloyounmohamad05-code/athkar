@@ -99,7 +99,7 @@ function fracOf(m){
 }
 
 /* ---------- التنقّل بين الشاشات ---------- */
-const screens = {home: $("home"), stats: $("stats"), reader: $("reader"), finish: $("finish"), settings: $("settings"), tasbih: $("tasbih"), custom: $("customscr"), prayer: $("prayer")};
+const screens = {home: $("home"), alladhkar: $("alladhkar"), quran: $("quran"), stats: $("stats"), reader: $("reader"), finish: $("finish"), settings: $("settings"), tasbih: $("tasbih"), custom: $("customscr"), prayer: $("prayer")};
 let mode = "morning", idx = 0, counts = [];
 const hourNow = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
 const timeMode = () => { const h = hourNow(); return (h >= 4.5 && h < 15.5) ? "morning" : "evening"; };
@@ -107,10 +107,12 @@ const suggestMode = () => { const h = hourNow(); return (h >= 4.5 && h < 15.5) ?
 
 function show(name){
   for(const k in screens) screens[k].classList.toggle("on", k === name);
-  const tabbed = name === "home" || name === "stats" || name === "settings" || name === "tasbih" || name === "prayer";
+  const tabbed = ["home","alladhkar","quran","stats","settings","tasbih","prayer"].includes(name);
   document.body.classList.toggle("has-tabs", tabbed);
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.to === name));
   if(name === "home"){ document.body.dataset.mode = timeMode(); refreshDyn(); refreshHome(); }
+  if(name === "alladhkar"){ refreshDyn(); renderCats(); refreshHome(); }
+  if(name === "quran") initQuran();
   if(name === "tasbih") renderTasbih();
   if(name !== "prayer") stopCompass();
   if(name === "prayer"){ renderPrayer(); startCompass(); }
@@ -228,48 +230,18 @@ function renderCats(){
 }
 function go(m){ buzz(10); if(m === "custom"){ openCustom(); return; } start(m); }
 document.querySelectorAll("#rings [data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
-
-const JOURNEY = ["morning", "afterprayer", "evening"];
-function refreshJourney(){
-  const completed = JOURNEY.filter(m => doneToday(m) && !loadProg(m)).length;
-  const total = JOURNEY.length;
-  $("journeyCount").textContent = AR(completed) + "/" + AR(total);
-  $("journeyArc").style.strokeDashoffset = String(151 * (1 - completed / total));
-  $("journeyDesc").textContent = completed === total
-    ? "أتممت محطات وردك اليوم. تقبّل الله منك."
-    : completed === 0 ? "ابدأ بمحطة واحدة، وتابع الباقي على مهل."
-      : "أنجزت " + AR(completed) + " من " + AR(total) + " محطات. أكمل عندما يتيسر لك.";
-  document.querySelectorAll("[data-journey]").forEach(b => {
-    const m = b.dataset.journey, p = loadProg(m), done = doneToday(m) && !p;
-    b.classList.toggle("done", done);
-    b.classList.toggle("pending", !done && !p);
-    b.querySelector(".journey-state").textContent = done ? "مكتمل ✓" : p ? "متابعة" : "ابدأ";
-    b.setAttribute("aria-label", META[m].short + (done ? "، مكتمل" : p ? "، متابعة" : "، ابدأ"));
-  });
-  const next = JOURNEY.find(m => !(doneToday(m) && !loadProg(m)));
-  const cta = $("journeyNext");
-  cta.disabled = !next;
-  cta.textContent = next ? (loadProg(next) ? "تابع " : "ابدأ ") + META[next].short : "اكتمل وردك اليوم ✓";
-}
-document.querySelectorAll("[data-journey]").forEach(b => b.addEventListener("click", () => {
-  const m = b.dataset.journey, done = doneToday(m) && !loadProg(m);
-  buzz(10); start(m, done);
-}));
-$("journeyNext").addEventListener("click", () => {
-  const m = JOURNEY.find(k => !(doneToday(k) && !loadProg(k)));
-  if(m){ buzz(10); start(m); }
-});
+$("openAllDhikr").addEventListener("click", () => { buzz(8); show("alladhkar"); });
 
 function refreshHome(){
   updateSky();
   $("hdate").textContent = dateLine();
   // السلسلة
   const sk = streakInfo();
-  $("streaktxt").textContent = sk.cur > 0 ? (sk.cur === 1 ? "يوم واحد متتالٍ" : AR(sk.cur) + (sk.cur <= 10 ? " أيام متتالية" : " يومًا متتاليًا")) : "ابدأ سلسلتك اليوم";
-  $("streak").classList.toggle("zero", sk.cur === 0);
   if(hasApp() && typeof AthkarApp.setWidget === "function"){ try{ AthkarApp.setWidget(DAILY.t, DAILY.r, sk.cur > 0 ? "🔥 " + AR(sk.cur) + " يوم متتالٍ" : ""); }catch(e){} }
   updateNextPrayer();
-  refreshJourney();
+  const now = new Date();
+  $("hijriToday").textContent = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(now);
+  $("gregToday").textContent = new Intl.DateTimeFormat("ar",{day:"numeric",month:"long",year:"numeric"}).format(now);
   // بطاقة الآن
   const m = suggestMode(), nc = $("nowcard"), p = loadProg(m), done = doneToday(m) && !p;
   nc.dataset.m = m;
@@ -281,7 +253,7 @@ function refreshHome(){
   $("nc_chip").textContent = done ? "أحسنت" : "الوقت المناسب الآن";
   $("nc_bar").style.width = Math.round(fracOf(m) * 100) + "%";
   nc.onclick = () => { buzz(10); start(m, done); };
-  // الحلقات
+  // تحديث مؤشرات الأقسام عند عرض صفحة كل الأذكار
   document.querySelectorAll(".ringbtn").forEach(b => {
     const k = b.dataset.go, f = fracOf(k), n = DATA[k].items.length, pr = loadProg(k);
     b.classList.toggle("done", f >= 1);
@@ -289,10 +261,7 @@ function refreshHome(){
     b.querySelector(".rs").textContent = f >= 1 ? "تمّ ✓" : pr ? "متابعة" : AR(n) + " ذكرًا";
   });
 }
-$("d_t").textContent = DAILY.t;
-$("d_r").textContent = DAILY.r;
-$("d_share").addEventListener("click", () => openShare(DAILY));
-$("d_copy").addEventListener("click", () => copyText(shareText(DAILY)));
+
 $("themebtn").addEventListener("click", () => {
   const light = document.documentElement.dataset.theme === "light";
   SET.theme = light ? "dark" : "light"; saveSet(); applyTheme(); buzz(10);
@@ -302,6 +271,9 @@ $("themebtn").addEventListener("click", () => {
 const MONTHS = ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"];
 let cm = new Date(); cm.setDate(1);
 function renderStats(){
+  const today = new Date();
+  $("hijriToday").textContent = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(today);
+  $("gregToday").textContent = new Intl.DateTimeFormat("ar",{day:"numeric",month:"long",year:"numeric"}).format(today);
   const sk = streakInfo();
   $("st_now").textContent = AR(sk.cur);
   $("st_best").textContent = AR(sk.best);
@@ -1084,3 +1056,78 @@ $("searchopen").addEventListener("click", openSearch);
 $("searchx").addEventListener("click", closeSearch);
 $("searchin").addEventListener("input", e => { clearTimeout(searchT); searchT = setTimeout(() => runSearch(e.target.value), 120); });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("searchov").hidden) closeSearch(); });
+
+
+/* ---------- القرآن والسنة: تحميل النص الكامل من مصدر خارجي موثق ---------- */
+let qSource = "quran", qData = null, hData = null, qPage = 1, qSurah = 1, qLoadPromise = null;
+const QURAN_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani";
+const HADITH_URLS = {
+  bukhari:"https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari.json",
+  muslim:"https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-muslim.json"
+};
+function qNorm(s){return String(s||"").normalize("NFD").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").toLowerCase();}
+function qEsc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function qSetSource(source){
+  qSource=source;
+  document.querySelectorAll(".qsource").forEach(b=>b.classList.toggle("on",b.dataset.source===source));
+  $("quranHint").textContent=source==="quran"?"ابحث في القرآن الكريم، وستظهر السورة ورقم الآية.":"ابحث في صحيح البخاري وصحيح مسلم، وسيظهر رقم الحديث ومصدره.";
+  $("quranTools").style.display=source==="quran"?"block":"none";
+  if(source==="hadith") renderHadithSearch($("quranSearch").value);
+  else if(qData) renderQuranPage(qPage);
+}
+async function loadQuran(){
+  if(qData)return qData;
+  if(qLoadPromise)return qLoadPromise;
+  qLoadPromise=fetch(QURAN_URL).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(j=>{
+    if(!j||j.code!==200||!j.data||!Array.isArray(j.data.surahs))throw new Error("صيغة بيانات القرآن غير متوقعة");
+    qData=j.data;
+    $("surahSelect").innerHTML=qData.surahs.map(s=>'<option value="'+s.number+'">'+AR(s.number)+' — '+qEsc(s.name)+' ('+AR(s.numberOfAyahs)+' آية)</option>').join("");
+    return qData;
+  }).finally(()=>{qLoadPromise=null;});
+  return qLoadPromise;
+}
+async function loadHadith(){
+  if(hData)return hData;
+  const [b,m]=await Promise.all(Object.entries(HADITH_URLS).map(async([key,url])=>{
+    const r=await fetch(url);if(!r.ok)throw new Error("تعذر تحميل "+key);
+    const j=await r.json();return [key,j];
+  }));
+  hData={bukhari:b, muslim:m};return hData;
+}
+async function initQuran(){
+  if($("quran").dataset.ready==="1")return;
+  $("quranStatus").textContent="جارٍ تحميل فهرس القرآن الكريم…";
+  try{await loadQuran();$("quran").dataset.ready="1";renderQuranPage(qPage);$("quranStatus").textContent="النص القرآني برواية حفص — مصدر النص: AlQuran Cloud (Uthmani). يتطلب التحميل الأول اتصالاً بالإنترنت.";}
+  catch(e){$("quranStatus").textContent="تعذر تحميل النص حالياً. تحقق من الاتصال ثم أعد فتح القسم. لم نعرض نصاً بديلاً غير موثّق.";}
+}
+function renderQuranPage(page){
+  if(!qData)return;
+  qPage=Math.max(1,Math.min(604,page));
+  const ayahs=qData.surahs.flatMap(s=>s.ayahs.map(a=>({...a,surahName:s.name,surahNumber:s.number}))).filter(a=>a.page===qPage);
+  $("quranPageLabel").textContent="الصفحة "+AR(qPage)+" / ٦٠٤";
+  $("quranResults").innerHTML=ayahs.map((a,i)=>'<article class="mushaf-ayah"><span class="mushaf-text">'+qEsc(a.text)+'</span><span class="ayah-mark">'+AR(a.numberInSurah)+'</span><small>'+qEsc(a.surahName)+' · '+AR(a.numberInSurah)+'</small></article>').join("");
+}
+function renderQuranSearch(query){
+  if(!qData)return;
+  const term=qNorm(query.trim());
+  if(!term){renderQuranPage(qPage);return;}
+  const hits=[];
+  for(const s of qData.surahs)for(const a of s.ayahs)if(qNorm(a.text).includes(term))hits.push({s,a});
+  $("quranResults").innerHTML=hits.length?hits.slice(0,100).map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'"><b>'+qEsc(s.name)+' — الآية '+AR(a.numberInSurah)+'</b><span>'+qEsc(a.text)+'</span><small>صفحة '+AR(a.page)+'</small></button>').join(""):'<div class="empty">لا توجد نتائج مطابقة.</div>';
+  $("quranResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{ $("quranSearch").value="";qPage=+b.dataset.page;renderQuranPage(qPage); }));
+}
+async function renderHadithSearch(query){
+  $("quranResults").innerHTML='<div class="empty">جارٍ تحميل الصحيحين…</div>';
+  try{
+    const data=await loadHadith(),term=qNorm(query.trim()),books=[["صحيح البخاري",data.bukhari],["صحيح مسلم",data.muslim]];
+    if(!term){$("quranResults").innerHTML='<div class="empty">اكتب كلمة للبحث في نصوص الصحيحين.</div>';return;}
+    const hits=[];
+    for(const [book,j] of books){const list=j.hadiths||j.data||[];for(const h of list){const t=h.text||h.arabic||h.hadith||"";if(t&&qNorm(t).includes(term))hits.push({book,h,t});}}
+    $("quranResults").innerHTML=hits.length?hits.slice(0,100).map(({book,h,t})=>'<article class="hadith-hit"><b>'+book+' · الحديث '+AR(h.hadithnumber||h.number||h.id||"—")+'</b><p>'+qEsc(t)+'</p></article>').join(""):'<div class="empty">لا توجد نتائج مطابقة في النص المحمّل.</div>';
+  }catch(e){$("quranResults").innerHTML='<div class="empty">تعذر تحميل الصحيحين. تحقق من الاتصال وأعد المحاولة.</div>';}
+}
+document.querySelectorAll(".qsource").forEach(b=>b.addEventListener("click",()=>qSetSource(b.dataset.source)));
+$("quranSearch").addEventListener("input",e=>{const v=e.target.value;if(qSource==="quran"){if(qData)renderQuranSearch(v);else initQuran().then(()=>renderQuranSearch(v));}else renderHadithSearch(v);});
+$("surahSelect").addEventListener("change",e=>{if(!qData)return;const s=qData.surahs.find(x=>x.number===+e.target.value);if(s){qPage=s.ayahs[0].page;$("quranSearch").value="";renderQuranPage(qPage);}});
+$("quranPagePrev").addEventListener("click",()=>renderQuranPage(qPage-1));
+$("quranPageNext").addEventListener("click",()=>renderQuranPage(qPage+1));
