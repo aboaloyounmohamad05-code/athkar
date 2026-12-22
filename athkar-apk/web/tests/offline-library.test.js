@@ -17,14 +17,24 @@ test("offline Quran bundle has all 114 surahs and 6236 ayahs with 604-page mappi
 });
 
 for (const [book, expected] of [["bukhari",7589],["muslim",7563]]) {
-  test("offline " + book + " contains the complete Arabic collection", () => {
+  test("offline " + book + " preserves the complete indexed collection and original numbering", () => {
     const meta = read(book + "-meta.json");
     const parts = Array.from({length:7},(_,i)=>read(book+"-"+String(i+1).padStart(2,"0")+".json")).flat();
     assert.equal(parts.length, expected);
     assert.ok(meta.name && Object.keys(meta.sections).length > 0);
-    for(let i=0;i<parts.length;i++){
-      assert.equal(parts[i].hadithnumber,i+1);
-      assert.ok(parts[i].text && Number.isInteger(parts[i].reference.book));
+
+    // hadithnumber is the collection's source identifier, not an array index:
+    // Bukhari includes fractional supplementary numbers (e.g. 402.2).
+    const ids = new Set();
+    for (const [i, hadith] of parts.entries()) {
+      assert.ok(Number.isFinite(hadith.hadithnumber) && hadith.hadithnumber > 0, book + "[" + i + "]: invalid source number");
+      assert.ok(!ids.has(hadith.hadithnumber), book + "[" + i + "]: duplicate source number " + hadith.hadithnumber);
+      ids.add(hadith.hadithnumber);
+      assert.ok(hadith.reference && Number.isInteger(hadith.reference.book) && hadith.reference.book >= 0, book + "[" + i + "]: invalid book reference");
+      assert.ok(Number.isFinite(hadith.reference.hadith) && hadith.reference.hadith > 0, book + "[" + i + "]: invalid hadith reference");
+      // Some source records are section/index entries with no Arabic matn;
+      // keep them intact rather than inventing text or deleting source records.
+      assert.equal(typeof hadith.text, "string", book + "[" + i + "]: text must be a string");
     }
   });
 }
