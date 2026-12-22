@@ -588,3 +588,12 @@ html:not([data-v]) .bigstreak{background:transparent;border:0;box-shadow:none;ou
 html:not([data-v]) .bigstreak b{font-weight:300;font-size:84px;color:var(--tx);letter-spacing:-2px;line-height:1}
 html:not([data-v]) .nowcard{border-radius:16px;box-shadow:none;margin:14px 0}
 html:not([data-v]) .nowcard .art{filter:none}
+
+/* ===== v5 الرئيسية أنظف: بلا عنوان عريض؛ المسجد يملأ العقد والتحية والتاريخ سطران هادئان ===== */
+html:not([data-v]) .hero{height:clamp(300px,42vh,350px)}
+html:not([data-v]) .scene{height:calc(100% - 18px)}
+html:not([data-v]) .hero .bism,html:not([data-v]) .hero h1{display:none}
+html:not([data-v]) .hero-txt{padding-top:max(96px,env(safe-area-inset-top));gap:6px}
+html:not([data-v]) .hero .greet{font-size:22px;font-weight:600;color:#f4e2b0;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+html:not([data-v]) .hero .hdate{font-size:15px;color:#e8d9aa;opacity:.95;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+html:not([data-v]) .hbtn{top:max(14px,env(safe-area-inset-top));bottom:auto;left:14px}

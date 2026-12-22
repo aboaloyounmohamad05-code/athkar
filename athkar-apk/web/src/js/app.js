@@ -190,7 +190,7 @@ const DAILY = (function(){
   const d = new Date(), doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
   return list[doy % list.length];
 })();
-const shareText = it => it.t + "\n\n" + (it.r || "") + "\n\n— تطبيق أذكار المسلم";
+const shareText = it => it.t + "\n\n" + (it.r || "") + "\n\n— تطبيق مسلم";
 function doShare(text){
   if(hasApp() && typeof AthkarApp.share === "function"){ AthkarApp.share(text); return; }
   if(navigator.share){ navigator.share({text}).catch(() => {}); return; }
@@ -519,7 +519,7 @@ $("stest").addEventListener("click", () => {
   setTimeout(() => {
     let ok = true; try{ ok = AthkarApp.notifEnabled(); }catch(e){}
     $("sstatus").textContent = ok ? "أُرسل تنبيه تجريبي، تحقق من شريط الإشعارات."
-      : "الإشعارات معطّلة: فعّلها من إعدادات الهاتف ← التطبيقات ← أذكار المسلم ← الإشعارات.";
+      : "الإشعارات معطّلة: فعّلها من إعدادات الهاتف ← التطبيقات ← مسلم ← الإشعارات.";
   }, 700);
 });
 $("sexactbtn").addEventListener("click", () => { try{ AthkarApp.openExactSettings(); }catch(e){} });
@@ -987,7 +987,7 @@ async function makeImage(it){
     for(const ln of rl){ g.fillText(ln, W / 2, ry); ry += 52; }
   }
   // التذييل
-  g.fillStyle = "#d8b46a"; g.font = `44px ${fam}`; g.fillText("أذكار المسلم", W / 2, 1255);
+  g.fillStyle = "#d8b46a"; g.font = `44px ${fam}`; g.fillText("مسلم", W / 2, 1255);
   return c.toDataURL("image/png");
 }
 
