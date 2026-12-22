@@ -1031,9 +1031,16 @@ document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("searcho
 
 /* ---------- القرآن والسنة: تحميل النص الكامل من مصدر خارجي موثق ---------- */
 let qSource = "quran", qData = null, hData = null, qPage = 1, qSurah = 1, qView = "page", qLoadPromise = null, hLoadPromise = null, hadithSearchSeq=0, qSearchSeq=0, mushafLoadSeq=0;
-const QURAN_URL = "data/quran-uthmani.json";
+const QURAN_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani";
+const QURAN_ASSET = "data/quran-uthmani.json";
 const BUKHARI_PARTS = ["data/bukhari-01.json","data/bukhari-02.json","data/bukhari-03.json","data/bukhari-04.json","data/bukhari-05.json","data/bukhari-06.json","data/bukhari-07.json"];
-const MUSLIM_PARTS = ["data/muslim-01.json","data/muslim-02.json","data/muslim-03.json"];
+const MUSLIM_PARTS = ["data/muslim-01.json","data/muslim-02.json","data/muslim-03.json","data/muslim-04.json","data/muslim-05.json","data/muslim-06.json","data/muslim-07.json"];
+async function readBundledJson(path){
+  if(!hasApp()||typeof AthkarApp.readBundledAsset!=="function")return null;
+  const raw=AthkarApp.readBundledAsset(path);
+  if(!raw)throw new Error("Missing packaged asset: "+path);
+  return JSON.parse(raw);
+}
 function qNorm(s){return String(s||"").normalize("NFD").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").toLowerCase();}
 function qEsc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function qSetSource(source){
@@ -1067,7 +1074,7 @@ async function fetchTextData(key,url){
 async function loadQuran(){
   if(qData)return qData;
   if(qLoadPromise)return qLoadPromise;
-  qLoadPromise=fetchTextData("quran-uthmani-local-v2",QURAN_URL).then(j=>{
+  qLoadPromise=(hasApp()?readBundledJson(QURAN_ASSET):fetchTextData("quran-uthmani-local-v2",QURAN_URL)).then(j=>{
     if(!j||j.code!==200||!j.data||!Array.isArray(j.data.surahs))throw new Error("صيغة بيانات القرآن غير متوقعة");
     qData=j.data;
     $("surahSelect").innerHTML=qData.surahs.map(s=>'<option value="'+s.number+'">'+AR(s.number)+' — '+qEsc(s.name)+' ('+AR(s.numberOfAyahs)+' آية)</option>').join("");
@@ -1078,18 +1085,25 @@ async function loadQuran(){
 async function loadHadith(){
   if(hData)return hData;
   if(hLoadPromise)return hLoadPromise;
-  hLoadPromise=Promise.all([
-    Promise.all(BUKHARI_PARTS.map((url,i)=>fetchTextData("hadith-bukhari-local-v2-"+i,url))),
-    Promise.all(MUSLIM_PARTS.map((url,i)=>fetchTextData("hadith-muslim-local-v2-"+i,url))),
-    fetchTextData("hadith-bukhari-meta-local-v2","data/bukhari-meta.json"),
-    fetchTextData("hadith-muslim-meta-local-v2","data/muslim-meta.json")
-  ]).then(([bParts,mParts,bMeta,mMeta])=>{
-    hData={
-      bukhari:{metadata:bMeta,hadiths:bParts.flat()},
-      muslim:{metadata:mMeta,hadiths:mParts.flat()}
-    };
+  hLoadPromise=(async()=>{
+    if(hasApp()&&typeof AthkarApp.readBundledAsset==="function"){
+      const [bMeta,mMeta,...parts]=await Promise.all([
+        readBundledJson("data/bukhari-meta.json"),
+        readBundledJson("data/muslim-meta.json"),
+        ...BUKHARI_PARTS.map(readBundledJson),
+        ...MUSLIM_PARTS.map(readBundledJson)
+      ]);
+      const bParts=parts.slice(0,BUKHARI_PARTS.length),mParts=parts.slice(BUKHARI_PARTS.length);
+      hData={bukhari:{metadata:bMeta,hadiths:bParts.flat()},muslim:{metadata:mMeta,hadiths:mParts.flat()}};
+      return hData;
+    }
+    const [b,m]=await Promise.all(Object.entries({
+      bukhari:"https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari.json",
+      muslim:"https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-muslim.json"
+    }).map(async([key,url])=>[key,await fetchTextData("hadith-"+key,url)]));
+    hData={bukhari:b,muslim:m};
     return hData;
-  }).finally(()=>{hLoadPromise=null;});
+  })().finally(()=>{hLoadPromise=null;});
   return hLoadPromise;
 }
 async function initQuran(){
