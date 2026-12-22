@@ -100,6 +100,29 @@
   <div class="hbody">
     <div class="streak" id="streak"><svg class="ic fl"><use href="#i-flame"/></svg><span id="streaktxt"></span></div>
 
+    <section class="journey" id="journey" aria-label="ورد اليوم">
+      <div class="journey-top">
+        <div class="journey-copy">
+          <span class="journey-eyebrow">مساحة يومية للذكر</span>
+          <h2 id="journey_title">وردك اليوم</h2>
+          <p id="journey_desc">ثلاث محطات قصيرة ترافق يومك.</p>
+        </div>
+        <div class="journey-meter" aria-label="إنجاز الورد">
+          <svg viewBox="0 0 76 76" role="img">
+            <circle class="journey-track" cx="38" cy="38" r="31"/>
+            <circle class="journey-value" id="journey_ring" cx="38" cy="38" r="31"/>
+          </svg>
+          <span><b id="journey_count">٠</b><small>/ ٣</small></span>
+        </div>
+      </div>
+      <div class="journey-steps" id="journey_steps">
+        <button type="button" data-journey="morning"><span class="journey-dot">١</span><span>الصباح</span><i>ابدأ</i></button>
+        <button type="button" data-journey="afterprayer"><span class="journey-dot">٢</span><span>بعد الصلاة</span><i>ابدأ</i></button>
+        <button type="button" data-journey="evening"><span class="journey-dot">٣</span><span>المساء</span><i>ابدأ</i></button>
+      </div>
+      <button class="journey-cta" id="journey_next" type="button">ابدأ أول محطة <span aria-hidden="true">←</span></button>
+    </section>
+
     <button class="nowcard" id="nowcard" data-m="morning">
       <svg class="ic art" id="nc_art"><use href="#i-morning"/></svg>
       <div class="info">
