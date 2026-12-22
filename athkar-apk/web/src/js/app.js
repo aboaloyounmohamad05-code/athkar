@@ -1031,12 +1031,9 @@ document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("searcho
 
 /* ---------- القرآن والسنة: تحميل النص الكامل من مصدر خارجي موثق ---------- */
 let qSource = "quran", qData = null, hData = null, qPage = 1, qSurah = 1, qView = "page", qLoadPromise = null, hLoadPromise = null, hadithSearchSeq=0, qSearchSeq=0, mushafLoadSeq=0;
-const QURAN_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani";
-const MUSHAF_PAGE_URL = page => "https://api.islamic.app/v1/mushaf/page/"+page+".svg?font=uthmani&theme=light&width=720";
-const HADITH_URLS = {
-  bukhari:"https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari.json",
-  muslim:"https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-muslim.json"
-};
+const QURAN_URL = "data/quran-uthmani.json";
+const BUKHARI_PARTS = ["data/bukhari-01.json","data/bukhari-02.json","data/bukhari-03.json","data/bukhari-04.json","data/bukhari-05.json","data/bukhari-06.json","data/bukhari-07.json"];
+const MUSLIM_PARTS = ["data/muslim-01.json","data/muslim-02.json","data/muslim-03.json"];
 function qNorm(s){return String(s||"").normalize("NFD").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").toLowerCase();}
 function qEsc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function qSetSource(source){
@@ -1070,7 +1067,7 @@ async function fetchTextData(key,url){
 async function loadQuran(){
   if(qData)return qData;
   if(qLoadPromise)return qLoadPromise;
-  qLoadPromise=fetchTextData("quran-uthmani",QURAN_URL).then(j=>{
+  qLoadPromise=fetchTextData("quran-uthmani-local-v2",QURAN_URL).then(j=>{
     if(!j||j.code!==200||!j.data||!Array.isArray(j.data.surahs))throw new Error("صيغة بيانات القرآن غير متوقعة");
     qData=j.data;
     $("surahSelect").innerHTML=qData.surahs.map(s=>'<option value="'+s.number+'">'+AR(s.number)+' — '+qEsc(s.name)+' ('+AR(s.numberOfAyahs)+' آية)</option>').join("");
@@ -1081,28 +1078,25 @@ async function loadQuran(){
 async function loadHadith(){
   if(hData)return hData;
   if(hLoadPromise)return hLoadPromise;
-  hLoadPromise=Promise.all(Object.entries(HADITH_URLS).map(async([key,url])=>[key,await fetchTextData("hadith-"+key,url)]))
-    .then(([b,m])=>{hData={bukhari:b[1],muslim:m[1]};return hData;})
-    .finally(()=>{hLoadPromise=null;});
+  hLoadPromise=Promise.all([
+    Promise.all(BUKHARI_PARTS.map((url,i)=>fetchTextData("hadith-bukhari-local-v2-"+i,url))),
+    Promise.all(MUSLIM_PARTS.map((url,i)=>fetchTextData("hadith-muslim-local-v2-"+i,url))),
+    fetchTextData("hadith-bukhari-meta-local-v2","data/bukhari-meta.json"),
+    fetchTextData("hadith-muslim-meta-local-v2","data/muslim-meta.json")
+  ]).then(([bParts,mParts,bMeta,mMeta])=>{
+    hData={
+      bukhari:{metadata:bMeta,hadiths:bParts.flat()},
+      muslim:{metadata:mMeta,hadiths:mParts.flat()}
+    };
+    return hData;
+  }).finally(()=>{hLoadPromise=null;});
   return hLoadPromise;
 }
 async function initQuran(){
   if($("quran").dataset.ready==="1")return;
   $("quranStatus").textContent="جارٍ تحميل فهرس القرآن الكريم…";
-  try{await loadQuran();$("quran").dataset.ready="1";if(qSource==="quran")renderQuranPage(qPage);$("quranStatus").textContent="القرآن: نص عثماني من AlQuran Cloud. الصحيحان: قاعدة Hadith API (الإصدار العربي). تُحفظ البيانات على الجهاز بعد أول تحميل لتصفحها لاحقاً دون اتصال.";}
-  catch(e){$("quranStatus").textContent="تعذر تحميل النص حالياً. تحقق من الاتصال ثم أعد فتح القسم. لم نعرض نصاً بديلاً غير موثّق.";}
-}
-async function loadMushafPage(page){
-  const key="mushaf-svg-"+page,cached=await readCached(key);if(cached)return cached;
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
-  try{
-    const response=await fetch(MUSHAF_PAGE_URL(page),{signal:controller.signal});if(!response.ok)throw new Error("Mushaf page HTTP "+response.status);
-    const raw=await response.text(),doc=new DOMParser().parseFromString(raw,"image/svg+xml");
-    if(doc.querySelector("parsererror")||doc.documentElement.nodeName.toLowerCase()!=="svg")throw new Error("Invalid Mushaf SVG");
-    doc.querySelectorAll("script,foreignObject").forEach(x=>x.remove());
-    doc.querySelectorAll("*").forEach(el=>[...el.attributes].forEach(attr=>{if(/^on/i.test(attr.name))el.removeAttribute(attr.name);}));
-    const safe=new XMLSerializer().serializeToString(doc.documentElement);await writeCached(key,safe);return safe;
-  }finally{clearTimeout(timer);}
+  try{await loadQuran();$("quran").dataset.ready="1";if(qSource==="quran")renderQuranPage(qPage);$("quranStatus").textContent="القرآن الكريم وصحيحا البخاري ومسلم مضمّنة داخل التطبيق؛ القراءة والبحث يعملان دون اتصال بالإنترنت.";}
+  catch(e){$("quranStatus").textContent="تعذر قراءة ملفات النصوص المحلية. أعد تثبيت نسخة التطبيق بعد اكتمال البناء."; }
 }
 function renderTextQuranPage(page){
   const ayahs=qData.surahs.flatMap(s=>s.ayahs.map(a=>({...a,surahName:s.name,surahNumber:s.number}))).filter(a=>a.page===page);
@@ -1113,17 +1107,13 @@ function renderTextQuranPage(page){
   }
   $("quranResults").innerHTML='<div class="mushaf-page">'+html+'</div>';
 }
-async function renderQuranPage(page){
+function renderQuranPage(page){
   if(!qData)return;
   if(qView==="surah"){renderQuranSurah(qSurah);return;}
   $("quranPagePrev").parentElement.style.display="grid";
-  qPage=Math.max(1,Math.min(604,page));const pageToLoad=qPage,seq=++mushafLoadSeq;
+  qPage=Math.max(1,Math.min(604,page));
   $("quranPageLabel").textContent="الصفحة "+AR(qPage)+" / ٦٠٤";
-  $("quranResults").innerHTML='<div class="empty">جارٍ عرض صفحة المصحف…</div>';
-  try{
-    const svg=await loadMushafPage(pageToLoad);if(seq!==mushafLoadSeq||qView!=="page")return;
-    $("quranResults").innerHTML='<div class="mushaf-svg-page">'+svg+'</div>';
-  }catch(e){if(seq!==mushafLoadSeq||qView!=="page")return;renderTextQuranPage(pageToLoad);}
+  renderTextQuranPage(qPage);
 }
 function renderQuranSurah(number){
   if(!qData)return;
@@ -1160,7 +1150,7 @@ async function renderHadithSearch(query){
       }
     }
     $("quranResults").innerHTML=hits.length?hits.slice(0,100).map(({book,h,t,section})=>'<article class="hadith-hit"><b>'+book+' · الحديث '+AR(h.hadithnumber||h.number||h.id||"—")+'</b>'+(section?'<small>'+qEsc(section)+'</small>':"")+'<p>'+qEsc(t)+'</p></article>').join(""):'<div class="empty">لا توجد نتائج مطابقة في النص المحمّل.</div>';
-  }catch(e){if(seq!==hadithSearchSeq)return;$("quranResults").innerHTML='<div class="empty">تعذر تحميل الصحيحين. تحقق من الاتصال وأعد المحاولة.</div>';}
+  }catch(e){if(seq!==hadithSearchSeq)return;$("quranResults").innerHTML='<div class="empty">تعذر قراءة ملفات الصحيحين المضمّنة. أعد تثبيت التطبيق.</div>';}
 }
 document.querySelectorAll(".qsource").forEach(b=>b.addEventListener("click",()=>qSetSource(b.dataset.source)));
 $("quranSearch").addEventListener("input",e=>{const v=e.target.value;if(qSource==="quran"){const seq=++qSearchSeq;if(qData)renderQuranSearch(v);else initQuran().then(()=>{if(seq===qSearchSeq)renderQuranSearch(v);});}else renderHadithSearch(v);});
