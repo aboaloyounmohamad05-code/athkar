@@ -1,7 +1,7 @@
 name: Build and test
 on:
   push:
-    branches: [main, master, product-redesign]
+    branches: [main, master, product-redesign, final/chatgpt-last-chance]
   pull_request:
   workflow_dispatch:
 jobs:
