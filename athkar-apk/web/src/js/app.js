@@ -1059,7 +1059,7 @@ document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("searcho
 
 
 /* ---------- القرآن والسنة: تحميل النص الكامل من مصدر خارجي موثق ---------- */
-let qSource = "quran", qData = null, hData = null, qPage = 1, qSurah = 1, qView = "page", qLoadPromise = null;
+let qSource = "quran", qData = null, hData = null, qPage = 1, qSurah = 1, qView = "page", qLoadPromise = null, hadithSearchSeq=0;
 const QURAN_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani";
 const HADITH_URLS = {
   bukhari:"https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari.json",
@@ -1075,10 +1075,30 @@ function qSetSource(source){
   if(source==="hadith") renderHadithSearch($("quranSearch").value);
   else if(qData) renderQuranPage(qPage);
 }
+const QDB="muslim-library-v1";
+function dataDb(){
+  return new Promise((resolve,reject)=>{
+    if(!("indexedDB" in window)){reject(new Error("IndexedDB unavailable"));return;}
+    const req=indexedDB.open(QDB,1);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("texts"))req.result.createObjectStore("texts");};
+    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+  });
+}
+async function readCached(key){
+  try{const db=await dataDb();return await new Promise((resolve,reject)=>{const tx=db.transaction("texts","readonly"),r=tx.objectStore("texts").get(key);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});}catch(e){return null;}
+}
+async function writeCached(key,value){
+  try{const db=await dataDb();await new Promise((resolve,reject)=>{const tx=db.transaction("texts","readwrite");tx.objectStore("texts").put(value,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}catch(e){}
+}
+async function fetchTextData(key,url){
+  const cached=await readCached(key);if(cached)return cached;
+  const response=await fetch(url);if(!response.ok)throw new Error("HTTP "+response.status);
+  const data=await response.json();await writeCached(key,data);return data;
+}
 async function loadQuran(){
   if(qData)return qData;
   if(qLoadPromise)return qLoadPromise;
-  qLoadPromise=fetch(QURAN_URL).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(j=>{
+  qLoadPromise=fetchTextData("quran-uthmani",QURAN_URL).then(j=>{
     if(!j||j.code!==200||!j.data||!Array.isArray(j.data.surahs))throw new Error("صيغة بيانات القرآن غير متوقعة");
     qData=j.data;
     $("surahSelect").innerHTML=qData.surahs.map(s=>'<option value="'+s.number+'">'+AR(s.number)+' — '+qEsc(s.name)+' ('+AR(s.numberOfAyahs)+' آية)</option>').join("");
@@ -1088,16 +1108,13 @@ async function loadQuran(){
 }
 async function loadHadith(){
   if(hData)return hData;
-  const [b,m]=await Promise.all(Object.entries(HADITH_URLS).map(async([key,url])=>{
-    const r=await fetch(url);if(!r.ok)throw new Error("تعذر تحميل "+key);
-    const j=await r.json();return [key,j];
-  }));
+  const [b,m]=await Promise.all(Object.entries(HADITH_URLS).map(async([key,url])=>[key,await fetchTextData("hadith-"+key,url)]));
   hData={bukhari:b[1], muslim:m[1]};return hData;
 }
 async function initQuran(){
   if($("quran").dataset.ready==="1")return;
   $("quranStatus").textContent="جارٍ تحميل فهرس القرآن الكريم…";
-  try{await loadQuran();$("quran").dataset.ready="1";renderQuranPage(qPage);$("quranStatus").textContent="النص القرآني برواية حفص — مصدر النص: AlQuran Cloud (Uthmani). يتطلب التحميل الأول اتصالاً بالإنترنت.";}
+  try{await loadQuran();$("quran").dataset.ready="1";renderQuranPage(qPage);$("quranStatus").textContent="النص القرآني برواية حفص — مصدر النص: AlQuran Cloud (Uthmani). يُحفظ النص على الجهاز بعد أول تحميل لتصفحه لاحقاً دون اتصال.";}
   catch(e){$("quranStatus").textContent="تعذر تحميل النص حالياً. تحقق من الاتصال ثم أعد فتح القسم. لم نعرض نصاً بديلاً غير موثّق.";}
 }
 function renderQuranPage(page){
@@ -1125,14 +1142,15 @@ function renderQuranSearch(query){
   $("quranResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{ $("quranSearch").value="";qPage=+b.dataset.page;renderQuranPage(qPage); }));
 }
 async function renderHadithSearch(query){
+  const seq=++hadithSearchSeq;
   $("quranResults").innerHTML='<div class="empty">جارٍ تحميل الصحيحين…</div>';
   try{
-    const data=await loadHadith(),term=qNorm(query.trim()),books=[["صحيح البخاري",data.bukhari],["صحيح مسلم",data.muslim]];
+    const data=await loadHadith();if(seq!==hadithSearchSeq)return;const term=qNorm(query.trim()),books=[["صحيح البخاري",data.bukhari],["صحيح مسلم",data.muslim]];
     if(!term){$("quranResults").innerHTML='<div class="empty">اكتب كلمة للبحث في نصوص الصحيحين.</div>';return;}
     const hits=[];
     for(const [book,j] of books){const list=j.hadiths||j.data||[];for(const h of list){const t=h.text||h.arabic||h.hadith||"";if(t&&qNorm(t).includes(term))hits.push({book,h,t});}}
     $("quranResults").innerHTML=hits.length?hits.slice(0,100).map(({book,h,t})=>'<article class="hadith-hit"><b>'+book+' · الحديث '+AR(h.hadithnumber||h.number||h.id||"—")+'</b><p>'+qEsc(t)+'</p></article>').join(""):'<div class="empty">لا توجد نتائج مطابقة في النص المحمّل.</div>';
-  }catch(e){$("quranResults").innerHTML='<div class="empty">تعذر تحميل الصحيحين. تحقق من الاتصال وأعد المحاولة.</div>';}
+  }catch(e){if(seq!==hadithSearchSeq)return;$("quranResults").innerHTML='<div class="empty">تعذر تحميل الصحيحين. تحقق من الاتصال وأعد المحاولة.</div>';}
 }
 document.querySelectorAll(".qsource").forEach(b=>b.addEventListener("click",()=>qSetSource(b.dataset.source)));
 $("quranSearch").addEventListener("input",e=>{const v=e.target.value;if(qSource==="quran"){if(qData)renderQuranSearch(v);else initQuran().then(()=>renderQuranSearch(v));}else renderHadithSearch(v);});
