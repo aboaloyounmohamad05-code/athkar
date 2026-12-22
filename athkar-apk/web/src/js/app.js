@@ -301,13 +301,14 @@ $("cprev").addEventListener("click", () => { cm.setMonth(cm.getMonth() - 1); ren
 $("cnext").addEventListener("click", () => { cm.setMonth(cm.getMonth() + 1); renderStats(); });
 
 /* ---------- القارئ ---------- */
-function start(m, fresh){
+function start(m, fresh, at){
   if(m === "fav" || m === "custom") refreshDyn();
   if(!DATA[m].items.length){ toast(m === "fav" ? "اضغط ★ في أي ذكر لإضافته هنا" : "أضف أذكارك أولًا"); return; }
   mode = m; idx = 0;
   counts = DATA[m].items.map(i => i.n);
   if(!fresh){ const p = loadProg(m); if(p){ idx = p.idx; counts = p.counts.slice(); } }
   else clearProg(m);
+  if(at != null && at >= 0 && at < DATA[m].items.length) idx = at;
   document.body.dataset.mode = m;
   $("rtitle").textContent = DATA[m].title;
   show("reader");
@@ -1009,3 +1010,37 @@ setTimeout(() => {
   const sp = $("splash"); sp.classList.add("out");
   setTimeout(() => sp.remove(), 900);
 }, 1500);
+
+/* ===================== البحث في الأذكار (عرض فقط؛ لا يغيّر البيانات) ===================== */
+const nz = s => s.replace(TK, "").replace(/\u0640/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
+let SIDX = null;
+function searchIndex(){
+  if(SIDX) return SIDX;
+  SIDX = [];
+  for(const m of ORDER.concat(EXTRA)) DATA[m].items.forEach((it, i) => SIDX.push({m, i, k: nz((it.tag || "") + " " + it.t + " " + DATA[m].title)}));
+  return SIDX;
+}
+function runSearch(q){
+  const box = $("searchres"), toks = nz(q).split(" ").filter(Boolean);
+  box.textContent = "";
+  $("searchhint").hidden = toks.length > 0;
+  if(!toks.length) return;
+  const hits = searchIndex().filter(r => toks.every(t => r.k.includes(t))).slice(0, 40);
+  if(!hits.length){ const e = document.createElement("div"); e.className = "sov-empty"; e.textContent = "لا نتائج لـ «" + q.trim() + "»"; box.appendChild(e); return; }
+  for(const h of hits){
+    const it = DATA[h.m].items[h.i], b = document.createElement("button");
+    b.type = "button"; b.className = "sr";
+    const t = document.createElement("small"); t.textContent = DATA[h.m].title + " · " + AR(h.i + 1);
+    const p = document.createElement("span"); p.textContent = it.t.length > 130 ? it.t.slice(0, 130) + "…" : it.t;
+    b.append(t, p);
+    b.addEventListener("click", () => { closeSearch(); start(h.m, false, h.i); });
+    box.appendChild(b);
+  }
+}
+function openSearch(){ const o = $("searchov"); o.hidden = false; $("searchin").value = ""; runSearch(""); setTimeout(() => $("searchin").focus(), 60); }
+function closeSearch(){ $("searchov").hidden = true; $("searchin").blur(); }
+let searchT = 0;
+$("searchopen").addEventListener("click", openSearch);
+$("searchx").addEventListener("click", closeSearch);
+$("searchin").addEventListener("input", e => { clearTimeout(searchT); searchT = setTimeout(() => runSearch(e.target.value), 120); });
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("searchov").hidden) closeSearch(); });
