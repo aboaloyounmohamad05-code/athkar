@@ -39,7 +39,7 @@ test("search index includes current favourites and custom dhikr", async () => {
     refreshDyn();
     return searchIndex().filter(x => x.m === "fav" || x.m === "custom").map(x => [x.m, x.k]);
   });
-  assert.ok(entries.some(x => x[0] === "fav" && x[1].includes("دعاء تجريبي للمفضلة")));
+  assert.ok(entries.some(x => x[0] === "fav" && x[1].includes("دعاء تجريبي للمفضله")));
   assert.ok(entries.some(x => x[0] === "custom" && x[1].includes("دعاء خاص لاختبار البحث")));
 });
 
