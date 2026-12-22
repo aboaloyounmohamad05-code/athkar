@@ -139,41 +139,9 @@ function phaseOf(h){
   const hh = h < 4.5 ? h + 24 : h;
   return PHASES.find(p => hh >= p.a && hh < p.b) || PHASES[0];
 }
-(function buildScene(){
-  // نجوم (ثابتة بالبذرة)
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  let st = "";
-  for(let i = 0; i < 34; i++){
-    const x = (rnd() * 400).toFixed(1), y = (rnd() * 130 + 4).toFixed(1), r = (rnd() * 1.2 + .5).toFixed(2);
-    st += `<circle class="twk" cx="${x}" cy="${y}" r="${r}" fill="#fff" style="animation-delay:${(-rnd() * 3).toFixed(2)}s;animation-duration:${(2 + rnd() * 3).toFixed(2)}s"/>`;
-  }
-  $("stars").innerHTML = st;
-  // أفق بعيد
-  let x = -4, d = "M-4 240";
-  while(x < 404){
-    const w = 14 + Math.floor(rnd() * 18), h = 24 + Math.floor(rnd() * 34), t = rnd();
-    const top = 240 - h;
-    if(t < .38) d += `V${top + 10}a${w / 2} 10 0 0 1 ${w} 0`; // قبة
-    else if(t < .55) d += `V${top - 14}h2v14h${w - 4}v-14h2`;   // مئذنة رفيعة
-    else d += `V${top}h${w}`;                                     // مبنى
-    d += `V240`; x += w;
-    d += `H${x}`;
-  }
-  $("far").setAttribute("d", d + "V260H-4Z");
-})();
 function updateSky(){
-  const h = hourNow(), P = phaseOf(h), hero = $("hero").style;
-  hero.setProperty("--s1", P.s[0]); hero.setProperty("--s2", P.s[1]); hero.setProperty("--s3", P.s[2]);
-  hero.setProperty("--sil", P.sil); hero.setProperty("--far", P.far);
-  hero.setProperty("--stars", P.stars); hero.setProperty("--win", P.win);
-  const dayT = (h - 5.5) / 13.5, sunUp = dayT >= 0 && dayT <= 1;
-  const nh = h >= 18.5 ? h - 18.5 : h + 5.5, nightT = nh / 11;
-  const t = sunUp ? dayT : Math.min(1, Math.max(0, nightT));
-  const cx = 70 + t * 260, cy = 200 - Math.sin(Math.PI * t) * 60;
-  $("cel").setAttribute("transform", `translate(${cx.toFixed(1)} ${cy.toFixed(1)})`);
-  $("sun").style.display = sunUp ? "" : "none";
-  $("moon").style.display = sunUp ? "none" : "";
-  $("greet").textContent = P.g;
+  // الرأس أصبح زخرفة ثابتة؛ نحتفظ فقط بتحية الوقت دون مشهد متحرك.
+  $("greet").textContent = phaseOf(hourNow()).g;
 }
 const DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 function dateLine(){
