@@ -3,6 +3,9 @@ name: Release (signed AAB and APK)
 #   KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - final/chatgpt-3.4
 jobs:
   release:
     runs-on: ubuntu-latest
