@@ -1,6 +1,6 @@
 name: Build and test
 concurrency:
-  group: athkar-ci-${{ github.ref }}
+  group: athkar-ci-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 on:
   push:
