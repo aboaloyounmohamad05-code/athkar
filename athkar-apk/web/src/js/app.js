@@ -21,8 +21,9 @@ const META = {
 };
 
 /* ---------- الإعدادات والمظهر ---------- */
-const SET = Object.assign({theme: "dark", haptics: true, fs: 1, auto: false, showFadl: true, showRef: true, tashkeel: true}, store.get("athkar_set_v1", {}));
+const SET = Object.assign({theme: "light", haptics: true, fs: 1, auto: false, showFadl: true, showRef: true, tashkeel: true}, store.get("athkar_set_v1", {}));
 const saveSet = () => store.set("athkar_set_v1", SET);
+if(!SET.v4){ SET.v4 = 1; SET.theme = "light"; }   /* المظهر الجديد (v3.2) افتراضي مرة واحدة؛ يمكن العودة للداكن من الإعدادات */
 const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
 function applyTheme(){
   const light = SET.theme === "light" || (SET.theme === "auto" && mq && mq.matches);
@@ -189,7 +190,7 @@ const DAILY = (function(){
   const d = new Date(), doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
   return list[doy % list.length];
 })();
-const shareText = it => it.t + "\n\n" + (it.r || "") + "\n\n— تطبيق أذكار المسلم";
+const shareText = it => it.t + "\n\n" + (it.r || "") + "\n\n— تطبيق مسلم";
 function doShare(text){
   if(hasApp() && typeof AthkarApp.share === "function"){ AthkarApp.share(text); return; }
   if(navigator.share){ navigator.share({text}).catch(() => {}); return; }
@@ -518,7 +519,7 @@ $("stest").addEventListener("click", () => {
   setTimeout(() => {
     let ok = true; try{ ok = AthkarApp.notifEnabled(); }catch(e){}
     $("sstatus").textContent = ok ? "أُرسل تنبيه تجريبي، تحقق من شريط الإشعارات."
-      : "الإشعارات معطّلة: فعّلها من إعدادات الهاتف ← التطبيقات ← أذكار المسلم ← الإشعارات.";
+      : "الإشعارات معطّلة: فعّلها من إعدادات الهاتف ← التطبيقات ← مسلم ← الإشعارات.";
   }, 700);
 });
 $("sexactbtn").addEventListener("click", () => { try{ AthkarApp.openExactSettings(); }catch(e){} });
@@ -986,7 +987,7 @@ async function makeImage(it){
     for(const ln of rl){ g.fillText(ln, W / 2, ry); ry += 52; }
   }
   // التذييل
-  g.fillStyle = "#d8b46a"; g.font = `44px ${fam}`; g.fillText("أذكار المسلم", W / 2, 1255);
+  g.fillStyle = "#d8b46a"; g.font = `44px ${fam}`; g.fillText("مسلم", W / 2, 1255);
   return c.toDataURL("image/png");
 }
 

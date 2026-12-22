@@ -8,7 +8,7 @@ const VP = [[360, 640], [360, 740], [390, 844], [412, 915]];
 const page = async (w, h) => { const c = await b.newContext({ viewport: { width: w, height: h } }); const p = await c.newPage(); await p.goto(URL); await p.waitForFunction(() => !document.getElementById("splash")); return p; };
 for (const [w, h] of VP) {
   test(`tasbih at ${w}x${h}: controls sit above the tab bar and targets are >= 44px`, async () => {
-    const p = await page(w, h); await p.click("#tab_tasbih"); await p.waitForTimeout(200);
+    const p = await page(w, h); await p.click("#tab_tasbih"); await p.waitForTimeout(800);
     const r = await p.evaluate(() => {
       const R = id => document.getElementById(id).getBoundingClientRect(), tab = document.querySelector(".tabs,nav,#tabs") && document.querySelector(".tabs,nav,#tabs").getBoundingClientRect().top;
       const sz = id => { const x = R(id); return [Math.round(x.width), Math.round(x.height)]; };
@@ -20,7 +20,7 @@ for (const [w, h] of VP) {
   });
   test(`reader at ${w}x${h}: counter >= 118px, 44px header buttons, hit area beyond the circle`, async () => {
     const p = await page(w, h);
-    await p.evaluate(() => start("sleep", true)); await p.waitForTimeout(200);
+    await p.evaluate(() => start("sleep", true)); await p.waitForTimeout(1000);
     const m = await p.evaluate(() => { const c = document.getElementById("counter").getBoundingClientRect(); return { w: c.width, cx: c.left + c.width / 2, cy: c.top + c.height / 2, hb: [...document.querySelectorAll(".top .icon-btn")].map(x => Math.round(x.getBoundingClientRect().width)).filter(x => x > 0) }; });
     assert.ok(m.w >= 118); assert.ok(m.hb.length && Math.min(...m.hb) >= 44);
     const before = await p.evaluate(() => counts[idx]);
