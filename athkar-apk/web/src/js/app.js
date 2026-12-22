@@ -21,9 +21,11 @@ const META = {
 };
 
 /* ---------- الإعدادات والمظهر ---------- */
-const SET = Object.assign({theme: "light", haptics: true, fs: 1, auto: false, showFadl: true, showRef: true, tashkeel: true}, store.get("athkar_set_v1", {}));
+const SAVED_SET = store.get("athkar_set_v1", {});
+const SET = Object.assign({theme: "light", haptics: true, fs: 1, auto: false, showFadl: true, showRef: true, tashkeel: true}, SAVED_SET);
 const saveSet = () => store.set("athkar_set_v1", SET);
-if(!SET.v4){ SET.v4 = 1; SET.theme = "light"; }   /* المظهر الجديد (v3.2) افتراضي مرة واحدة؛ يمكن العودة للداكن من الإعدادات */
+// لا نستبدل اختيار المظهر السابق عند التحديث؛ نضيف الافتراضي فقط للمستخدم الجديد.
+if(!SET.v4){ SET.v4 = 1; if(!SAVED_SET.theme) SET.theme = "light"; saveSet(); }
 const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
 function applyTheme(){
   const light = SET.theme === "light" || (SET.theme === "auto" && mq && mq.matches);
@@ -227,6 +229,37 @@ function renderCats(){
 function go(m){ buzz(10); if(m === "custom"){ openCustom(); return; } start(m); }
 document.querySelectorAll("#rings [data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
 
+const JOURNEY = ["morning", "afterprayer", "evening"];
+function refreshJourney(){
+  const completed = JOURNEY.filter(m => doneToday(m) && !loadProg(m)).length;
+  const total = JOURNEY.length;
+  $("journeyCount").textContent = AR(completed) + "/" + AR(total);
+  $("journeyArc").style.strokeDashoffset = String(151 * (1 - completed / total));
+  $("journeyDesc").textContent = completed === total
+    ? "أتممت محطات وردك اليوم. تقبّل الله منك."
+    : completed === 0 ? "ابدأ بمحطة واحدة، وتابع الباقي على مهل."
+      : "أنجزت " + AR(completed) + " من " + AR(total) + " محطات. أكمل عندما يتيسر لك.";
+  document.querySelectorAll("[data-journey]").forEach(b => {
+    const m = b.dataset.journey, p = loadProg(m), done = doneToday(m) && !p;
+    b.classList.toggle("done", done);
+    b.classList.toggle("pending", !done && !p);
+    b.querySelector(".journey-state").textContent = done ? "مكتمل ✓" : p ? "متابعة" : "ابدأ";
+    b.setAttribute("aria-label", META[m].short + (done ? "، مكتمل" : p ? "، متابعة" : "، ابدأ"));
+  });
+  const next = JOURNEY.find(m => !(doneToday(m) && !loadProg(m)));
+  const cta = $("journeyNext");
+  cta.disabled = !next;
+  cta.textContent = next ? (loadProg(next) ? "تابع " : "ابدأ ") + META[next].short : "اكتمل وردك اليوم ✓";
+}
+document.querySelectorAll("[data-journey]").forEach(b => b.addEventListener("click", () => {
+  const m = b.dataset.journey, done = doneToday(m) && !loadProg(m);
+  buzz(10); start(m, done);
+}));
+$("journeyNext").addEventListener("click", () => {
+  const m = JOURNEY.find(k => !(doneToday(k) && !loadProg(k)));
+  if(m){ buzz(10); start(m); }
+});
+
 function refreshHome(){
   updateSky();
   $("hdate").textContent = dateLine();
@@ -236,6 +269,7 @@ function refreshHome(){
   $("streak").classList.toggle("zero", sk.cur === 0);
   if(hasApp() && typeof AthkarApp.setWidget === "function"){ try{ AthkarApp.setWidget(DAILY.t, DAILY.r, sk.cur > 0 ? "🔥 " + AR(sk.cur) + " يوم متتالٍ" : ""); }catch(e){} }
   updateNextPrayer();
+  refreshJourney();
   // بطاقة الآن
   const m = suggestMode(), nc = $("nowcard"), p = loadProg(m), done = doneToday(m) && !p;
   nc.dataset.m = m;
@@ -1013,12 +1047,17 @@ setTimeout(() => {
 
 /* ===================== البحث في الأذكار (عرض فقط؛ لا يغيّر البيانات) ===================== */
 const nz = s => s.replace(TK, "").replace(/\u0640/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
-let SIDX = null;
 function searchIndex(){
-  if(SIDX) return SIDX;
-  SIDX = [];
-  for(const m of ORDER.concat(EXTRA)) DATA[m].items.forEach((it, i) => SIDX.push({m, i, k: nz((it.tag || "") + " " + it.t + " " + DATA[m].title)}));
-  return SIDX;
+  const out = [];
+  const add = (m, items) => items.forEach((it, i) => {
+    const meta = DATA[m];
+    out.push({m, i, k: nz((it.tag || "") + " " + (it.t || "") + " " + (it.f || "") + " " + (it.r || "") + " " + (meta.title || ""))});
+  });
+  for(const m of ORDER.concat(EXTRA)) add(m, DATA[m].items);
+  // المفضلة والأذكار الخاصة جزء من البحث أيضاً، من دون نسخ أو تعديل بياناتها.
+  add("fav", FAV);
+  add("custom", CUSTOM.map(c => ({tag: "ذكر خاص", t: c.t, n: c.n})));
+  return out;
 }
 function runSearch(q){
   const box = $("searchres"), toks = nz(q).split(" ").filter(Boolean);
