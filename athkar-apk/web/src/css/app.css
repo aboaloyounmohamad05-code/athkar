@@ -516,3 +516,66 @@ html[data-theme="dark"] .tab.on{color:var(--gold-hi)}
 @media(prefers-reduced-motion:reduce){
   .screen,.hero,.nowcard,.tab,.journey-arc,.journey-step{animation:none!important;transition:none!important}
 }
+
+/* ===== الهوية الهندسية الموحدة المستوحاة من الزخرفة المرفقة ===== */
+:root{--ornament-ink:rgba(132,166,148,.17);--ornament-bg:#09251d}
+body{position:relative;background-color:var(--bg1)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.72;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='none' stroke='%237c9a89' stroke-opacity='.22' stroke-width='3'%3E%3Cpath d='M65 0L91 26H169L195 0L221 26V91L260 117L234 143V221L260 247L234 273H169L143 299L117 273H39L13 247L39 221V143L0 117L26 91V26Z'/%3E%3Cpath d='M130 8L155 43L195 48L172 83L181 124L143 112L111 139L105 99L69 77L105 57Z'/%3E%3Cpath d='M0 130L26 105L52 130L26 155Z M260 130L234 105L208 130L234 155Z M130 0L155 26L130 52L105 26Z M130 260L155 234L130 208L105 234Z'/%3E%3Ccircle cx='130' cy='130' r='45'/%3E%3C/g%3E%3C/svg%3E");
+ background-size:260px 260px;background-repeat:repeat}
+body>*{position:relative;z-index:1}
+.screen{background:transparent}
+.hero.identity-hero{height:clamp(112px,16vh,142px);min-height:112px;position:relative;overflow:hidden;border:0;border-radius:0 0 18px 18px;background:#08251d;box-shadow:none}
+.identity-pattern{position:absolute;inset:0;background-color:#08251d;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='230' viewBox='0 0 230 230'%3E%3Cg fill='none' stroke='%237f9a89' stroke-opacity='.35' stroke-width='3'%3E%3Cpath d='M57 0L80 23H150L173 0L196 23V80L230 103L207 126V196L230 219L207 242H150L127 265L103 242H34L11 219L34 196V126L0 103L23 80V23Z'/%3E%3Cpath d='M115 9L138 40L173 44L153 75L161 111L128 101L100 124L95 89L63 70L95 52Z'/%3E%3Ccircle cx='115' cy='115' r='38'/%3E%3Cpath d='M0 115L23 92L46 115L23 138Z M230 115L207 92L184 115L207 138Z M115 0L138 23L115 46L92 23Z M115 230L138 207L115 184L92 207Z'/%3E%3C/g%3E%3C/svg%3E");background-size:230px 230px;opacity:.95}
+.hero.identity-hero .hero-txt{position:relative;z-index:1;padding-top:max(22px,env(safe-area-inset-top));gap:1px}
+.hero.identity-hero .bism{font-size:12px}
+.hero.identity-hero h1{font-size:29px;line-height:1.25;margin:0}
+.hero.identity-hero .greet{font-size:14px}
+.hero.identity-hero .hdate{font-size:11px}
+.hero.identity-hero .hbtn{z-index:2;top:max(8px,env(safe-area-inset-top));width:36px;height:36px}
+#home .hbody{padding-top:12px}
+#home .nextp{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--panel);box-shadow:var(--brand-shadow);margin-bottom:12px}
+#home .nowcard{margin-bottom:12px}
+.wide-entry{display:flex;align-items:center;gap:13px;width:100%;min-height:78px;margin:0 0 14px;padding:12px 15px;border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--ink);font:inherit;text-align:right;box-shadow:var(--brand-shadow)}
+.wide-entry-icon{display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:13px;background:var(--glow);color:var(--gold-hi)}
+.wide-entry-icon svg{width:29px;height:29px}
+.wide-entry>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:3px}
+.wide-entry b{font-size:18px}
+.wide-entry small{font-size:12px;color:var(--muted)}
+.wide-entry-arrow{font-size:32px;color:var(--gold-hi);line-height:1}
+.section-intro{padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--muted);font-size:13px}
+#alladhkar .rings{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#alladhkar .ringbtn{min-height:100px;flex-direction:column;justify-content:center;gap:5px;padding:12px}
+#alladhkar .rb{width:52px;height:52px}
+#alladhkar .rb .ico svg{width:32px;height:32px}
+#alladhkar .rl{font-size:15px;font-weight:800}
+#alladhkar .rs{font-size:11px}
+#alladhkar .cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#alladhkar .cat{min-height:62px;font-size:14px;border-radius:13px}
+.calendar-dual{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calendar-dual>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.calendar-dual small{font-size:11px;color:var(--muted)}
+.calendar-dual b{font-size:14px;color:var(--gold-hi);line-height:1.5}
+.tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow-x:auto}
+.tab{font-size:9px;white-space:nowrap;min-width:0}
+.tab svg{width:19px;height:19px}
+.quran-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qsource{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-weight:800}
+.qsource.on{background:var(--brand-forest);border-color:var(--brand-forest);color:#fff}
+.quran-search label,.quran-tools label{display:block;color:var(--gold-hi);font-weight:800;margin-bottom:8px}
+.quran-search input{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg2);color:var(--ink);font:inherit}
+.quran-search-hint,.quran-source-note{font-size:11px;color:var(--muted);line-height:1.7;margin-top:8px}
+.quran-actions{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin:12px 0}
+.quran-actions .btn{font-size:11px;min-height:40px;padding:6px}
+.quran-actions b{font-size:11px;white-space:nowrap;color:var(--gold-hi)}
+.quran-view{min-height:180px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.mushaf-ayah{display:inline;line-height:2.35;font-size:21px;color:var(--ink)}
+.mushaf-ayah small{display:none}
+.ayah-mark{display:inline-grid;place-items:center;width:25px;height:25px;margin:0 4px;border:1px solid var(--gold);border-radius:50%;font-size:11px;color:var(--gold-hi);vertical-align:middle}
+.search-hit{display:flex;flex-direction:column;gap:7px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:right;color:var(--ink);font:inherit}
+.search-hit b,.hadith-hit b{color:var(--gold-hi);font-size:13px}
+.search-hit span,.hadith-hit p{font-size:17px;line-height:2}
+.search-hit small{font-size:11px;color:var(--muted)}
+.hadith-hit{padding:12px 0;border-bottom:1px solid var(--line)}
+.hadith-hit p{margin:8px 0 0;color:var(--ink)}
+@media(max-width:390px){.tab{font-size:8px}.tab svg{width:17px;height:17px}#alladhkar .ringbtn{min-height:88px}}
