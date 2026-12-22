@@ -40,3 +40,23 @@ test("Arabic hamza and diacritics are normalized in search", async () => {
   await page.waitForFunction(() => document.querySelectorAll("#homeSearchResults [data-search-mode]").length > 0);
   assert.ok(await page.locator("#homeSearchResults").textContent().then(t => t.includes(item.t.slice(0, 8))));
 });
+
+test("daily journey shows three milestones and starts the first unfinished one", async () => {
+  const { page, errors } = await openApp(browser, { now: "2026-12-21T09:00:00+03:00" });
+  assert.equal(await page.locator("#journey_count").textContent(), "٠");
+  assert.equal(await page.locator("#journey_steps [data-journey]").count(), 3);
+  await page.locator("#journey_next").click();
+  assert.equal(await page.locator("#reader").evaluate(el => el.classList.contains("on")), true);
+  assert.equal(await page.locator("#rtitle").textContent(), data.morning.title);
+  assert.deepEqual(errors, []);
+});
+
+test("daily journey reflects completed milestones from the existing history", async () => {
+  const { page } = await openApp(browser, {
+    now: "2026-12-21T09:00:00+03:00",
+    storage: { athkar_hist_v1: { "2026-12-21": { morning: 1, afterprayer: 1 } } }
+  });
+  assert.equal(await page.locator("#journey_count").textContent(), "٢");
+  assert.equal(await page.locator("#journey_steps .complete").count(), 2);
+  assert.match(await page.locator("#journey_next").textContent(), /المساء/);
+});
