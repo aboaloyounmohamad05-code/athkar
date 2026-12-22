@@ -10,22 +10,47 @@ test("offline Quran bundle has all 114 surahs and 6236 ayahs with 604-page mappi
   const q = read("quran-uthmani.json");
   assert.equal(q.code, 200);
   assert.equal(q.data.surahs.length, 114);
-  assert.equal(q.data.surahs.reduce((n,s)=>n+s.ayahs.length,0), 6236);
+  assert.equal(q.data.surahs.reduce((n, s) => n + s.ayahs.length, 0), 6236);
   assert.equal(q.data.surahs[0].ayahs[0].page, 1);
   assert.equal(q.data.surahs.at(-1).ayahs.at(-1).page, 604);
-  assert.ok(q.data.surahs.every(s => s.ayahs.every(a => a.text && Number.isInteger(a.page) && a.page >= 1 && a.page <= 604)));
+  assert.ok(q.data.surahs.every(s =>
+    s.ayahs.every(a => a.text && Number.isInteger(a.page) && a.page >= 1 && a.page <= 604)
+  ));
 });
 
-for (const [book, expected] of [["bukhari",7589],["muslim",7563]]) {
-  test("offline " + book + " contains the complete Arabic collection", () => {
+// These source collections retain numbered records for which the upstream Arabic
+// edition has no matn. Keep those placeholders: removing them would break the
+// collection's numbering and book navigation. Bukhari also uses sub-numbers
+// (for example 402.2), so hadithnumber is numeric, not necessarily an integer.
+for (const [book, expectedTotal, expectedWithText] of [
+  ["bukhari", 7589, 7580],
+  ["muslim", 7563, 7360]
+]) {
+  test("offline " + book + " preserves the complete numbered collection and source placeholders", () => {
     const meta = read(book + "-meta.json");
-    const parts = Array.from({length:7},(_,i)=>read(book+"-"+String(i+1).padStart(2,"0")+".json")).flat();
-    assert.equal(parts.length, expected);
+    const parts = Array.from({ length: 7 }, (_, i) =>
+      read(book + "-" + String(i + 1).padStart(2, "0") + ".json")
+    ).flat();
+
+    assert.equal(parts.length, expectedTotal);
     assert.ok(meta.name && Object.keys(meta.sections).length > 0);
-    for(let i=0;i<parts.length;i++){
-      assert.equal(parts[i].hadithnumber,i+1);
-      assert.ok(parts[i].text && Number.isInteger(parts[i].reference.book));
+
+    let withText = 0;
+    let previousNumber = -Infinity;
+    for (const [index, item] of parts.entries()) {
+      assert.ok(Number.isFinite(item.hadithnumber), book + " record " + index + " has a numeric source number");
+      assert.ok(item.hadithnumber > previousNumber, book + " source numbering is strictly increasing");
+      previousNumber = item.hadithnumber;
+
+      assert.equal(typeof item.text, "string", book + " record " + item.hadithnumber + " has a text field");
+      if (item.text.trim()) withText++;
+
+      // Some source records have no assigned book (book: 0); preserve that
+      // source value instead of inventing a book assignment.
+      assert.ok(Number.isInteger(item.reference?.book) && item.reference.book >= 0);
+      assert.ok(Number.isFinite(item.reference?.hadith) && item.reference.hadith >= 0);
     }
+    assert.equal(withText, expectedWithText);
   });
 }
 
