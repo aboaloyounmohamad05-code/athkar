@@ -121,6 +121,41 @@
       <span class="go"><svg class="ic" id="nc_go"><use href="#i-left"/></svg></span>
     </button>
 
+    <section class="journey" id="journey" aria-labelledby="journeyTitle">
+      <div class="journey-head">
+        <div class="journey-copy">
+          <span class="journey-kicker">خطوة بخطوة</span>
+          <h2 id="journeyTitle">وردك اليوم</h2>
+          <p id="journeyDesc">ثلاث محطات قصيرة تقرّبك من وردك اليومي.</p>
+        </div>
+        <div class="journey-progress" role="img" aria-label="تقدم الورد اليومي">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle class="journey-track" cx="32" cy="32" r="24"/>
+            <circle class="journey-arc" id="journeyArc" cx="32" cy="32" r="24"/>
+          </svg>
+          <strong id="journeyCount">٠/٣</strong>
+        </div>
+      </div>
+      <div class="journey-steps">
+        <button class="journey-step" type="button" data-journey="morning">
+          <span class="journey-symbol"><svg class="ic"><use href="#i-morning"/></svg></span>
+          <span class="journey-label">أذكار الصباح</span>
+          <span class="journey-state">ابدأ</span>
+        </button>
+        <button class="journey-step" type="button" data-journey="afterprayer">
+          <span class="journey-symbol"><svg class="ic"><use href="#i-afterprayer"/></svg></span>
+          <span class="journey-label">بعد الصلاة</span>
+          <span class="journey-state">ابدأ</span>
+        </button>
+        <button class="journey-step" type="button" data-journey="evening">
+          <span class="journey-symbol"><svg class="ic"><use href="#i-evening"/></svg></span>
+          <span class="journey-label">أذكار المساء</span>
+          <span class="journey-state">ابدأ</span>
+        </button>
+      </div>
+      <button class="journey-next" id="journeyNext" type="button">ابدأ أول محطة</button>
+    </section>
+
     <button class="nextp" id="nextp" aria-label="الصلاة القادمة">
       <span class="np-i"><svg class="ic"><use href="#i-mosque"/></svg></span>
       <span class="np-t"><span class="np-l">الصلاة القادمة</span><b id="np_n"></b></span>
