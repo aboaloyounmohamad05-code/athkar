@@ -62,6 +62,12 @@
   </div>
 
   <div class="hbody">
+    <button class="nextp" id="nextp" aria-label="الصلاة القادمة">
+      <span class="np-i"><svg class="ic"><use href="#i-mosque"/></svg></span>
+      <span class="np-t"><span class="np-l">الصلاة القادمة</span><b id="np_n"></b></span>
+      <span class="np-r"><b id="np_t"></b><span id="np_r"></span></span>
+    </button>
+
     <button class="nowcard" id="nowcard" data-m="morning">
       <svg class="ic art" id="nc_art"><use href="#i-morning"/></svg>
       <div class="info">
@@ -71,12 +77,6 @@
         <div class="mini"><b id="nc_bar"></b></div>
       </div>
       <span class="go"><svg class="ic" id="nc_go"><use href="#i-left"/></svg></span>
-    </button>
-
-    <button class="nextp" id="nextp" aria-label="الصلاة القادمة">
-      <span class="np-i"><svg class="ic"><use href="#i-mosque"/></svg></span>
-      <span class="np-t"><span class="np-l">الصلاة القادمة</span><b id="np_n"></b></span>
-      <span class="np-r"><b id="np_t"></b><span id="np_r"></span></span>
     </button>
 
     <button class="searchbar" id="searchopen" type="button" aria-label="بحث في الأذكار"><svg class="ic"><use href="#i-search"/></svg><span>ابحث في الأذكار والأدعية</span></button>
@@ -230,6 +230,7 @@
       <div class="quran-search-hint" id="quranHint">ابحث في القرآن الكريم، وستظهر السورة ورقم الآية.</div>
     </div>
     <div class="panel quran-tools" id="quranTools">
+      <div class="quran-reading-mode"><button type="button" class="qview on" data-view="page">قراءة بالصفحات</button><button type="button" class="qview" data-view="surah">قراءة بالسور</button></div>
       <label for="surahSelect">اختر السورة</label>
       <select id="surahSelect"><option value="">جارٍ تجهيز الفهرس…</option></select>
       <div class="quran-actions">
