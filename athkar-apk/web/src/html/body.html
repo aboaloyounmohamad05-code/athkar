@@ -50,54 +50,8 @@
 
 <!-- ================= HOME ================= -->
 <section class="screen on" id="home">
-  <div class="hero" id="hero">
-    <svg class="scene" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-      <defs>
-        <radialGradient id="sunG"><stop offset="0" stop-color="#fff3c4"/><stop offset=".4" stop-color="#ffd978" stop-opacity=".55"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient>
-        <radialGradient id="moonG"><stop offset="0" stop-color="#dfe6ff" stop-opacity=".55"/><stop offset="1" stop-color="#dfe6ff" stop-opacity="0"/></radialGradient>
-        <linearGradient id="lanG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#c9822a"/></linearGradient>
-        <radialGradient id="lanGlow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".6"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
-        <mask id="moonM"><rect x="-30" y="-30" width="60" height="60" fill="#fff"/><circle cx="7" cy="-4" r="12" fill="#000"/></mask>
-        <g id="lantern">
-          <line x1="0" y1="0" x2="0" y2="34" stroke="#d8b46a" stroke-width="1.2"/>
-          <circle cx="0" cy="58" r="24" fill="url(#lanGlow)" class="flick"/>
-          <path d="M-7 40L-4 34H4L7 40Z" fill="#d8b46a"/>
-          <path d="M-9 40C-14 52-14 62-7 72H7C14 62 14 52 9 40Z" fill="url(#lanG)" stroke="#f4e2b0" stroke-width="1"/>
-          <ellipse cx="0" cy="56" rx="4" ry="9" fill="#fff6cf" opacity=".9" class="flick"/>
-          <path d="M-7 72H7L3 78H-3Z" fill="#d8b46a"/>
-          <circle cx="0" cy="80" r="1.8" fill="#d8b46a"/>
-        </g>
-      </defs>
-      <g id="stars"></g>
-      <g id="cel"><g id="sun"><circle r="42" fill="url(#sunG)"/><circle r="13" fill="#fff0b8"/></g><g id="moon"><circle r="36" fill="url(#moonG)"/><circle r="13" fill="#f4e8c0" mask="url(#moonM)"/></g></g>
-      <path id="far" d=""/>
-      <g class="sil">
-        <rect x="0" y="228" width="400" height="32"/>
-        <rect x="14" y="208" width="30" height="32"/><rect x="52" y="218" width="26" height="22"/><rect x="306" y="214" width="28" height="26"/><rect x="340" y="204" width="26" height="36"/><rect x="372" y="218" width="28" height="22"/>
-        <rect x="76" y="214" width="26" height="26"/>
-        <path d="M118 240V226C118 210 127 204 133 196C139 204 148 210 148 226V240Z"/>
-        <path d="M252 240V226C252 210 261 204 267 196C273 204 282 210 282 226V240Z"/>
-        <rect x="148" y="210" width="104" height="30"/>
-        <path d="M152 212C152 182 180 174 200 148C220 174 248 182 248 212Z"/>
-        <rect x="100" y="156" width="11" height="84"/><rect x="96" y="151" width="19" height="5" rx="1"/><rect x="101" y="130" width="9" height="21"/><path d="M99.500 130L105.500 106L111.500 130Z"/>
-        <rect x="289" y="156" width="11" height="84"/><rect x="285" y="151" width="19" height="5" rx="1"/><rect x="290" y="130" width="9" height="21"/><path d="M288.500 130L294.500 106L300.500 130Z"/>
-      </g>
-      <g fill="#d8b46a">
-        <rect x="199.300" y="124" width="1.400" height="26"/>
-        <path d="M200 112a7 7 0 1 0 5 12 5.500 5.500 0 1 1-5-12z"/>
-        <rect x="105" y="96" width="1" height="10"/><circle cx="105.500" cy="94.500" r="2"/>
-        <rect x="294" y="96" width="1" height="10"/><circle cx="294.500" cy="94.500" r="2"/>
-      </g>
-      <g id="wins" fill="#ffd886">
-        <rect x="170" y="220" width="8" height="20" rx="4"/><rect x="196" y="220" width="8" height="20" rx="4"/><rect x="222" y="220" width="8" height="20" rx="4"/>
-        <rect x="129" y="224" width="7" height="16" rx="3.500"/><rect x="263" y="224" width="7" height="16" rx="3.500"/>
-        <rect x="104.500" y="168" width="2" height="9" rx="1"/><rect x="104.500" y="186" width="2" height="9" rx="1"/>
-        <rect x="293.500" y="168" width="2" height="9" rx="1"/><rect x="293.500" y="186" width="2" height="9" rx="1"/>
-        <rect x="24" y="218" width="5" height="9" rx="2"/><rect x="350" y="214" width="5" height="9" rx="2"/><rect x="62" y="226" width="5" height="9" rx="2"/><rect x="316" y="224" width="5" height="9" rx="2"/>
-      </g>
-      <g class="lan a" transform="translate(92 0)"><g class="swing"><use href="#lantern"/></g></g>
-      <g class="lan b" transform="translate(310 0)"><g class="swing"><use href="#lantern" y="22"/></g></g>
-    </svg>
+  <div class="hero identity-hero" id="hero">
+    <div class="identity-pattern" aria-hidden="true"></div>
     <div class="hero-txt">
       <div class="bism">بسم الله الرحمن الرحيم</div>
       <h1 class="gold">مسلم</h1>
@@ -108,8 +62,6 @@
   </div>
 
   <div class="hbody">
-    <div class="streak" id="streak"><svg class="ic fl"><use href="#i-flame"/></svg><span id="streaktxt"></span></div>
-
     <button class="nowcard" id="nowcard" data-m="morning">
       <svg class="ic art" id="nc_art"><use href="#i-morning"/></svg>
       <div class="info">
@@ -121,41 +73,6 @@
       <span class="go"><svg class="ic" id="nc_go"><use href="#i-left"/></svg></span>
     </button>
 
-    <section class="journey" id="journey" aria-labelledby="journeyTitle">
-      <div class="journey-head">
-        <div class="journey-copy">
-          <span class="journey-kicker">خطوة بخطوة</span>
-          <h2 id="journeyTitle">وردك اليوم</h2>
-          <p id="journeyDesc">ثلاث محطات قصيرة تقرّبك من وردك اليومي.</p>
-        </div>
-        <div class="journey-progress" role="img" aria-label="تقدم الورد اليومي">
-          <svg viewBox="0 0 64 64" aria-hidden="true">
-            <circle class="journey-track" cx="32" cy="32" r="24"/>
-            <circle class="journey-arc" id="journeyArc" cx="32" cy="32" r="24"/>
-          </svg>
-          <strong id="journeyCount">٠/٣</strong>
-        </div>
-      </div>
-      <div class="journey-steps">
-        <button class="journey-step" type="button" data-journey="morning">
-          <span class="journey-symbol"><svg class="ic"><use href="#i-morning"/></svg></span>
-          <span class="journey-label">أذكار الصباح</span>
-          <span class="journey-state">ابدأ</span>
-        </button>
-        <button class="journey-step" type="button" data-journey="afterprayer">
-          <span class="journey-symbol"><svg class="ic"><use href="#i-afterprayer"/></svg></span>
-          <span class="journey-label">بعد الصلاة</span>
-          <span class="journey-state">ابدأ</span>
-        </button>
-        <button class="journey-step" type="button" data-journey="evening">
-          <span class="journey-symbol"><svg class="ic"><use href="#i-evening"/></svg></span>
-          <span class="journey-label">أذكار المساء</span>
-          <span class="journey-state">ابدأ</span>
-        </button>
-      </div>
-      <button class="journey-next" id="journeyNext" type="button">ابدأ أول محطة</button>
-    </section>
-
     <button class="nextp" id="nextp" aria-label="الصلاة القادمة">
       <span class="np-i"><svg class="ic"><use href="#i-mosque"/></svg></span>
       <span class="np-t"><span class="np-l">الصلاة القادمة</span><b id="np_n"></b></span>
@@ -164,26 +81,26 @@
 
     <button class="searchbar" id="searchopen" type="button" aria-label="بحث في الأذكار"><svg class="ic"><use href="#i-search"/></svg><span>ابحث في الأذكار والأدعية</span></button>
 
+    <button class="wide-entry" id="openAllDhikr" type="button">
+      <span class="wide-entry-icon"><svg class="ic"><use href="#i-star"/></svg></span>
+      <span><b>كل الأذكار</b><small>تصفّح الأذكار والأدعية حسب الأقسام</small></span>
+      <span class="wide-entry-arrow">‹</span>
+    </button>
+  </div>
+</section>
+
+<!-- ================= ALL ADHKAR ================= -->
+<section class="screen tabbed" id="alladhkar">
+  <div class="pg">
+    <h2 class="pgt gold">كل الأذكار</h2>
+    <div class="section-intro">اختر القسم الذي تريد قراءته، وتابع وردك من حيث توقفت.</div>
     <section class="home-block" aria-labelledby="dailySectionsTitle">
-      <div class="block-heading"><div><span class="block-eyebrow">ابدأ من هنا</span><h2 id="dailySectionsTitle">أقسام الأذكار</h2></div><span class="block-note">اختر وردك</span></div>
+      <div class="block-heading"><div><span class="block-eyebrow">الأقسام الرئيسية</span><h2 id="dailySectionsTitle">الأذكار اليومية</h2></div></div>
       <div class="rings" id="rings"></div>
     </section>
-
     <section class="home-block secondary-block" aria-labelledby="otherSectionsTitle">
-      <div class="block-heading"><div><span class="block-eyebrow">مساحة إضافية</span><h2 id="otherSectionsTitle">أدعية وأذكار أخرى</h2></div></div>
+      <div class="block-heading"><div><span class="block-eyebrow">حسب المناسبة</span><h2 id="otherSectionsTitle">أدعية وأذكار أخرى</h2></div></div>
       <div class="cats" id="cats"></div>
-    </section>
-
-    <section class="home-block quote-block" aria-label="ذكر اليوم">
-    <div class="daily" id="daily">
-      <div class="dl">ذكر اليوم</div>
-      <div class="dt" id="d_t"></div>
-      <div class="dr" id="d_r"></div>
-      <div class="da">
-        <button class="pill" id="d_share"><svg class="ic"><use href="#i-share"/></svg>مشاركة</button>
-        <button class="pill" id="d_copy"><svg class="ic"><use href="#i-copy"/></svg>نسخ</button>
-      </div>
-    </div>
     </section>
   </div>
 </section>
@@ -191,7 +108,8 @@
 <!-- ================= STATS ================= -->
 <section class="screen tabbed" id="stats">
   <div class="pg">
-    <h2 class="pgt gold">تقدّمك</h2>
+    <h2 class="pgt gold">التقويم</h2>
+    <div class="calendar-dual panel"><div><small>التاريخ الهجري</small><b id="hijriToday">—</b></div><div><small>التاريخ الميلادي</small><b id="gregToday">—</b></div></div>
     <div class="bigstreak">
       <svg class="ic fl"><use href="#i-flame"/></svg>
       <b id="st_now">٠</b>
@@ -295,6 +213,35 @@
       <div class="srow"><label><input type="checkbox" id="p_after"> تذكير بأذكار بعد الصلاة (بعد ٢٠ دقيقة)</label></div>
       <div class="snote" id="p_nnote"></div>
     </div>
+  </div>
+</section>
+
+<!-- ================= QURAN AND SUNNAH ================= -->
+<section class="screen tabbed" id="quran">
+  <div class="pg">
+    <h2 class="pgt gold">القرآن والسنة النبوية</h2>
+    <div class="quran-switch" role="tablist" aria-label="المصدر">
+      <button class="qsource on" data-source="quran" type="button">القرآن الكريم</button>
+      <button class="qsource" data-source="hadith" type="button">السنة النبوية</button>
+    </div>
+    <div class="panel quran-search">
+      <label for="quranSearch">ابحث في النص</label>
+      <input id="quranSearch" type="search" placeholder="اكتب كلمة من الآية أو الحديث…" autocomplete="off">
+      <div class="quran-search-hint" id="quranHint">ابحث في القرآن الكريم، وستظهر السورة ورقم الآية.</div>
+    </div>
+    <div class="panel quran-tools" id="quranTools">
+      <label for="surahSelect">اختر السورة</label>
+      <select id="surahSelect"><option value="">جارٍ تجهيز الفهرس…</option></select>
+      <div class="quran-actions">
+        <button class="btn" id="quranPagePrev" type="button">الصفحة السابقة</button>
+        <b id="quranPageLabel">الصفحة —</b>
+        <button class="btn" id="quranPageNext" type="button">الصفحة التالية</button>
+      </div>
+      <div class="quran-view" id="quranResults" aria-live="polite">
+        <div class="empty">سيظهر نص المصحف هنا بعد تحميل مصدر النص الموثوق.</div>
+      </div>
+    </div>
+    <div class="quran-source-note" id="quranStatus" role="status">يتم تحميل النصوص من مصادر رقمية موثوقة عند توفر الاتصال بالإنترنت.</div>
   </div>
 </section>
 
@@ -414,10 +361,11 @@
 
 <!-- ================= TABBAR ================= -->
 <nav class="tabbar" id="tabbar">
-  <button class="tab on" id="tab_home" data-to="home"><svg class="ic"><use href="#i-home"/></svg>الأذكار</button>
+  <button class="tab on" id="tab_home" data-to="home"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</button>
   <button class="tab" id="tab_prayer" data-to="prayer"><svg class="ic"><use href="#i-mosque"/></svg>الصلاة</button>
   <button class="tab" id="tab_tasbih" data-to="tasbih"><svg class="ic"><use href="#i-afterprayer"/></svg>السبحة</button>
-  <button class="tab" id="tab_stats" data-to="stats"><svg class="ic"><use href="#i-stats"/></svg>التقدّم</button>
+  <button class="tab" id="tab_stats" data-to="stats"><svg class="ic"><use href="#i-stats"/></svg>التقويم</button>
+  <button class="tab" id="tab_quran" data-to="quran"><svg class="ic"><use href="#i-mosque"/></svg>القرآن والسنة</button>
   <button class="tab" id="tab_settings" data-to="settings"><svg class="ic"><use href="#i-bell"/></svg>الإعدادات</button>
 </nav>
 <div id="sheet" class="sheet" aria-hidden="true">
