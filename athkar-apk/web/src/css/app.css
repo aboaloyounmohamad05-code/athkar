@@ -651,3 +651,209 @@ html[data-theme="dark"] .journey{background:linear-gradient(145deg,rgba(215,185,
 html[data-theme="dark"] .journey-step{background:rgba(255,255,255,.025)}
 @media(max-width:370px){.journey{padding-inline:11px}.journey-steps{gap:5px}.journey-step{min-height:84px;padding-inline:2px}.journey-label{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.journey-arc,.journey-step{transition:none}}
+
+
+
+/* ==========================================================
+   FINAL PRODUCT REDESIGN — clear hierarchy, calm surfaces,
+   predictable spacing and mobile-first section architecture.
+   ========================================================== */
+:root{
+  --ui-bg:#f5f3eb;--ui-surface:#fffefa;--ui-surface-2:#edf2ec;
+  --ui-ink:#18392e;--ui-muted:#718078;--ui-line:#dce5dc;
+  --ui-green:#155b45;--ui-green-2:#0e4635;--ui-gold:#b68a3e;
+  --ui-shadow:0 8px 26px rgba(20,54,40,.07);
+}
+html[data-theme="light"] body{
+  --bg1:var(--ui-bg);--bg2:#e9eee7;--ink:var(--ui-ink);--muted:var(--ui-muted);
+  --gold:var(--ui-gold);--gold-hi:#876526;--gold-lo:#9b7733;
+  --panel:var(--ui-surface);--line:var(--ui-line);--glow:rgba(21,91,69,.09);
+  --chipbg:#fffefa;--tabbg:rgba(255,254,250,.96);
+}
+html[data-theme="dark"] body{
+  --bg1:#102d25;--bg2:#091d17;--ink:#f2f1e8;--muted:#a9b9af;
+  --gold:#d4b16a;--gold-hi:#f1dfb2;--gold-lo:#a7823b;
+  --panel:rgba(255,255,255,.055);--line:rgba(212,177,106,.22);
+  --glow:rgba(212,177,106,.12);--chipbg:#18392f;--tabbg:rgba(13,38,30,.96);
+}
+body{font-family:"Noto Naskh Arabic","Qomra",serif;background-attachment:scroll}
+body::before{opacity:.13}
+.screen{padding-left:16px;padding-right:16px;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:calc(104px + env(safe-area-inset-bottom));animation:uiFade .24s ease both}
+@keyframes uiFade{from{opacity:.7}to{opacity:1}}
+.screen.tabbed{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.pg{width:min(680px,100%);gap:14px;padding-top:4px;padding-bottom:18px}
+.pgt{font-size:29px;line-height:1.35;text-align:right;color:var(--ink);margin:2px 2px 8px}
+.panel{border:1px solid var(--line);border-radius:18px;padding:17px;background:var(--panel);box-shadow:var(--ui-shadow)}
+.panel h3{font-size:17px;color:var(--gold-hi);margin-bottom:12px}
+.btn{min-height:48px;border-radius:13px;font-size:17px;font-weight:750}
+.btn.primary{background:var(--ui-green);border-color:var(--ui-green);color:#fff}
+html[data-theme="dark"] .btn.primary{background:#d4b16a;border-color:#d4b16a;color:#173629}
+.icon-btn,.mbtn{border-radius:13px}
+button{touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(182,138,62,.55);outline-offset:3px}
+
+/* Home: one clear entry point, then grouped destinations */
+#home{padding:0 0 calc(104px + env(safe-area-inset-bottom));gap:0}
+.hero{height:clamp(190px,27vh,238px);min-height:190px;border-radius:0 0 24px 24px;box-shadow:none;border:0}
+.scene{height:100%;opacity:.94}
+.hero-txt{padding-top:max(72px,env(safe-area-inset-top));gap:5px}
+.hero .greet{font-size:20px;font-weight:700}
+.hero .hdate{font-size:13px}
+.hbtn{top:max(12px,env(safe-area-inset-top));bottom:auto;width:40px;height:40px}
+.hbody{width:min(620px,100%);padding:0 16px;gap:0;text-align:right}
+.streak{align-self:flex-start;margin:12px 0 10px;padding:5px 0;background:none;border:0;box-shadow:none;backdrop-filter:none;font-size:13px;color:var(--gold-hi)}
+.streak svg{width:16px;height:16px}
+.nowcard{margin:0 0 12px;padding:15px 14px;min-height:112px;border-radius:18px;border:0;box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.nowcard .art{width:48px;height:48px;stroke-width:1.7}
+.nowcard h2{font-size:24px;margin:3px 0}
+.nowcard p{font-size:13px}
+.chip{font-size:11px;padding:2px 9px}
+.go{width:36px;height:36px}
+.searchbar{order:0;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--muted);font-size:15px;cursor:pointer;box-shadow:var(--ui-shadow)}
+.searchbar svg{width:19px;height:19px}
+.journey{margin:0 0 14px;padding:15px;border-radius:18px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--ui-shadow)}
+.journey-head{margin-bottom:12px}
+.journey-kicker{font-size:10px;letter-spacing:.5px}
+.journey-copy h2{font-size:19px;color:var(--ink)}
+.journey-copy p{font-size:12px}
+.journey-progress{width:48px;height:48px}
+.journey-step{min-height:78px;border-radius:12px;border-color:var(--line);background:var(--ui-surface-2)}
+.journey-label{font-size:11px}
+.journey-next{min-height:44px;border-radius:12px;background:var(--ui-green);color:#fff;font-size:14px}
+html[data-theme="dark"] .journey-next{background:#d4b16a;color:#173629}
+.nextp{width:100%;margin:0 0 16px;padding:12px 2px;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;display:flex;align-items:center;gap:12px;text-align:right}
+.np-i{width:38px;height:38px;border-radius:12px;background:var(--ui-surface-2);color:var(--ui-green);display:grid;place-items:center;flex:none}
+.np-i svg{width:21px;height:21px}
+.np-t{flex:1;min-width:0}
+.np-l{display:block;color:var(--muted);font-size:11px}
+.np-t b{font-size:18px;color:var(--ink)}
+.np-r{text-align:left}
+.np-r b{display:block;font-size:17px;color:var(--gold-hi)}
+.np-r span{font-size:11px;color:var(--muted)}
+.home-block{margin:0 0 18px;padding:0}
+.block-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 2px 10px}
+.block-heading h2{font-size:19px;line-height:1.4;color:var(--ink);font-weight:850}
+.block-eyebrow{display:block;margin-bottom:2px;font-size:10px;color:var(--gold-hi);font-weight:800;letter-spacing:.5px}
+.block-note{font-size:11px;color:var(--muted);padding-bottom:3px}
+.sec{display:none}
+.rings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.ringbtn{min-width:0;min-height:70px;flex-direction:row;justify-content:flex-start;gap:10px;padding:10px 11px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--ui-shadow);text-align:right}
+.rb{width:42px;flex:none}
+.rb svg.r{display:none}
+.rb .ico svg{width:23px;height:23px;stroke-width:2}
+.rb .ok{width:17px;height:17px}
+.ringbtn>span:not(.rb){min-width:0;text-align:right}
+.rl{font-size:13px;color:var(--ink)}
+.rs{font-size:10px;color:var(--muted)}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cat{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:54px;padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:var(--panel);box-shadow:none;color:var(--ink);font-size:13px;text-align:right}
+.cat::before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:var(--ui-gold);order:2}
+.cat.special{border-style:solid}
+.quote-block{margin-top:4px}
+.daily{padding:16px;border:1px solid var(--line);border-radius:17px;background:var(--panel);box-shadow:var(--ui-shadow)}
+.daily .dl{font-size:13px;color:var(--gold-hi)}
+.daily .dt{font-size:20px;line-height:1.9;color:var(--ink)}
+.daily .dr{font-size:12px;color:var(--muted)}
+.daily .da{justify-content:flex-start}
+.pill{font-size:13px;padding:7px 13px;border-radius:10px}
+
+/* Bottom navigation: fixed, compact, consistent */
+.tabbar{left:0;right:0;bottom:0;transform:none;width:100%;max-width:none;gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;background:var(--tabbg);box-shadow:0 -6px 24px rgba(10,30,22,.08);backdrop-filter:blur(18px)}
+.tab{min-height:48px;gap:3px;padding:5px 2px;border-radius:11px;font-size:10px;font-weight:750}
+.tab svg{width:20px;height:20px}
+.tab.on{background:var(--ui-surface-2);color:var(--ui-green)}
+html[data-theme="dark"] .tab.on{background:rgba(212,177,106,.14);color:#f1dfb2}
+
+/* Reader: content gets breathing room and controls stay reachable */
+#reader{padding-top:max(10px,env(safe-area-inset-top));gap:10px}
+#reader .top{gap:7px}
+#reader .top .icon-btn{width:40px;height:40px}
+#reader .title{font-size:19px}
+#reader .prog{margin-bottom:2px}
+#reader .meta{font-size:12px}
+#reader .card{border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;background:var(--panel);box-shadow:var(--ui-shadow)}
+#reader .tag{font-size:13px}
+#reader .text{color:var(--ink);line-height:2.1}
+#reader .fadl{font-size:14px;color:var(--muted)}
+#reader .ref{font-size:12px}
+#reader .counter{width:94px;height:94px;margin-top:12px;box-shadow:0 0 0 5px var(--glow)}
+#reader .counter span{font-size:35px}
+#reader .nav{gap:9px}
+#reader .nav .btn{min-height:50px}
+#reader .hint{font-size:11px;text-align:center}
+
+/* Prayer: grouped settings and readable timetable */
+#prayer .pnext{padding:19px;text-align:center;background:linear-gradient(145deg,var(--ui-surface-2),var(--panel))}
+#prayer .pn-l{font-size:12px;color:var(--muted)}
+#prayer .pn-n{font-size:30px;font-weight:850}
+#prayer .pn-t{font-size:22px;color:var(--ink)}
+#prayer select{width:100%;min-height:46px;margin:5px 0;padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:var(--ui-surface);color:var(--ink);font:inherit;font-size:14px}
+#prayer .plist>*{padding:12px 8px;border-bottom:1px solid var(--line);border-radius:0}
+#prayer .qibla{margin:4px auto;max-width:210px}
+#prayer .qibla svg{width:100%}
+
+/* Tasbih: distinct controls and a deliberate vertical rhythm */
+#tasbih .pg{gap:12px}
+#tasbih .chips{display:flex;flex-wrap:wrap;gap:7px}
+#tasbih .chips button{min-height:42px;border-radius:11px;padding:8px 12px;font-size:13px}
+#tasbih .tsmain{margin:4px auto 8px}
+#tasbih .tsbtn{width:min(68vw,270px);height:min(68vw,270px);max-width:270px;max-height:270px;border:1px solid var(--line);border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(182,138,62,.13),transparent 68%),var(--panel);box-shadow:var(--ui-shadow)}
+#tasbih #tsnum{font-size:clamp(46px,13vw,64px);color:var(--ink);font-weight:800}
+#tasbih .srow2{gap:9px}
+#tasbih .srow2 .btn{font-size:15px;min-height:46px}
+#tasbih .statrow{gap:7px}
+#tasbih .statrow>div{border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:12px 3px}
+#tasbih .statrow b{font-size:23px;color:var(--ink)}
+#tasbih .statrow span{font-size:10px}
+
+/* Progress and settings: consistent card rhythm, smaller labels */
+#stats .bigstreak{border:1px solid var(--line);border-radius:18px;background:var(--panel);box-shadow:var(--ui-shadow);padding:20px}
+#stats .bigstreak b{font-size:58px;color:var(--ink)}
+#stats .statrow>div{border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:12px 4px}
+#stats .statrow b{font-size:24px;color:var(--ink)}
+#stats .statrow span{font-size:11px}
+#stats .cgrid .d{border-radius:9px;font-size:13px}
+#settings .srow{padding:11px 0;gap:10px}
+#settings .srow label{font-size:14px;line-height:1.5;color:var(--ink);font-weight:650}
+#settings .srow input[type=checkbox]{width:21px;height:21px;flex:none}
+#settings .srow input[type=time]{font-size:14px;padding:6px 8px;border-radius:9px}
+#settings .snote{font-size:12px;line-height:1.7}
+#settings .sstatus{font-size:13px}
+#settings .chips button{font-size:13px;border-radius:10px;min-height:42px}
+#settings textarea{font-size:13px}
+#settings .about{font-size:11px}
+
+/* Keep long screens scrollable without hiding controls behind navigation */
+#home,.screen.tabbed,#customscr{overflow:visible}
+#home{min-height:100dvh}
+.pg{min-height:0}
+@media(max-width:390px){
+  .hbody{padding-inline:13px}
+  .hero{height:190px;min-height:190px}
+  .nowcard{gap:9px;padding:13px 11px}
+  .nowcard .art{width:40px;height:40px}
+  .nowcard h2{font-size:21px}
+  .rings{gap:7px}
+  .ringbtn{min-height:64px;padding:8px}
+  .rl{font-size:12px}
+  .cats{gap:7px}
+  .cat{font-size:12px;padding:9px}
+  #reader .top{gap:4px}
+  #reader .top .icon-btn{width:36px;height:36px}
+  #reader .title{font-size:16px}
+  #tasbih .tsbtn{width:min(66vw,230px);height:min(66vw,230px)}
+}
+@media(min-width:700px){
+  .hbody{padding-inline:22px}
+  .rings{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .journey-steps{gap:10px}
+}
+@media(max-height:700px){
+  .hero{height:178px;min-height:178px}
+  #tasbih .tsbtn{width:min(55vw,205px);height:min(55vw,205px)}
+  #tasbih .pg{gap:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  .screen,.hero,.nowcard,.tab{animation:none!important;transition:none!important}
+}
