@@ -595,3 +595,23 @@ body>*{position:relative;z-index:1}
 
 .mushaf-svg-page{width:100%;overflow:hidden;border:1px solid #c8b47d;border-radius:4px;background:#fbf6e8;box-shadow:0 5px 16px rgba(0,0,0,.08)}
 .mushaf-svg-page svg{display:block;width:100%;height:auto;max-width:100%;background:#fbf6e8}
+
+/* User-provided geometric ornament, bundled locally for offline use */
+.identity-pattern{background-color:#08251d;background-image:url("images/islamic-pattern.svg");background-repeat:repeat;background-size:230px 221px;opacity:.34}
+.hero.identity-hero{height:clamp(205px,29vh,245px);min-height:205px;background-image:linear-gradient(180deg,rgba(4,25,20,.30),rgba(4,25,20,.72)),url("https://images.unsplash.com/photo-1627136830599-33c3894d46ac?auto=format&fit=crop&w=1200&q=82");background-size:cover;background-position:center 42%;border-radius:0 0 22px 22px}
+.hero.identity-hero .hero-txt{padding-top:max(76px,env(safe-area-inset-top));gap:7px}
+.hero.identity-hero .greet{font-size:clamp(19px,5vw,23px);font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.hero.identity-hero .hdate{font-size:14px;color:#f5e9cc;text-shadow:0 2px 6px rgba(0,0,0,.75)}
+#home .hbody{padding:16px 15px 20px;gap:14px}
+#home .nextp,#home .nowcard,#home .searchbar,#home .wide-entry{min-height:84px;border-radius:17px}
+#home .nextp{padding:15px}
+#home .nowcard{padding:17px}
+#home .wide-entry{min-height:88px;padding:15px 17px}
+#home .wide-entry-icon{width:58px;height:58px}
+.tabbar .tab{font-size:11px;gap:5px;padding:8px 2px}
+.tabbar .tab svg{width:23px;height:23px}
+.reader-tag-icon{display:inline-grid;place-items:center;width:25px;height:25px;margin-left:6px;border-radius:8px;background:var(--glow);vertical-align:middle}
+.reader-tag-icon .ic{width:17px;height:17px}
+#alladhkar .cat-icon{width:42px;height:42px}
+#alladhkar .cat-icon .ic{width:25px;height:25px}
+@media(max-width:390px){.hero.identity-hero{height:200px;min-height:200px}.tabbar .tab{font-size:10px}}
