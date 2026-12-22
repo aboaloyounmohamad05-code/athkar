@@ -1088,7 +1088,7 @@ async function loadHadith(){
 async function initQuran(){
   if($("quran").dataset.ready==="1")return;
   $("quranStatus").textContent="جارٍ تحميل فهرس القرآن الكريم…";
-  try{await loadQuran();$("quran").dataset.ready="1";renderQuranPage(qPage);$("quranStatus").textContent="القرآن: نص عثماني من AlQuran Cloud. الصحيحان: قاعدة Hadith API (الإصدار العربي). تُحفظ البيانات على الجهاز بعد أول تحميل لتصفحها لاحقاً دون اتصال.";}
+  try{await loadQuran();$("quran").dataset.ready="1";if(qSource==="quran")renderQuranPage(qPage);$("quranStatus").textContent="القرآن: نص عثماني من AlQuran Cloud. الصحيحان: قاعدة Hadith API (الإصدار العربي). تُحفظ البيانات على الجهاز بعد أول تحميل لتصفحها لاحقاً دون اتصال.";}
   catch(e){$("quranStatus").textContent="تعذر تحميل النص حالياً. تحقق من الاتصال ثم أعد فتح القسم. لم نعرض نصاً بديلاً غير موثّق.";}
 }
 function renderQuranPage(page){
