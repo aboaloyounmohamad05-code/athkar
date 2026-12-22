@@ -12,13 +12,13 @@ const store = {
 const ORDER = ["morning", "evening", "afterprayer", "sleep", "wake"];
 let compassOn = false;
 const EXTRA = ["home", "food", "wudu", "mosque", "travel", "rain", "istikhara", "distress", "sick", "daily"];
-const MODE_ICONS = {morning:"i-morning",evening:"i-evening",afterprayer:"i-afterprayer",sleep:"i-sleep",wake:"i-wake",home:"i-home",food:"i-food",wudu:"i-wudu",mosque:"i-mosque",travel:"i-travel",rain:"i-rain",istikhara:"i-istikhara",distress:"i-distress",sick:"i-sick",daily:"i-daily",fav:"i-star",custom:"i-copy"};
+const MODE_ICONS = {morning:"i-sunrise",evening:"i-moon-stars",afterprayer:"i-prayer-beads",sleep:"i-moon-stars",wake:"i-sunrise",home:"i-house-heart",food:"i-utensils",wudu:"i-droplet",mosque:"i-kaaba",travel:"i-plane",rain:"i-cloud-rain",istikhara:"i-compass-star",distress:"i-hand-heart",sick:"i-heart-pulse",daily:"i-clock",fav:"i-star",custom:"i-book-open"};
 const META = {
-  morning:     {short: "الصباح",     desc: "من بعد الفجر حتى طلوع الشمس وما بعده", icon: "i-morning"},
-  evening:     {short: "المساء",     desc: "من بعد العصر حتى غروب الشمس وما بعده", icon: "i-evening"},
-  afterprayer: {short: "بعد الصلاة", desc: "بعد كل صلاة مكتوبة",                    icon: "i-afterprayer"},
-  sleep:       {short: "النوم",      desc: "عند الذهاب إلى الفراش",                 icon: "i-sleep"},
-  wake:        {short: "الاستيقاظ",  desc: "عند الاستيقاظ من النوم",                icon: "i-wake"}
+  morning:     {short: "الصباح",     desc: "من بعد الفجر حتى طلوع الشمس وما بعده", icon: "i-sunrise"},
+  evening:     {short: "المساء",     desc: "من بعد العصر حتى غروب الشمس وما بعده", icon: "i-moon-stars"},
+  afterprayer: {short: "بعد الصلاة", desc: "بعد كل صلاة مكتوبة",                    icon: "i-prayer-beads"},
+  sleep:       {short: "النوم",      desc: "عند الذهاب إلى الفراش",                 icon: "i-moon-stars"},
+  wake:        {short: "الاستيقاظ",  desc: "عند الاستيقاظ من النوم",                icon: "i-sunrise"}
 };
 
 /* ---------- الإعدادات والمظهر ---------- */
