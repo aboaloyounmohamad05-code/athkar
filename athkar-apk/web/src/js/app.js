@@ -1049,7 +1049,6 @@ document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("searcho
 
 /* ---------- القرآن والسنة: تحميل النص الكامل من مصدر خارجي موثق ---------- */
 let qSource = "quran", qData = null, hData = null, qPage = 1, qSurah = 1, qView = "page", qLoadPromise = null, hLoadPromise = null, hadithSearchSeq=0, qSearchSeq=0, mushafLoadSeq=0;
-const QURAN_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani";
 const QURAN_ASSET = "data/quran-uthmani.json";
 const BUKHARI_PARTS = ["data/bukhari-01.json","data/bukhari-02.json","data/bukhari-03.json","data/bukhari-04.json","data/bukhari-05.json","data/bukhari-06.json","data/bukhari-07.json"];
 const MUSLIM_PARTS = ["data/muslim-01.json","data/muslim-02.json","data/muslim-03.json","data/muslim-04.json","data/muslim-05.json","data/muslim-06.json","data/muslim-07.json"];
@@ -1103,20 +1102,6 @@ async function readCached(key){
 async function writeCached(key,value){
   try{const db=await dataDb();await new Promise((resolve,reject)=>{const tx=db.transaction("texts","readwrite");tx.objectStore("texts").put(value,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}catch(e){}
 }
-async function fetchTextData(key,url){
-  const cached=await readCached(key);if(cached)return cached;
-  let data;
-  // Android reads packaged assets through the native bridge; this avoids file:// fetch/CORS restrictions.
-  if(hasApp()&&typeof AthkarApp.readBundledAsset==="function"){
-    const raw=AthkarApp.readBundledAsset(url);
-    if(!raw)throw new Error("Bundled asset not found: "+url);
-    data=JSON.parse(raw);
-  }else{
-    const response=await fetch(url);if(!response.ok)throw new Error("HTTP "+response.status);
-    data=await response.json();
-  }
-  await writeCached(key,data);return data;
-}
 async function loadQuran(){
   if(qData)return qData;
   if(qLoadPromise)return qLoadPromise;
@@ -1148,7 +1133,7 @@ async function initQuran(){
   if($("quran").dataset.ready==="1")return;
   $("quranStatus").textContent="جارٍ تحميل فهرس القرآن الكريم…";
   try{await loadQuran();$("quran").dataset.ready="1";if(qSource==="quran")renderQuranPage(qPage);$("quranStatus").textContent="النص القرآني العثماني من Tanzil (CC BY 3.0)، وصحيحا البخاري ومسلم من Hadith API؛ النصوص مضمّنة داخل التطبيق وتعمل دون اتصال.";}
-  catch(e){$("quranStatus").textContent="تعذر قراءة ملفات النصوص المحلية. أعد تثبيت نسخة التطبيق بعد اكتمال البناء."; }
+  catch(e){console.error("Offline Quran data load failed:",e);$("quranStatus").textContent="تعذر فتح مكتبة القرآن المضمّنة. أعد تثبيت أحدث نسخة من التطبيق."; }
 }
 function renderTextQuranPage(page){
   const ayahs=qData.surahs.flatMap(s=>s.ayahs.map(a=>({...a,surahName:s.name,surahNumber:s.number}))).filter(a=>a.page===page);
