@@ -619,3 +619,35 @@ html:not([data-v]) .hbtn{top:max(14px,env(safe-area-inset-top));bottom:auto;left
   .counter{width:96px;height:96px;margin-top:8px}.counter span{font-size:38px}.counter small{font-size:12px;bottom:12px}
   .card .tagrow{margin-bottom:2px}.tag{margin-bottom:8px}
 }
+
+
+/* ===== وردك اليوم: مسار يومي واضح، خفيف، ومتوافق مع الوضعين ===== */
+.journey{position:relative;margin:12px 0 18px;padding:17px 15px 14px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,rgba(215,185,112,.10),rgba(17,77,56,.035));overflow:hidden}
+.journey::after{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,var(--gold),transparent 82%);opacity:.8}
+.journey-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+.journey-copy{min-width:0}
+.journey-kicker{display:block;color:var(--gold);font-size:11px;font-weight:800;letter-spacing:1.4px;margin-bottom:3px}
+.journey-copy h2{margin:0;color:var(--tx);font-size:21px;font-weight:800}
+.journey-copy p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.55}
+.journey-progress{position:relative;width:58px;height:58px;flex:none;display:grid;place-items:center}
+.journey-progress svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.journey-progress circle{fill:none;stroke-width:4}
+.journey-track{stroke:var(--line)}
+.journey-arc{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:151;stroke-dashoffset:151;transition:stroke-dashoffset .45s ease}
+.journey-progress strong{position:relative;color:var(--tx);font-size:12px;font-weight:800;direction:ltr}
+.journey-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.journey-step{min-width:0;min-height:91px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.035);color:var(--tx);font:inherit;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.journey-step:active{transform:scale(.97)}
+.journey-symbol{width:29px;height:29px;display:grid;place-items:center;color:var(--gold)}
+.journey-symbol .ic{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8}
+.journey-label{max-width:100%;font-size:11px;font-weight:750;white-space:nowrap}
+.journey-state{font-size:10px;color:var(--muted)}
+.journey-step.done{border-color:rgba(178,143,67,.62);background:rgba(190,153,76,.10)}
+.journey-step.done .journey-state{color:var(--gold);font-weight:800}
+.journey-step.pending .journey-symbol{opacity:.72}
+.journey-next{width:100%;min-height:43px;margin-top:10px;border:0;border-radius:12px;background:linear-gradient(110deg,#d9b96f,#b98e3e);color:#183628;font:inherit;font-size:13px;font-weight:850;cursor:pointer}
+.journey-next:disabled{background:rgba(166,132,62,.13);color:var(--gold);cursor:default}
+html[data-theme="dark"] .journey{background:linear-gradient(145deg,rgba(215,185,112,.10),rgba(0,0,0,.10))}
+html[data-theme="dark"] .journey-step{background:rgba(255,255,255,.025)}
+@media(max-width:370px){.journey{padding-inline:11px}.journey-steps{gap:5px}.journey-step{min-height:84px;padding-inline:2px}.journey-label{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.journey-arc,.journey-step{transition:none}}
