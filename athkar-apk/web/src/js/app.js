@@ -226,6 +226,36 @@ function renderCats(){
 function go(m){ buzz(10); if(m === "custom"){ openCustom(); return; } start(m); }
 document.querySelectorAll("#rings [data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
 
+
+/* ---------- ورد اليوم: ثلاث محطات اختيارية قابلة للإنجاز ---------- */
+const JOURNEY = ["morning", "afterprayer", "evening"];
+function refreshJourney(){
+  const done = JOURNEY.filter(doneToday).length;
+  const next = JOURNEY.find(m => !doneToday(m));
+  $("journey_count").textContent = AR(done);
+  $("journey_ring").style.strokeDashoffset = String(194.8 * (1 - done / JOURNEY.length));
+  $("journey_title").textContent = done === 3 ? "أتممت ورد اليوم" : "وردك اليوم";
+  $("journey_desc").textContent = done === 3
+    ? "ثلاث محطات اكتملت. بارك الله في وقتك."
+    : done === 0 ? "ثلاث محطات قصيرة ترافق يومك."
+      : "أنجزت " + AR(done) + " من ٣ محطات. أكمل على مهل.";
+  $("journey_steps").innerHTML = JOURNEY.map((m, i) => {
+    const complete = doneToday(m);
+    return '<button type="button" data-journey="' + m + '" class="' + (complete ? "complete" : "") + '" aria-label="' + DATA[m].title + (complete ? " مكتمل" : " ابدأ") + '">' +
+      '<span class="journey-dot">' + (complete ? "✓" : AR(i + 1)) + '</span><span>' + META[m].short + '</span><i>' + (complete ? "مكتمل" : "ابدأ") + '</i></button>';
+  }).join("");
+  const cta = $("journey_next");
+  cta.disabled = !next;
+  cta.innerHTML = next
+    ? "ابدأ " + META[next].short + ' <span aria-hidden="true">←</span>'
+    : 'اكتمل وردك اليوم <span aria-hidden="true">✓</span>';
+  cta.onclick = () => { if(next) start(next); };
+}
+$("journey_steps").addEventListener("click", e => {
+  const b = e.target.closest("[data-journey]");
+  if(b) start(b.dataset.journey);
+});
+
 function refreshHome(){
   updateSky();
   $("hdate").textContent = dateLine();
@@ -233,6 +263,7 @@ function refreshHome(){
   const sk = streakInfo();
   $("streaktxt").textContent = sk.cur > 0 ? (sk.cur === 1 ? "يوم واحد متتالٍ" : AR(sk.cur) + (sk.cur <= 10 ? " أيام متتالية" : " يومًا متتاليًا")) : "ابدأ سلسلتك اليوم";
   $("streak").classList.toggle("zero", sk.cur === 0);
+  refreshJourney();
   if(hasApp() && typeof AthkarApp.setWidget === "function"){ try{ AthkarApp.setWidget(DAILY.t, DAILY.r, sk.cur > 0 ? "🔥 " + AR(sk.cur) + " يوم متتالٍ" : ""); }catch(e){} }
   updateNextPrayer();
   // بطاقة الآن
