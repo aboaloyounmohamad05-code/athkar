@@ -19,6 +19,7 @@
     <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.900 1-6.100L3.200 9.500l6.100-.9z"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol>
     <symbol id="i-mosque" viewBox="0 0 24 24"><path d="M5 21v-8a7 7 0 0 1 14 0v8M2 21h20M12 6V2.500M10.500 3.500h3M10 21v-4a2 2 0 0 1 4 0v4"/></symbol>
     <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
     <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
@@ -26,6 +27,15 @@
 </svg>
 
 <!-- ================= شاشة البداية ================= -->
+<div id="searchov" class="sov" role="dialog" aria-label="البحث في الأذكار" hidden>
+  <div class="sov-top">
+    <svg class="ic"><use href="#i-search"/></svg>
+    <input id="searchin" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="اكتب كلمة من الذكر…">
+    <button id="searchx" type="button" aria-label="إغلاق">إغلاق</button>
+  </div>
+  <div class="sov-hint" id="searchhint">ابحث بكلمة أو أكثر؛ لا يلزم التشكيل.</div>
+  <div class="sov-list" id="searchres"></div>
+</div>
 <div id="splash" aria-hidden="true">
   <svg viewBox="0 0 120 120">
     <defs><mask id="spm"><rect width="120" height="120" fill="#fff"/><circle cx="72" cy="50" r="25" fill="#000"/></mask></defs>
@@ -41,7 +51,7 @@
 <!-- ================= HOME ================= -->
 <section class="screen on" id="home">
   <div class="hero" id="hero">
-    <svg class="scene" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <svg class="scene" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <defs>
         <radialGradient id="sunG"><stop offset="0" stop-color="#fff3c4"/><stop offset=".4" stop-color="#ffd978" stop-opacity=".55"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient>
         <radialGradient id="moonG"><stop offset="0" stop-color="#dfe6ff" stop-opacity=".55"/><stop offset="1" stop-color="#dfe6ff" stop-opacity="0"/></radialGradient>
@@ -116,6 +126,8 @@
       <span class="np-t"><span class="np-l">الصلاة القادمة</span><b id="np_n"></b></span>
       <span class="np-r"><b id="np_t"></b><span id="np_r"></span></span>
     </button>
+
+    <button class="searchbar" id="searchopen" type="button" aria-label="بحث في الأذكار"><svg class="ic"><use href="#i-search"/></svg><span>ابحث في الأذكار والأدعية</span></button>
 
     <div class="sec">أقسام الأذكار</div>
     <div class="rings" id="rings"></div>

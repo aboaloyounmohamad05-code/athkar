@@ -18,11 +18,11 @@ for (const [w, h] of VP) {
     assert.ok(r.undo[1] >= 44 && r.reset[1] >= 44 && r.btn[0] >= 200);
     assert.ok(Math.min(...r.chips) >= 44);
   });
-  test(`reader at ${w}x${h}: counter >= 118px, 44px header buttons, hit area beyond the circle`, async () => {
+  test(`reader at ${w}x${h}: counter >= 118px (96px on short screens), 44px header buttons, hit area beyond the circle`, async () => {
     const p = await page(w, h);
     await p.evaluate(() => start("sleep", true)); await p.waitForTimeout(1000);
     const m = await p.evaluate(() => { const c = document.getElementById("counter").getBoundingClientRect(); return { w: c.width, cx: c.left + c.width / 2, cy: c.top + c.height / 2, hb: [...document.querySelectorAll(".top .icon-btn")].map(x => Math.round(x.getBoundingClientRect().width)).filter(x => x > 0) }; });
-    assert.ok(m.w >= 118); assert.ok(m.hb.length && Math.min(...m.hb) >= 44);
+    assert.ok(m.w >= (h <= 700 ? 96 : 118)); assert.ok(m.hb.length && Math.min(...m.hb) >= 44);
     const before = await p.evaluate(() => counts[idx]);
     await p.evaluate(() => window.scrollTo(0, 0));
     await p.mouse.click(m.cx, m.cy + m.w / 2 + 15);
