@@ -615,3 +615,42 @@ body>*{position:relative;z-index:1}
 #alladhkar .cat-icon{width:42px;height:42px}
 #alladhkar .cat-icon .ic{width:25px;height:25px}
 @media(max-width:390px){.hero.identity-hero{height:200px;min-height:200px}.tabbar .tab{font-size:10px}}
+
+/* Home hero: real CC0 photograph of Al-Masjid an-Nabawi (Wikimedia Commons, Wurzelgnohm). */
+.hero.identity-hero{height:190px;min-height:190px;position:relative;overflow:hidden;border-radius:0 0 22px 22px;background:#08251d}
+.hero-mosque-photo{position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(4,24,18,.78),rgba(4,24,18,.38)),url("https://upload.wikimedia.org/wikipedia/commons/b/b8/MasjidNabawi.jpg");background-size:cover;background-position:center 48%;filter:saturate(.88)}
+.hero.identity-hero .identity-pattern{opacity:.18;background-size:185px 185px;mix-blend-mode:screen}
+.hero.identity-hero .hero-txt{position:absolute;z-index:2;inset:auto 20px 17px 58px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:7px;padding:0;text-align:right}
+.hero.identity-hero .greet{font-size:21px;line-height:1.55;font-weight:850;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.hero.identity-hero .hdate{font-size:14px;line-height:1.5;color:#f1dfb5;text-shadow:0 2px 7px rgba(0,0,0,.6)}
+.hero.identity-hero .hbtn{top:12px;right:14px;z-index:3;background:rgba(5,28,21,.58);border:1px solid rgba(255,255,255,.25);color:#fff}
+#home .hbody{padding:16px 15px 20px;gap:14px}
+#home .nextp{min-height:88px;padding:15px 14px;border-radius:17px}
+#home .nextp .np-i{width:52px;height:52px}
+#home .nextp .np-i .ic{width:30px;height:30px}
+#home .nowcard{min-height:132px;padding:17px 15px;border-radius:18px}
+#home .nowcard .art{width:54px;height:54px}
+#home .nowcard h2{font-size:23px}
+#home .searchbar{min-height:56px;padding:12px 16px;font-size:15px;border-radius:15px}
+#home .wide-entry{min-height:92px;padding:15px 17px;border-radius:17px}
+#home .wide-entry-icon{width:58px;height:58px}
+#alladhkar .rings{gap:13px}
+#alladhkar .ringbtn{min-height:112px;padding:13px 10px}
+#alladhkar .rb{width:58px;height:58px}
+#alladhkar .rb .ico svg{width:36px;height:36px}
+#alladhkar .rl{font-size:16px}
+#alladhkar .cats{gap:11px}
+#alladhkar .cat{min-height:70px;padding:11px 12px;font-size:14px}
+#alladhkar .cat-icon{width:42px;height:42px}
+#alladhkar .cat-icon .ic{width:25px;height:25px}
+.tabbar{min-height:74px;padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
+.tab{min-height:58px;gap:4px;font-size:10px;font-weight:750}
+.tab svg{width:23px;height:23px}
+@media(max-width:390px){
+ .hero.identity-hero{height:184px;min-height:184px}
+ .hero.identity-hero .greet{font-size:19px}
+ #home .nextp{min-height:82px}
+ #home .nowcard{min-height:122px}
+ #alladhkar .ringbtn{min-height:102px}
+ .tab{font-size:9px}
+}
