@@ -1,4 +1,7 @@
 name: Build and test
+concurrency:
+  group: athkar-ci-${{ github.ref }}
+  cancel-in-progress: true
 on:
   push:
     branches: [main, master, product-redesign, final/chatgpt-last-chance]
