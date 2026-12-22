@@ -1048,6 +1048,7 @@ setTimeout(() => {
 /* ===================== البحث في الأذكار (عرض فقط؛ لا يغيّر البيانات) ===================== */
 const nz = s => s.replace(TK, "").replace(/\u0640/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
 function searchIndex(){
+  refreshDyn(); // sync the visible search index with edits made since the last visit to these lists.
   const out = [];
   const add = (m, items) => items.forEach((it, i) => {
     const meta = DATA[m];
