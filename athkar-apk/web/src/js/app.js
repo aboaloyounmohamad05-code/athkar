@@ -273,9 +273,9 @@ $("themebtn").addEventListener("click", () => {
 const MONTHS = ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"];
 let cm = new Date(); cm.setDate(1);
 function renderStats(){
-  const today = new Date();
-  $("hijriToday").textContent = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(today);
-  $("gregToday").textContent = new Intl.DateTimeFormat("ar",{day:"numeric",month:"long",year:"numeric"}).format(today);
+  const nowDate = new Date();
+  $("hijriToday").textContent = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(nowDate);
+  $("gregToday").textContent = new Intl.DateTimeFormat("ar",{day:"numeric",month:"long",year:"numeric"}).format(nowDate);
   const sk = streakInfo();
   $("st_now").textContent = AR(sk.cur);
   $("st_best").textContent = AR(sk.best);
