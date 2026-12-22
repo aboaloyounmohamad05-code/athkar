@@ -666,3 +666,79 @@ body>*{position:relative;z-index:1}
 .tabbar{min-height:78px}
 .tab{min-height:62px;font-size:11px}
 .tab svg{width:25px;height:25px}
+
+
+/* ---------- هوية الزخرفة المرفقة وصورة الجامع ---------- */
+body::before{
+  opacity:.13;
+  background-image:url("images/islamic-pattern.svg");
+  background-size:250px 240px;
+  -webkit-mask-image:none;
+  mask-image:none;
+}
+.hero.identity-hero{
+  height:clamp(174px,23vh,208px);
+  min-height:174px;
+  border-radius:0 0 22px 22px;
+  background:#08251d;
+}
+.hero-mosque-photo{
+  position:absolute;inset:0;
+  background-color:#08251d;
+  background-image:linear-gradient(90deg,rgba(4,20,15,.68),rgba(4,20,15,.28) 58%,rgba(4,20,15,.42)),url("https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Stonebuilt_Sultan_Qaboos_Grand_Mosque_in_Muscat%2C_Oman_%2853698178185%29.jpg/960px-Stonebuilt_Sultan_Qaboos_Grand_Mosque_in_Muscat%2C_Oman_%2853698178185%29.jpg");
+  background-size:cover;background-position:center 47%;
+}
+.identity-pattern{
+  z-index:1;
+  background-color:transparent;
+  background-image:url("images/islamic-pattern.svg");
+  background-repeat:repeat;
+  background-size:220px 212px;
+  opacity:.30;
+  mix-blend-mode:screen;
+}
+.hero.identity-hero .hero-txt{
+  inset:auto 20px 19px 58px;
+  gap:8px;
+  padding:0;
+}
+.hero.identity-hero .greet{font-size:24px;line-height:1.45;font-weight:900}
+.hero.identity-hero .hdate{font-size:15px;line-height:1.5}
+.hero.identity-hero .hbtn{width:42px;height:42px}
+#home .hbody{padding:18px 15px 24px;gap:15px}
+#home .nextp{min-height:82px;padding:14px 16px}
+#home .np-i{width:52px;height:52px}
+#home .np-i svg{width:29px;height:29px}
+#home .np-l{font-size:14px}
+#home .np-t b,#home .np-r b{font-size:22px}
+#home .nowcard{min-height:124px;padding:20px 18px;gap:17px}
+#home .nowcard .art{width:66px;height:66px}
+#home .nowcard .info h2{font-size:23px}
+#home .nowcard .info p{font-size:15px;line-height:1.6}
+#home .wide-entry{min-height:94px;padding:15px 17px}
+#home .wide-entry-icon{width:62px;height:62px}
+#home .wide-entry-icon svg{width:35px;height:35px}
+#home .wide-entry b{font-size:20px}
+#home .wide-entry small{font-size:13px}
+.rings{gap:6px;padding:18px 8px 12px}
+.rb{width:min(72px,100%)}
+.rb .ico svg{width:36px;height:36px}
+.rl{font-size:15px;font-weight:850}
+.cats{gap:12px}
+.cat{min-height:108px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:17px}
+.cat-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:var(--glow);color:var(--gold-hi)}
+.cat-icon svg{width:32px;height:32px;stroke-width:2.5}
+.tabbar{width:min(520px,calc(100% - 14px));gap:5px;padding:8px}
+.tab{font-size:13px;padding:10px 3px 9px;gap:4px}
+.tab svg{width:28px;height:28px;stroke-width:2.4}
+.reader-tag-icon{width:34px;height:34px}
+.reader-tag-icon svg{width:25px;height:25px}
+.about a{color:var(--gold-hi);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:390px){
+  .hero.identity-hero{height:180px}
+  #home .hbody{padding-left:12px;padding-right:12px}
+  .rb{width:min(66px,100%)}
+  .rb .ico svg{width:33px;height:33px}
+  .tab{font-size:11.5px}
+  .tab svg{width:26px;height:26px}
+}
