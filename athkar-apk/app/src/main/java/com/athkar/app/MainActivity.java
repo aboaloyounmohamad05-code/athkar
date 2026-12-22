@@ -34,6 +34,20 @@ public class MainActivity extends Activity {
     /** الجسر الذي تستخدمه الصفحة لضبط التنبيهات. */
     private class Bridge {
         @JavascriptInterface
+        public String readBundledAsset(String name) {
+            if (name == null || !name.matches("data/(quran-uthmani|bukhari-meta|muslim-meta|bukhari-[0-9]{2}|muslim-[0-9]{2})\\.json")) return "";
+            try (java.io.InputStream in = getAssets().open(name);
+                 java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int count;
+                while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                return new String(out.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
         public void markDone(String id, String date) {
             Reminders.markDone(MainActivity.this, id, date);
         }
