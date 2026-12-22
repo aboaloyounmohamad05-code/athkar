@@ -39,6 +39,7 @@ jobs:
         with:
           node-version: 22
       - name: Bundle the mosque hero photograph for offline display
+        run: mkdir -p athkar-apk/app/src/main/assets/images && curl -fL --retry 3 https://upload.wikimedia.org/wikipedia/commons/b/b8/MasjidNabawi.jpg -o athkar-apk/app/src/main/assets/images/MasjidNabawi.jpg
         run: mkdir -p athkar-apk/app/src/main/assets/images && curl -fL --retry 3 "https://upload.wikimedia.org/wikipedia/commons/b/b8/MasjidNabawi.jpg" -o athkar-apk/app/src/main/assets/images/MasjidNabawi.jpg && printf "Masjid an-Nabawi photograph by Wurzelgnohm, Wikimedia Commons, CC0. Source: https://commons.wikimedia.org/wiki/File:MasjidNabawi.jpg\n" > athkar-apk/app/src/main/assets/images/PHOTO-CREDITS.txt
       - name: Generate assets/index.html from sources (never from a committed copy)
         working-directory: athkar-apk/web
