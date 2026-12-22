@@ -1030,8 +1030,9 @@ document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("searcho
 
 
 /* ---------- القرآن والسنة: تحميل النص الكامل من مصدر خارجي موثق ---------- */
-let qSource = "quran", qData = null, hData = null, qPage = 1, qSurah = 1, qView = "page", qLoadPromise = null, hLoadPromise = null, hadithSearchSeq=0, qSearchSeq=0;
+let qSource = "quran", qData = null, hData = null, qPage = 1, qSurah = 1, qView = "page", qLoadPromise = null, hLoadPromise = null, hadithSearchSeq=0, qSearchSeq=0, mushafLoadSeq=0;
 const QURAN_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani";
+const MUSHAF_PAGE_URL = page => "https://api.islamic.app/v1/mushaf/page/"+page+".svg?font=uthmani&theme=light&width=720";
 const HADITH_URLS = {
   bukhari:"https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari.json",
   muslim:"https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-muslim.json"
@@ -1091,23 +1092,38 @@ async function initQuran(){
   try{await loadQuran();$("quran").dataset.ready="1";if(qSource==="quran")renderQuranPage(qPage);$("quranStatus").textContent="القرآن: نص عثماني من AlQuran Cloud. الصحيحان: قاعدة Hadith API (الإصدار العربي). تُحفظ البيانات على الجهاز بعد أول تحميل لتصفحها لاحقاً دون اتصال.";}
   catch(e){$("quranStatus").textContent="تعذر تحميل النص حالياً. تحقق من الاتصال ثم أعد فتح القسم. لم نعرض نصاً بديلاً غير موثّق.";}
 }
-function renderQuranPage(page){
-  if(!qData)return;
-  if(qView==="surah"){renderQuranSurah(qSurah);return;}
-  $("quranPagePrev").parentElement.style.display="grid";
-  qPage=Math.max(1,Math.min(604,page));
-  const ayahs=qData.surahs.flatMap(s=>s.ayahs.map(a=>({...a,surahName:s.name,surahNumber:s.number}))).filter(a=>a.page===qPage);
-  $("quranPageLabel").textContent="الصفحة "+AR(qPage)+" / ٦٠٤";
-  let lastSurah=0, html="";
+async function loadMushafPage(page){
+  const key="mushaf-svg-"+page,cached=await readCached(key);if(cached)return cached;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+  try{
+    const response=await fetch(MUSHAF_PAGE_URL(page),{signal:controller.signal});if(!response.ok)throw new Error("Mushaf page HTTP "+response.status);
+    const raw=await response.text(),doc=new DOMParser().parseFromString(raw,"image/svg+xml");
+    if(doc.querySelector("parsererror")||doc.documentElement.nodeName.toLowerCase()!=="svg")throw new Error("Invalid Mushaf SVG");
+    doc.querySelectorAll("script,foreignObject").forEach(x=>x.remove());
+    doc.querySelectorAll("*").forEach(el=>[...el.attributes].forEach(attr=>{if(/^on/i.test(attr.name))el.removeAttribute(attr.name);}));
+    const safe=new XMLSerializer().serializeToString(doc.documentElement);await writeCached(key,safe);return safe;
+  }finally{clearTimeout(timer);}
+}
+function renderTextQuranPage(page){
+  const ayahs=qData.surahs.flatMap(s=>s.ayahs.map(a=>({...a,surahName:s.name,surahNumber:s.number}))).filter(a=>a.page===page);
+  let lastSurah=0,html="";
   for(const a of ayahs){
-    if(a.surahNumber!==lastSurah){
-      lastSurah=a.surahNumber;
-      html+='<div class="mushaf-surah">'+qEsc(a.surahName)+'</div>';
-      if(a.surahNumber!==1&&a.surahNumber!==9&&a.numberInSurah===1)html+='<div class="mushaf-basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>';
-    }
+    if(a.surahNumber!==lastSurah){lastSurah=a.surahNumber;html+='<div class="mushaf-surah">'+qEsc(a.surahName)+'</div>';if(a.surahNumber!==1&&a.surahNumber!==9&&a.numberInSurah===1)html+='<div class="mushaf-basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>';}
     html+='<span class="mushaf-text">'+qEsc(a.text)+'</span><span class="ayah-mark">'+AR(a.numberInSurah)+'</span> ';
   }
   $("quranResults").innerHTML='<div class="mushaf-page">'+html+'</div>';
+}
+async function renderQuranPage(page){
+  if(!qData)return;
+  if(qView==="surah"){renderQuranSurah(qSurah);return;}
+  $("quranPagePrev").parentElement.style.display="grid";
+  qPage=Math.max(1,Math.min(604,page));const pageToLoad=qPage,seq=++mushafLoadSeq;
+  $("quranPageLabel").textContent="الصفحة "+AR(qPage)+" / ٦٠٤";
+  $("quranResults").innerHTML='<div class="empty">جارٍ عرض صفحة المصحف…</div>';
+  try{
+    const svg=await loadMushafPage(pageToLoad);if(seq!==mushafLoadSeq||qView!=="page")return;
+    $("quranResults").innerHTML='<div class="mushaf-svg-page">'+svg+'</div>';
+  }catch(e){if(seq!==mushafLoadSeq||qView!=="page")return;renderTextQuranPage(pageToLoad);}
 }
 function renderQuranSurah(number){
   if(!qData)return;
