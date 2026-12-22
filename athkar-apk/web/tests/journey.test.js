@@ -42,3 +42,16 @@ test("search index includes current favourites and custom dhikr", async () => {
   assert.ok(entries.some(x => x[0] === "fav" && x[1].includes("دعاء تجريبي للمفضلة")));
   assert.ok(entries.some(x => x[0] === "custom" && x[1].includes("دعاء خاص لاختبار البحث")));
 });
+
+test("opening a newly added custom dhikr from search opens the matching reader item", async () => {
+  const { page } = await openApp(b, {});
+  await page.evaluate(() => {
+    CUSTOM.push({ t: "دعاء خاص لاختبار فتح نتيجة البحث", n: 2 });
+  });
+  await page.click("#searchopen");
+  await page.fill("#searchin", "دعاء خاص لاختبار فتح نتيجة البحث");
+  await page.waitForTimeout(250);
+  await page.locator(".sr").first().click();
+  assert.equal(await page.evaluate(() => mode), "custom");
+  assert.equal(await page.locator("#text").textContent(), "دعاء خاص لاختبار فتح نتيجة البحث");
+});
