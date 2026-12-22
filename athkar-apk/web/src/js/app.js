@@ -1061,7 +1061,7 @@ document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("searcho
 
 
 /* ---------- القرآن والسنة: تحميل النص الكامل من مصدر خارجي موثق ---------- */
-let qSource = "quran", qData = null, hData = null, qPage = 1, qSurah = 1, qView = "page", qLoadPromise = null, hadithSearchSeq=0;
+let qSource = "quran", qData = null, hData = null, qPage = 1, qSurah = 1, qView = "page", qLoadPromise = null, hLoadPromise = null, hadithSearchSeq=0;
 const QURAN_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani";
 const HADITH_URLS = {
   bukhari:"https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari.json",
@@ -1110,8 +1110,11 @@ async function loadQuran(){
 }
 async function loadHadith(){
   if(hData)return hData;
-  const [b,m]=await Promise.all(Object.entries(HADITH_URLS).map(async([key,url])=>[key,await fetchTextData("hadith-"+key,url)]));
-  hData={bukhari:b[1], muslim:m[1]};return hData;
+  if(hLoadPromise)return hLoadPromise;
+  hLoadPromise=Promise.all(Object.entries(HADITH_URLS).map(async([key,url])=>[key,await fetchTextData("hadith-"+key,url)]))
+    .then(([b,m])=>{hData={bukhari:b[1],muslim:m[1]};return hData;})
+    .finally(()=>{hLoadPromise=null;});
+  return hLoadPromise;
 }
 async function initQuran(){
   if($("quran").dataset.ready==="1")return;
