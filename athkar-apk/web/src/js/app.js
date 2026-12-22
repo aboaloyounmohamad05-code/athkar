@@ -1030,7 +1030,7 @@ document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("searcho
 
 
 /* ---------- القرآن والسنة: تحميل النص الكامل من مصدر خارجي موثق ---------- */
-let qSource = "quran", qData = null, hData = null, qPage = 1, qSurah = 1, qView = "page", qLoadPromise = null, hLoadPromise = null, hadithSearchSeq=0;
+let qSource = "quran", qData = null, hData = null, qPage = 1, qSurah = 1, qView = "page", qLoadPromise = null, hLoadPromise = null, hadithSearchSeq=0, qSearchSeq=0;
 const QURAN_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani";
 const HADITH_URLS = {
   bukhari:"https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari.json",
@@ -1124,7 +1124,7 @@ function renderQuranSearch(query){
   const hits=[];
   for(const s of qData.surahs)for(const a of s.ayahs)if(qNorm(a.text).includes(term))hits.push({s,a});
   $("quranResults").innerHTML=hits.length?hits.slice(0,100).map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'"><b>'+qEsc(s.name)+' — الآية '+AR(a.numberInSurah)+'</b><span>'+qEsc(a.text)+'</span><small>صفحة '+AR(a.page)+'</small></button>').join(""):'<div class="empty">لا توجد نتائج مطابقة.</div>';
-  $("quranResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{ $("quranSearch").value="";qPage=+b.dataset.page;renderQuranPage(qPage); }));
+  $("quranResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{ $("quranSearch").value="";qView="page";document.querySelectorAll(".qview").forEach(x=>x.classList.toggle("on",x.dataset.view==="page"));qPage=+b.dataset.page;renderQuranPage(qPage); }));
 }
 async function renderHadithSearch(query){
   const seq=++hadithSearchSeq, term=qNorm(query.trim());
@@ -1147,7 +1147,7 @@ async function renderHadithSearch(query){
   }catch(e){if(seq!==hadithSearchSeq)return;$("quranResults").innerHTML='<div class="empty">تعذر تحميل الصحيحين. تحقق من الاتصال وأعد المحاولة.</div>';}
 }
 document.querySelectorAll(".qsource").forEach(b=>b.addEventListener("click",()=>qSetSource(b.dataset.source)));
-$("quranSearch").addEventListener("input",e=>{const v=e.target.value;if(qSource==="quran"){if(qData)renderQuranSearch(v);else initQuran().then(()=>renderQuranSearch(v));}else renderHadithSearch(v);});
+$("quranSearch").addEventListener("input",e=>{const v=e.target.value;if(qSource==="quran"){const seq=++qSearchSeq;if(qData)renderQuranSearch(v);else initQuran().then(()=>{if(seq===qSearchSeq)renderQuranSearch(v);});}else renderHadithSearch(v);});
 $("surahSelect").addEventListener("change",e=>{if(!qData)return;const s=qData.surahs.find(x=>x.number===+e.target.value);if(s){qSurah=s.number;qPage=s.ayahs[0].page;$("quranSearch").value="";if(qView==="surah")renderQuranSurah(qSurah);else renderQuranPage(qPage);}});
 document.querySelectorAll(".qview").forEach(b=>b.addEventListener("click",()=>{qView=b.dataset.view;document.querySelectorAll(".qview").forEach(x=>x.classList.toggle("on",x===b));if(qView==="surah")renderQuranSurah(qSurah);else renderQuranPage(qPage);}));
 $("quranPagePrev").addEventListener("click",()=>renderQuranPage(qPage-1));
