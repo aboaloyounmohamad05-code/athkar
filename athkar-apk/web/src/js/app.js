@@ -1119,7 +1119,7 @@ async function loadHadith(){
 async function initQuran(){
   if($("quran").dataset.ready==="1")return;
   $("quranStatus").textContent="جارٍ تحميل فهرس القرآن الكريم…";
-  try{await loadQuran();$("quran").dataset.ready="1";if(qSource==="quran")renderQuranPage(qPage);$("quranStatus").textContent="القرآن الكريم وصحيحا البخاري ومسلم مضمّنة داخل التطبيق؛ القراءة والبحث يعملان دون اتصال بالإنترنت.";}
+  try{await loadQuran();$("quran").dataset.ready="1";if(qSource==="quran")renderQuranPage(qPage);$("quranStatus").textContent="النص القرآني العثماني من Tanzil (CC BY 3.0)، وصحيحا البخاري ومسلم من Hadith API؛ النصوص مضمّنة داخل التطبيق وتعمل دون اتصال.";}
   catch(e){$("quranStatus").textContent="تعذر قراءة ملفات النصوص المحلية. أعد تثبيت نسخة التطبيق بعد اكتمال البناء."; }
 }
 function renderTextQuranPage(page){
