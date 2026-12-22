@@ -164,12 +164,17 @@
 
     <button class="searchbar" id="searchopen" type="button" aria-label="بحث في الأذكار"><svg class="ic"><use href="#i-search"/></svg><span>ابحث في الأذكار والأدعية</span></button>
 
-    <div class="sec">أقسام الأذكار</div>
-    <div class="rings" id="rings"></div>
+    <section class="home-block" aria-labelledby="dailySectionsTitle">
+      <div class="block-heading"><div><span class="block-eyebrow">ابدأ من هنا</span><h2 id="dailySectionsTitle">أقسام الأذكار</h2></div><span class="block-note">اختر وردك</span></div>
+      <div class="rings" id="rings"></div>
+    </section>
 
-    <div class="sec">أدعية وأذكار أخرى</div>
-    <div class="cats" id="cats"></div>
+    <section class="home-block secondary-block" aria-labelledby="otherSectionsTitle">
+      <div class="block-heading"><div><span class="block-eyebrow">مساحة إضافية</span><h2 id="otherSectionsTitle">أدعية وأذكار أخرى</h2></div></div>
+      <div class="cats" id="cats"></div>
+    </section>
 
+    <section class="home-block quote-block" aria-label="ذكر اليوم">
     <div class="daily" id="daily">
       <div class="dl">ذكر اليوم</div>
       <div class="dt" id="d_t"></div>
@@ -179,6 +184,7 @@
         <button class="pill" id="d_copy"><svg class="ic"><use href="#i-copy"/></svg>نسخ</button>
       </div>
     </div>
+    </section>
   </div>
 </section>
 
