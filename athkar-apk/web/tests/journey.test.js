@@ -5,30 +5,46 @@ let b;
 test.before(async () => { b = await launch(); });
 test.after(async () => { await b.close(); });
 
-test("daily journey reflects today's completed sections and starts the next unfinished one", async () => {
-  const { page, errors } = await openApp(b, {
-    now: "2026-12-22T10:00:00+03:00",
-    seed: { athkar_hist_v1: { "2026-12-22": { morning: 1, afterprayer: 1 } } }
+test("home is compact and orders prayer before the time-appropriate dhikr", async () => {
+  const { page, errors } = await openApp(b, {});
+  const order = await page.evaluate(() => {
+    const ids = ["nextp", "nowcard", "searchopen", "openAllDhikr"];
+    return ids.map(id => [...document.querySelector("#home .hbody").children].findIndex(x => x.id === id));
   });
-  assert.equal(await page.locator("#journeyCount").textContent(), "٢/٣");
-  assert.equal(await page.locator('[data-journey="morning"] .journey-state').textContent(), "مكتمل ✓");
-  assert.equal(await page.locator('[data-journey="afterprayer"] .journey-state').textContent(), "مكتمل ✓");
-  assert.equal(await page.locator('[data-journey="evening"] .journey-state').textContent(), "ابدأ");
-  await page.click("#journeyNext");
-  assert.equal(await page.evaluate(() => mode), "evening");
+  assert.ok(order.every(x => x >= 0));
+  assert.deepEqual(order, [...order].sort((a,b) => a-b));
+  assert.equal(await page.locator("#journey").count(), 0);
+  assert.equal(await page.locator("#daily").count(), 0);
   assert.deepEqual(errors, []);
 });
 
-test("journey completion is derived from existing history and does not create another storage key", async () => {
-  const { page } = await openApp(b, {
-    now: "2026-12-22T10:00:00+03:00",
-    seed: { athkar_hist_v1: { "2026-12-22": { morning: 1, afterprayer: 1, evening: 1 } } }
-  });
-  assert.equal(await page.locator("#journeyCount").textContent(), "٣/٣");
-  assert.equal(await page.locator("#journeyNext").isDisabled(), true);
-  const keys = await page.evaluate(() => Object.keys(localStorage));
-  assert.ok(keys.includes("athkar_hist_v1"));
-  assert.ok(!keys.some(k => k.toLowerCase().includes("journey")));
+test("all adhkar screen contains main and secondary categories with icons", async () => {
+  const { page, errors } = await openApp(b, {});
+  await page.click("#openAllDhikr");
+  assert.equal(await page.locator("#alladhkar").isVisible(), true);
+  assert.ok(await page.locator("#rings .ringbtn").count() >= 5);
+  assert.ok(await page.locator("#cats .cat").count() >= 10);
+  assert.equal(await page.locator("#cats .cat:not(:has(.cat-icon))").count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+test("calendar displays Hijri and Gregorian dates", async () => {
+  const { page, errors } = await openApp(b, {});
+  await page.click("#tab_stats");
+  assert.notEqual((await page.locator("#hijriToday").textContent()).trim(), "—");
+  assert.notEqual((await page.locator("#gregToday").textContent()).trim(), "—");
+  assert.equal(await page.locator("#stats .pgt").textContent(), "التقويم");
+  assert.deepEqual(errors, []);
+});
+
+test("Quran and Sunnah screen exposes page, surah and hadith search modes", async () => {
+  const { page, errors } = await openApp(b, {});
+  await page.click("#tab_quran");
+  assert.equal(await page.locator("#quran").isVisible(), true);
+  assert.equal(await page.locator('[data-view="page"]').count(), 1);
+  assert.equal(await page.locator('[data-view="surah"]').count(), 1);
+  assert.equal(await page.locator('[data-source="hadith"]').count(), 1);
+  assert.deepEqual(errors, []);
 });
 
 test("search index includes current favourites and custom dhikr", async () => {
@@ -45,9 +61,7 @@ test("search index includes current favourites and custom dhikr", async () => {
 
 test("opening a newly added custom dhikr from search opens the matching reader item", async () => {
   const { page } = await openApp(b, {});
-  await page.evaluate(() => {
-    CUSTOM.push({ t: "دعاء خاص لاختبار فتح نتيجة البحث", n: 2 });
-  });
+  await page.evaluate(() => { CUSTOM.push({ t: "دعاء خاص لاختبار فتح نتيجة البحث", n: 2 }); });
   await page.click("#searchopen");
   await page.fill("#searchin", "دعاء خاص لاختبار فتح نتيجة البحث");
   await page.waitForTimeout(250);
