@@ -223,9 +223,11 @@ $("rings").innerHTML = ORDER.map(m => `
     <div class="rs" data-rs="${m}"></div>
   </button>`).join("");
 function renderCats(){
-  $("cats").innerHTML = EXTRA.map(m => `<button class="cat" data-go="${m}">${DATA[m].title}</button>`).join("")
-    + `<button class="cat special" data-go="fav">★ مفضلتي${FAV.length ? " (" + AR(FAV.length) + ")" : ""}</button>`
-    + `<button class="cat special" data-go="custom">✎ أذكاري${CUSTOM.length ? " (" + AR(CUSTOM.length) + ")" : ""}</button>`;
+  const iconFor = {home:"i-home",food:"i-star",wudu:"i-afterprayer",mosque:"i-mosque",travel:"i-right",rain:"i-evening",istikhara:"i-star",distress:"i-bell",sick:"i-afterprayer",daily:"i-clock"};
+  const catButton = (key,title,icon,extra="") => `<button class="cat ${extra}" data-go="${key}"><span class="cat-icon"><svg class="ic"><use href="#${icon}"/></svg></span><span class="cat-name">${title}</span></button>`;
+  $("cats").innerHTML = EXTRA.map(m => catButton(m,DATA[m].title,iconFor[m]||"i-star")).join("")
+    + catButton("fav","مفضلتي"+(FAV.length ? " ("+AR(FAV.length)+")" : ""),"i-star","special")
+    + catButton("custom","أذكاري"+(CUSTOM.length ? " ("+AR(CUSTOM.length)+")" : ""),"i-copy","special");
   $("cats").querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
 }
 function go(m){ buzz(10); if(m === "custom"){ openCustom(); return; } start(m); }
@@ -1114,12 +1116,13 @@ async function loadHadith(){
 async function initQuran(){
   if($("quran").dataset.ready==="1")return;
   $("quranStatus").textContent="جارٍ تحميل فهرس القرآن الكريم…";
-  try{await loadQuran();$("quran").dataset.ready="1";renderQuranPage(qPage);$("quranStatus").textContent="النص القرآني برواية حفص — مصدر النص: AlQuran Cloud (Uthmani). يُحفظ النص على الجهاز بعد أول تحميل لتصفحه لاحقاً دون اتصال.";}
+  try{await loadQuran();$("quran").dataset.ready="1";renderQuranPage(qPage);$("quranStatus").textContent="القرآن: نص عثماني من AlQuran Cloud. الصحيحان: قاعدة Hadith API (الإصدار العربي). تُحفظ البيانات على الجهاز بعد أول تحميل لتصفحها لاحقاً دون اتصال.";}
   catch(e){$("quranStatus").textContent="تعذر تحميل النص حالياً. تحقق من الاتصال ثم أعد فتح القسم. لم نعرض نصاً بديلاً غير موثّق.";}
 }
 function renderQuranPage(page){
   if(!qData)return;
   if(qView==="surah"){renderQuranSurah(qSurah);return;}
+  $("quranPagePrev").parentElement.style.display="grid";
   qPage=Math.max(1,Math.min(604,page));
   const ayahs=qData.surahs.flatMap(s=>s.ayahs.map(a=>({...a,surahName:s.name,surahNumber:s.number}))).filter(a=>a.page===qPage);
   $("quranPageLabel").textContent="الصفحة "+AR(qPage)+" / ٦٠٤";
@@ -1128,7 +1131,7 @@ function renderQuranPage(page){
 function renderQuranSurah(number){
   if(!qData)return;
   const s=qData.surahs.find(x=>x.number===number);if(!s)return;
-  qSurah=number;$("surahSelect").value=String(number);
+  qSurah=number;$("surahSelect").value=String(number);$("quranPagePrev").parentElement.style.display="none";
   $("quranPageLabel").textContent=qEsc(s.name)+" · "+AR(s.numberOfAyahs)+" آية";
   $("quranResults").innerHTML=s.ayahs.map(a=>'<article class="mushaf-ayah"><span class="mushaf-text">'+qEsc(a.text)+'</span><span class="ayah-mark">'+AR(a.numberInSurah)+'</span></article>').join("");
 }
