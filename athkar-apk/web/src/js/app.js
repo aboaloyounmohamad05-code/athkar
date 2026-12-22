@@ -25,7 +25,7 @@ const SAVED_SET = store.get("athkar_set_v1", {});
 const SET = Object.assign({theme: "light", haptics: true, fs: 1, auto: false, showFadl: true, showRef: true, tashkeel: true}, SAVED_SET);
 const saveSet = () => store.set("athkar_set_v1", SET);
 // لا نستبدل اختيار المظهر السابق عند التحديث؛ نضيف الافتراضي فقط للمستخدم الجديد.
-if(!SET.v4){ SET.v4 = 1; if(!SAVED_SET.theme) SET.theme = "light"; saveSet(); }
+if(!SET.v4){ SET.v4 = 1; if(!SAVED_SET.theme) SET.theme = "light"; }
 const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
 function applyTheme(){
   const light = SET.theme === "light" || (SET.theme === "auto" && mq && mq.matches);
