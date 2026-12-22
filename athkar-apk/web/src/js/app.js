@@ -196,7 +196,7 @@ function renderCats(){
   const catButton = (key,title,icon,extra="") => `<button class="cat ${extra}" data-go="${key}"><span class="cat-icon"><svg class="ic"><use href="#${icon}"/></svg></span><span class="cat-name">${title}</span></button>`;
   $("cats").innerHTML = EXTRA.map(m => catButton(m,DATA[m].title,iconFor[m]||"i-star")).join("")
     + catButton("fav","مفضلتي"+(FAV.length ? " ("+AR(FAV.length)+")" : ""),"i-star","special")
-    + catButton("custom","أذكاري"+(CUSTOM.length ? " ("+AR(CUSTOM.length)+")" : ""),"i-copy","special");
+    + catButton("custom","أذكاري"+(CUSTOM.length ? " ("+AR(CUSTOM.length)+")" : ""),"i-book-open","special");
   $("cats").querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
 }
 function go(m){ buzz(10); if(m === "custom"){ openCustom(); return; } start(m); }
