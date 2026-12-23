@@ -755,3 +755,32 @@ html[data-theme="dark"] .mushaf-page{background:#20251f;color:#f1e8d1;border-col
 html[data-theme="dark"] .mushaf-surah{color:#e2c47d;border-color:rgba(226,196,125,.42)}
 html[data-theme="dark"] .mushaf-basmala,html[data-theme="dark"] .mushaf-text{color:#f1e8d1}
 .quran-search input:focus-visible,.hadith-browser select:focus-visible,.quran-tools select:focus-visible,.quran-actions .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* Final reader typography, navigation, and accessible control states */
+.mushaf-text{font-family:"KFGQPC-Uthmanic-Hafs","Noto Naskh Arabic",serif;font-size:clamp(23px,5vw,27px);line-height:2.55;font-weight:400}
+.mushaf-basmala{font-family:"KFGQPC-Uthmanic-Hafs","Noto Naskh Arabic",serif;font-size:clamp(22px,4.8vw,26px);line-height:2.3}
+.time-suggestion{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:24px 18px}
+.time-suggestion-icon{width:76px;height:76px;display:grid;place-items:center;border-radius:22px;background:var(--glow);color:var(--gold-hi)}
+.time-suggestion-icon .ic{width:42px;height:42px}
+.time-tag{font-size:12px;color:var(--gold-hi);font-weight:800}
+.time-suggestion h3{font-size:25px;color:var(--ink);font-weight:900}
+.time-suggestion p{font-size:15px;line-height:1.9;color:var(--muted)}
+.time-suggestion .time-progress{padding:10px 12px;border-radius:10px;background:var(--bg2);color:var(--ink);width:100%}
+.time-suggestion .btn{width:100%;min-height:52px}
+.hero.identity-hero .hbtn-settings{right:auto;left:14px}
+.hero.identity-hero .hbtn-settings .ic{width:22px;height:22px}
+.tasbih-entry{margin:0 0 14px}
+html[data-theme="light"]{--focus-ring:#76551f;--control-surface:#fffefa;--control-text:#20372e;--control-border:#c7d2c8}
+html[data-theme="dark"]{--focus-ring:#f2d48e;--control-surface:#17392d;--control-text:#f1f0e8;--control-border:#8b7952}
+button,input,select,textarea{accent-color:var(--gold)}
+.btn,.qsource,.qview,.tab,.ringbtn,.cat,.hbtn,.icon-btn,.mbtn,.chips button,
+.hadith-browser select,.quran-tools select,.quran-search input{color:var(--control-text);border-color:var(--control-border)}
+.qsource,.qview,.hadith-browser select,.quran-tools select,.quran-search input{background:var(--control-surface)}
+.qsource.on,.tab.on{background:#124b39;color:#fff;border-color:#124b39}
+html[data-theme="dark"] .qsource.on,html[data-theme="dark"] .tab.on{background:#d3b16c;color:#173629;border-color:#d3b16c}
+html[data-theme="light"] .btn:not(.primary),html[data-theme="light"] .qview,html[data-theme="light"] .ringbtn,html[data-theme="light"] .cat{background:#fffefa;color:#20372e}
+html[data-theme="dark"] .btn:not(.primary),html[data-theme="dark"] .qview,html[data-theme="dark"] .ringbtn,html[data-theme="dark"] .cat{background:#17392d;color:#f1f0e8}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--focus-ring)!important;outline-offset:3px!important}
+button:disabled{opacity:.55}
+.tabbar .tab{min-width:0;white-space:nowrap}
+@media(max-width:390px){.tabbar .tab{font-size:9px}.tabbar .tab svg{width:22px;height:22px}}
