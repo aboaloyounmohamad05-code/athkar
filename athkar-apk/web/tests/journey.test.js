@@ -123,26 +123,6 @@ test("Quran reader separates basmala from verse one and loads the KFGQPC Mushaf 
   assert.deepEqual(errors, []);
 });
 
-test("Quran uses the bundled KFGQPC Mushaf font and Sunnah browsing is Arabic and offline", async () => {
-  const { page, errors } = await openApp(b, {});
-  await page.click("#tab_quran");
-  await page.waitForSelector(".mushaf-text");
-  const font = await page.locator(".mushaf-text").first().evaluate(el => getComputedStyle(el).fontFamily);
-  assert.match(font, /KFGQPC-Uthmanic-Hafs/);
-
-  await page.click('[data-source="hadith"]');
-  await page.waitForSelector("#hadithBrowser:not([hidden])");
-  await page.waitForSelector("#quranResults .hadith-hit");
-  const firstBookOptions = await page.locator("#hadithSection option").allTextContents();
-  assert.ok(firstBookOptions.some(x => x.includes("بدء الوحي")));
-  assert.ok(!firstBookOptions.some(x => /Revelation|Belief|Knowledge/.test(x)));
-
-  await page.selectOption("#hadithBook", "muslim");
-  await page.waitForFunction(() => [...document.querySelectorAll("#hadithSection option")].some(x => x.textContent.includes("الإيمان")));
-  await page.waitForSelector("#quranResults .hadith-hit");
-  assert.deepEqual(errors, []);
-});
-
 test("light and dark themes keep visible contrast and focus indicators", async () => {
   const { page } = await openApp(b, {});
   const states = await page.evaluate(() => {
@@ -176,10 +156,14 @@ test("Sunnah browser shows offline hadiths for both books without requiring a se
   await page.click("#tab_quran");
   await page.click('[data-source="hadith"]');
   await page.waitForFunction(() => document.querySelectorAll("#quranResults .hadith-hit p").length > 0);
+  const bukhariSections = await page.locator("#hadithSection option").allTextContents();
+  assert.ok(bukhariSections.some(x => x.includes("بدء الوحي")));
+  assert.ok(!bukhariSections.some(x => /Revelation|Belief|Knowledge/.test(x)));
   const bukhari = await page.locator("#quranResults .hadith-hit").count();
   assert.ok(bukhari > 0);
   assert.equal(await page.locator("#hadithBrowser").isVisible(), true);
   await page.selectOption("#hadithBook","muslim");
+  await page.waitForFunction(() => [...document.querySelectorAll("#hadithSection option")].some(x => x.textContent.includes("الإيمان")));
   await page.waitForFunction(() => document.querySelector("#quranResults .hadith-hit b")?.textContent.includes("صحيح مسلم"));
   assert.ok(await page.locator("#quranResults .hadith-hit p").count() > 0);
   assert.deepEqual(errors, []);
