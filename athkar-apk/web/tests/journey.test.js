@@ -146,13 +146,14 @@ test("Quran uses the bundled KFGQPC Mushaf font and Sunnah browsing is Arabic an
 test("light and dark themes keep visible contrast and focus indicators", async () => {
   const { page } = await openApp(b, {});
   const states = await page.evaluate(() => {
-    const button = document.querySelector("#tab_home");
+    const button = document.querySelector("#tab_prayer");
+    const panel = document.querySelector("#quran .panel");
     const input = document.querySelector("#quranSearch");
     const root = document.documentElement;
     root.dataset.theme = "light";
-    const light = { fg: getComputedStyle(button).color, bg: getComputedStyle(button).backgroundColor };
+    const light = { fg: getComputedStyle(button).color, bg: getComputedStyle(panel).backgroundColor };
     root.dataset.theme = "dark";
-    const dark = { fg: getComputedStyle(button).color, bg: getComputedStyle(button).backgroundColor };
+    const dark = { fg: getComputedStyle(button).color, bg: getComputedStyle(panel).backgroundColor };
     input.focus();
     const outline = getComputedStyle(input).outlineStyle;
     return { light, dark, outline };
