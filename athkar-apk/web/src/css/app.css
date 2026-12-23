@@ -784,3 +784,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 button:disabled{opacity:.55}
 .tabbar .tab{min-width:0;white-space:nowrap}
 @media(max-width:390px){.tabbar .tab{font-size:9px}.tabbar .tab svg{width:22px;height:22px}}
+
+/* Contrast corrections for prominent and image-overlay controls */
+html[data-theme="light"] .btn.primary{background:#124b39;color:#fff;border-color:#124b39}
+html[data-theme="dark"] .btn.primary{background:#d3b16c;color:#173629;border-color:#d3b16c}
+html[data-theme="light"] .chips button.on,html[data-theme="dark"] .chips button.on{color:#2a1d00}
+.hero.identity-hero .hbtn{color:#fff;border-color:rgba(255,255,255,.58);background:rgba(5,28,21,.72)}
+html[data-theme="dark"] .ayah-mark{color:#e2c47d;border-color:#e2c47d;background:#20251f}
