@@ -3,6 +3,9 @@ name: Release (signed AAB and APK)
 #   KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - final/chatgpt-3.4
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -11,9 +14,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Generate assets/index.html from sources
+          cache: npm
+          cache-dependency-path: athkar-apk/web/package-lock.json
+      - name: Install web test dependencies
         working-directory: athkar-apk/web
-        run: node build.js
+        run: npm ci
+      - name: Install Chromium for browser regression tests
+        working-directory: athkar-apk/web
+        run: npx playwright install --with-deps chromium
+      - name: Build and run the complete web test suite
+        working-directory: athkar-apk/web
+        run: npm test
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -22,12 +33,20 @@ jobs:
         with:
           gradle-version: 8.9
           build-root-directory: athkar-apk
-      - name: Decode keystore
+      - name: Validate signing secrets and decode keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then echo "KEYSTORE_BASE64 secret is missing"; exit 1; fi
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then echo "::error::$name secret is missing"; exit 1; fi
+          done
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          test -s "$RUNNER_TEMP/release.jks"
+          chmod 600 "$RUNNER_TEMP/release.jks"
       - name: Build signed AAB and APK
         working-directory: athkar-apk
         env:
@@ -36,9 +55,24 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle bundleRelease assembleRelease --no-daemon
+      - name: Verify signed release outputs and create checksums
+        working-directory: athkar-apk
+        run: |
+          set -euo pipefail
+          APK="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
+          AAB="$(find app/build/outputs/bundle/release -maxdepth 1 -name '*.aab' -print -quit)"
+          test -n "$APK" && test -s "$APK"
+          test -n "$AAB" && test -s "$AAB"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK"
+          jarsigner -verify "$AAB"
+          sha256sum "$APK" "$AAB" > release-SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: athkar-release
+          name: athkar-release-v3.4
+          if-no-files-found: error
           path: |
             athkar-apk/app/build/outputs/bundle/release/*.aab
             athkar-apk/app/build/outputs/apk/release/*.apk
+            athkar-apk/release-SHA256SUMS.txt

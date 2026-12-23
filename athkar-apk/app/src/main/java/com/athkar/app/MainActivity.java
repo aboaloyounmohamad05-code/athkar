@@ -34,6 +34,45 @@ public class MainActivity extends Activity {
     /** الجسر الذي تستخدمه الصفحة لضبط التنبيهات. */
     private class Bridge {
         @JavascriptInterface
+        public String readBundledAsset(String name) {
+            if (name == null || !name.matches("data/(quran-uthmani|bukhari-meta|muslim-meta|bukhari-[0-9]{2}|muslim-[0-9]{2})\\.json")) return "";
+            try (java.io.InputStream in = getAssets().open(name);
+                 java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int count;
+                while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                return new String(out.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public String readBundledAssetChunk(String name, int offset, int maxBytes) {
+            if (name == null || !name.matches("data/(quran-uthmani|bukhari-meta|muslim-meta|bukhari-[0-9]{2}|muslim-[0-9]{2})\\.json")) return "";
+            if (offset < 0 || maxBytes < 1) return "";
+            int safeLength = Math.min(maxBytes, 192 * 1024);
+            try (java.io.InputStream in = getAssets().open(name)) {
+                long remaining = offset;
+                while (remaining > 0) {
+                    long skipped = in.skip(remaining);
+                    if (skipped <= 0) {
+                        if (in.read() == -1) return "";
+                        skipped = 1;
+                    }
+                    remaining -= skipped;
+                }
+                byte[] buffer = new byte[safeLength];
+                int count = in.read(buffer);
+                if (count <= 0) return "";
+                byte[] chunk = count == buffer.length ? buffer : java.util.Arrays.copyOf(buffer, count);
+                return android.util.Base64.encodeToString(chunk, android.util.Base64.NO_WRAP);
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
         public void markDone(String id, String date) {
             Reminders.markDone(MainActivity.this, id, date);
         }

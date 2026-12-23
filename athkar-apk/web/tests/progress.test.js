@@ -40,10 +40,10 @@ test("repetition counts are honoured: every dhikr needs exactly n taps", async (
   assert.equal(r.length, 22);
   for (const [n, before, after] of r) { assert.equal(before, 1, "n=" + n); assert.equal(after, 0); }
 });
-test("tapping an already completed dhikr moves on to the next one (current behaviour)", async () => {
+test("tapping an already completed dhikr moves on to the next one, ignoring a tap within 700 ms of completion", async () => {
   const { page } = await openApp(b, { now: NOW });
-  const r = await page.evaluate(() => { start("sleep", true); const c = document.getElementById("counter"); for (let k = 0; k < DATA.sleep.items[0].n; k++) c.click(); const i0 = idx; c.click(); return [i0, idx, counts[0]]; });
-  assert.deepEqual(r, [0, 1, 0]);
+  const r = await page.evaluate(async () => { start("sleep", true); const c = document.getElementById("counter"); for (let k = 0; k < DATA.sleep.items[0].n; k++) c.click(); const i0 = idx; c.click(); const ignored = idx; await new Promise(r => setTimeout(r, 800)); c.click(); return [i0, ignored, idx, counts[0]]; });
+  assert.deepEqual(r, [0, 0, 1, 0]);
 });
 test("an interrupted section resumes at the same dhikr with the same counts, only on the same day", async () => {
   const { page } = await openApp(b, { now: NOW });
@@ -96,4 +96,10 @@ test("badges are awarded once and stay recorded", async () => {
   const { page } = await openApp(b, { now: NOW, seed: { athkar_hist_v1: days("2026-12-16", "2026-12-17", "2026-12-18") } });
   await page.evaluate(() => { checkBadges(); checkBadges(); });
   assert.deepEqual(await ls(page, "athkar_badges_v1"), ["s3"]);
+});
+
+test("restart asks for a second press once progress exists, and is immediate on a fresh section", async () => {
+  const { page } = await openApp(b, { now: NOW });
+  const r = await page.evaluate(() => { start("sleep", true); const f = document.getElementById("restart"); document.getElementById("counter").click(); f.click(); const armed = f.classList.contains("armed"), still = counts[0] !== DATA.sleep.items[0].n; f.click(); return [armed, still, counts[0] === DATA.sleep.items[0].n, f.classList.contains("armed")]; });
+  assert.deepEqual(r, [true, true, true, false]);
 });
