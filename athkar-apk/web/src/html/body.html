@@ -259,9 +259,20 @@
         <b id="quranPageLabel">الصفحة —</b>
         <button class="btn" id="quranPageNext" type="button">الصفحة التالية</button>
       </div>
-      <div class="quran-view" id="quranResults" aria-live="polite">
-        <div class="empty">سيظهر نص المصحف هنا بعد تحميل مصدر النص الموثوق.</div>
+    </div>
+    <div class="panel hadith-browser" id="hadithBrowser" hidden>
+      <label for="hadithBook">المصدر</label>
+      <select id="hadithBook"><option value="bukhari">صحيح البخاري</option><option value="muslim">صحيح مسلم</option></select>
+      <label for="hadithSection">الكتاب / الباب</label>
+      <select id="hadithSection"><option value="">جارٍ تحميل الفهرس…</option></select>
+      <div class="quran-actions">
+        <button class="btn" id="hadithPrev" type="button">السابق</button>
+        <b id="hadithPageLabel">الأحاديث</b>
+        <button class="btn" id="hadithNext" type="button">التالي</button>
       </div>
+    </div>
+    <div class="quran-view" id="quranResults" aria-live="polite">
+      <div class="empty">سيظهر نص المصحف هنا بعد تحميل مصدر النص الموثوق.</div>
     </div>
     <div class="quran-source-note" id="quranStatus" role="status">يتم تحميل النصوص من مصادر رقمية موثوقة عند توفر الاتصال بالإنترنت.</div>
   </div>
