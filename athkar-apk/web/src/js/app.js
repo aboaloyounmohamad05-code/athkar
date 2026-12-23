@@ -1132,7 +1132,7 @@ async function loadHadith(){
 async function initQuran(){
   if($("quran").dataset.ready==="1")return;
   $("quranStatus").textContent="جارٍ تحميل فهرس القرآن الكريم…";
-  try{await loadQuran();$("quran").dataset.ready="1";if(qSource==="quran")renderQuranPage(qPage);$("quranStatus").textContent="النص القرآني العثماني من Tanzil (CC BY 3.0)، وصحيحا البخاري ومسلم من Hadith API؛ النصوص مضمّنة داخل التطبيق وتعمل دون اتصال.";}
+  try{await loadQuran();$("quran").dataset.ready="1";if(qSource==="quran")renderQuranPage(qPage);$("quranStatus").textContent="النص القرآني من Tanzil (CC BY 3.0)، وبيانات الصحيحين مضمّنة محلياً؛ تعمل المكتبة دون اتصال بالإنترنت.";}
   catch(e){console.error("Offline Quran data load failed:",e);$("quranStatus").textContent="تعذر فتح مكتبة القرآن المضمّنة. أعد تثبيت أحدث نسخة من التطبيق."; }
 }
 function renderTextQuranPage(page){
@@ -1169,26 +1169,70 @@ function renderQuranSearch(query){
   $("quranResults").innerHTML=hits.length?hits.slice(0,100).map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'" data-surah="'+s.number+'"><b>'+qEsc(s.name)+' — الآية '+AR(a.numberInSurah)+'</b><span>'+qEsc(a.text)+'</span><small>صفحة '+AR(a.page)+'</small></button>').join(""):'<div class="empty">لا توجد نتائج مطابقة.</div>';
   $("quranResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{ $("quranSearch").value="";qView="page";document.querySelectorAll(".qview").forEach(x=>x.classList.toggle("on",x.dataset.view==="page"));qPage=+b.dataset.page;qSurah=+b.dataset.surah;$("surahSelect").value=String(qSurah);renderQuranPage(qPage); }));
 }
+let hadithPage=0, hadithMode="browse";
+const HADITH_PAGE_SIZE=15;
+function selectedHadithBook(){return $("hadithBook").value==="muslim"?"muslim":"bukhari";}
+function hadithSectionItems(book){
+  const data=hData&&hData[book]; if(!data)return [];
+  const sections=data.metadata.sections||{};
+  return Object.keys(sections).map(key=>({key,name:sections[key]||("القسم "+key)}));
+}
+function hadithItemsForSection(book,sectionKey,query){
+  const data=hData[book],term=qNorm(query||"");
+  return data.hadiths.filter(h=>{
+    const ref=h.reference||{};
+    if(String(ref.book)!==String(sectionKey))return false;
+    const text=String(h.text||h.arabic||h.hadith||"");
+    return text.trim()&&(!term||qNorm(text).includes(term));
+  });
+}
+function renderHadithPage(){
+  if(!hData)return;
+  const book=selectedHadithBook(),section=$("hadithSection").value;
+  const items=hadithItemsForSection(book,section,$("quranSearch").value);
+  const pages=Math.max(1,Math.ceil(items.length/HADITH_PAGE_SIZE));
+  hadithPage=Math.max(0,Math.min(hadithPage,pages-1));
+  const shown=items.slice(hadithPage*HADITH_PAGE_SIZE,(hadithPage+1)*HADITH_PAGE_SIZE);
+  const label=book==="bukhari"?"صحيح البخاري":"صحيح مسلم";
+  $("hadithPageLabel").textContent=AR(hadithPage+1)+" / "+AR(pages)+" · "+AR(items.length)+" حديث";
+  $("hadithPrev").disabled=hadithPage===0;$("hadithNext").disabled=hadithPage>=pages-1;
+  $("quranResults").innerHTML=shown.length?shown.map(h=>{
+    const text=String(h.text||h.arabic||h.hadith||"");
+    const number=h.hadithnumber??h.number??h.id??"—";
+    return '<article class="hadith-hit"><b>'+label+' · الحديث '+AR(number)+'</b><p>'+qEsc(text)+'</p></article>';
+  }).join(""):'<div class="empty">لا توجد أحاديث ذات متن عربي في هذا الباب ضمن النسخة المضمّنة.</div>';
+}
 async function renderHadithSearch(query){
-  const seq=++hadithSearchSeq, term=qNorm(query.trim());
-  if(!term){$("quranResults").innerHTML='<div class="empty">اكتب كلمة للبحث في نصوص صحيح البخاري وصحيح مسلم.</div>';return;}
-  $("quranResults").innerHTML='<div class="empty">جارٍ تحميل نصوص الصحيحين والبحث فيها…</div>';
+  const seq=++hadithSearchSeq,term=qNorm(query.trim());
+  hadithMode=term?"search":"browse";
+  $("quranResults").innerHTML='<div class="empty">جارٍ تجهيز مكتبة الصحيحين المضمّنة…</div>';
   try{
-    const data=await loadHadith();if(seq!==hadithSearchSeq)return;
-    const books=[["صحيح البخاري",data.bukhari],["صحيح مسلم",data.muslim]],hits=[];
-    for(const [book,j] of books){
-      const list=j.hadiths||j.data||[];
-      for(const h of list){
-        const t=h.text||h.arabic||h.hadith||"";
-        if(t&&qNorm(t).includes(term)){
-          const section=(j.metadata&&j.metadata.sections&&j.metadata.sections[String(h.reference&&h.reference.book)])||"";
-          hits.push({book,h,t,section});
+    await loadHadith();if(seq!==hadithSearchSeq)return;
+    $("hadithBrowser").hidden=!!term;
+    if(term){
+      const books=[["صحيح البخاري",hData.bukhari],["صحيح مسلم",hData.muslim]],hits=[];
+      for(const [book,data] of books)for(const h of data.hadiths){
+        const text=String(h.text||h.arabic||h.hadith||"");
+        if(text.trim()&&qNorm(text).includes(term)){
+          const section=(data.metadata.sections||{})[String(h.reference&&h.reference.book)]||"";
+          hits.push({book,h,text,section});
         }
       }
+      $("quranResults").innerHTML=hits.length?hits.slice(0,100).map(({book,h,text,section})=>'<article class="hadith-hit"><b>'+book+' · الحديث '+AR(h.hadithnumber??h.number??h.id??"—")+'</b>'+(section?'<small>'+qEsc(section)+'</small>':"")+'<p>'+qEsc(text)+'</p></article>').join(""):'<div class="empty">لا توجد نتائج مطابقة في نصوص الصحيحين.</div>';
+      return;
     }
-    $("quranResults").innerHTML=hits.length?hits.slice(0,100).map(({book,h,t,section})=>'<article class="hadith-hit"><b>'+book+' · الحديث '+AR(h.hadithnumber||h.number||h.id||"—")+'</b>'+(section?'<small>'+qEsc(section)+'</small>':"")+'<p>'+qEsc(t)+'</p></article>').join(""):'<div class="empty">لا توجد نتائج مطابقة في النص المحمّل.</div>';
-  }catch(e){if(seq!==hadithSearchSeq)return;$("quranResults").innerHTML='<div class="empty">تعذر قراءة ملفات الصحيحين المضمّنة. أعد تثبيت التطبيق.</div>';}
+    $("hadithBrowser").hidden=false;
+    const book=selectedHadithBook(),sections=hadithSectionItems(book);
+    $("hadithSection").innerHTML=sections.map(s=>'<option value="'+qEsc(s.key)+'">'+qEsc(s.name)+'</option>').join("");
+    const firstWithText=sections.find(s=>hadithItemsForSection(book,s.key,"").length);
+    if(firstWithText)$("hadithSection").value=firstWithText.key;
+    hadithPage=0;renderHadithPage();
+  }catch(e){if(seq!==hadithSearchSeq)return;$("hadithBrowser").hidden=true;$("quranResults").innerHTML='<div class="empty">تعذر قراءة ملفات الصحيحين المضمّنة. أعد تثبيت التطبيق.</div>';}
 }
+$("hadithBook").addEventListener("change",()=>{hadithPage=0;const book=selectedHadithBook(),sections=hadithSectionItems(book);$("hadithSection").innerHTML=sections.map(s=>'<option value="'+qEsc(s.key)+'">'+qEsc(s.name)+'</option>').join("");const first=sections.find(s=>hadithItemsForSection(book,s.key,"").length);if(first)$("hadithSection").value=first.key;renderHadithPage();});
+$("hadithSection").addEventListener("change",()=>{hadithPage=0;renderHadithPage();});
+$("hadithPrev").addEventListener("click",()=>{hadithPage--;renderHadithPage();});
+$("hadithNext").addEventListener("click",()=>{hadithPage++;renderHadithPage();});
 document.querySelectorAll(".qsource").forEach(b=>b.addEventListener("click",()=>qSetSource(b.dataset.source)));
 $("quranSearch").addEventListener("input",e=>{const v=e.target.value;if(qSource==="quran"){const seq=++qSearchSeq;if(qData)renderQuranSearch(v);else initQuran().then(()=>{if(seq===qSearchSeq)renderQuranSearch(v);});}else renderHadithSearch(v);});
 $("surahSelect").addEventListener("change",e=>{if(!qData)return;const s=qData.surahs.find(x=>x.number===+e.target.value);if(s){qSurah=s.number;qPage=s.ayahs[0].page;$("quranSearch").value="";if(qView==="surah")renderQuranSurah(qSurah);else renderQuranPage(qPage);}});
