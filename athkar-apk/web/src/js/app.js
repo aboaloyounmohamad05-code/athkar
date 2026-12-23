@@ -12,7 +12,7 @@ const store = {
 const ORDER = ["morning", "evening", "afterprayer", "sleep", "wake"];
 let compassOn = false;
 const EXTRA = ["home", "food", "wudu", "mosque", "travel", "rain", "istikhara", "distress", "sick", "daily"];
-const MODE_ICONS = {morning:"i-sunrise",evening:"i-moon-stars",afterprayer:"i-prayer-beads",sleep:"i-moon-stars",wake:"i-sunrise",home:"i-house-heart",food:"i-utensils",wudu:"i-droplet",mosque:"i-kaaba",travel:"i-plane",rain:"i-cloud-rain",istikhara:"i-compass-star",distress:"i-hand-heart",sick:"i-heart-pulse",daily:"i-clock",fav:"i-star",custom:"i-book-open"};
+const MODE_ICONS = {morning:"i-sunrise",evening:"i-moon-stars",afterprayer:"i-prayer-beads",sleep:"i-moon-stars",wake:"i-sunrise",home:"i-house-heart",food:"i-utensils",wudu:"i-droplet",mosque:"i-mosque",travel:"i-plane",rain:"i-cloud-rain",istikhara:"i-compass-star",distress:"i-hand-heart",sick:"i-heart-pulse",daily:"i-clock",fav:"i-star",custom:"i-book-open"};
 const META = {
   morning:     {short: "الصباح",     desc: "من بعد الفجر حتى طلوع الشمس وما بعده", icon: "i-sunrise"},
   evening:     {short: "المساء",     desc: "من بعد العصر حتى غروب الشمس وما بعده", icon: "i-moon-stars"},
