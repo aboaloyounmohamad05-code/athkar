@@ -1150,6 +1150,9 @@ async function initQuran(){
   catch(e){console.error("Offline Quran data load failed:",e);$("quranStatus").textContent="تعذر فتح مكتبة القرآن المضمّنة. أعد تثبيت أحدث نسخة من التطبيق."; }
 }
 const QURAN_BASMALA="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+function quranBasmalaHtml(surahNumber,ayah){
+  return surahNumber!==1&&surahNumber!==9&&ayah.numberInSurah===1?'<span class="mushaf-basmala">'+QURAN_BASMALA+'</span>':"";
+}
 function quranDisplayText(surahNumber,ayah){
   let text=String(ayah.text||"");
   if(surahNumber!==1&&surahNumber!==9&&ayah.numberInSurah===1&&text.startsWith(QURAN_BASMALA))text=text.slice(QURAN_BASMALA.length).trimStart();
@@ -1159,7 +1162,7 @@ function renderTextQuranPage(page){
   const ayahs=qData.surahs.flatMap(s=>s.ayahs.map(a=>({...a,surahName:s.name,surahNumber:s.number}))).filter(a=>a.page===page);
   let lastSurah=0,html="";
   for(const a of ayahs){
-    if(a.surahNumber!==lastSurah){lastSurah=a.surahNumber;html+='<div class="mushaf-surah">'+qEsc(a.surahName)+'</div>';if(a.surahNumber!==1&&a.surahNumber!==9&&a.numberInSurah===1)html+='<div class="mushaf-basmala">'+QURAN_BASMALA+'</div>';}
+    if(a.surahNumber!==lastSurah){lastSurah=a.surahNumber;html+='<div class="mushaf-surah">'+qEsc(a.surahName)+'</div>'+quranBasmalaHtml(a.surahNumber,a);}
     html+='<span class="mushaf-text">'+qEsc(quranDisplayText(a.surahNumber,a))+'</span><span class="ayah-mark">'+AR(a.numberInSurah)+'</span> ';
   }
   $("quranResults").innerHTML='<div class="mushaf-page">'+html+'</div>';
@@ -1177,7 +1180,7 @@ function renderQuranSurah(number){
   const s=qData.surahs.find(x=>x.number===number);if(!s)return;
   qSurah=number;$("surahSelect").value=String(number);$("quranPagePrev").parentElement.style.display="none";
   $("quranPageLabel").textContent=qEsc(s.name)+" · "+AR(s.numberOfAyahs)+" آية";
-  const basmala=(number!==1&&number!==9)?'<div class="mushaf-basmala">'+QURAN_BASMALA+'</div>':"";
+  const basmala=quranBasmalaHtml(number,s.ayahs[0]);
   $("quranResults").innerHTML='<div class="mushaf-page"><div class="mushaf-surah">'+qEsc(s.name)+'</div>'+basmala+s.ayahs.map(a=>'<span class="mushaf-text">'+qEsc(quranDisplayText(number,a))+'</span><span class="ayah-mark">'+AR(a.numberInSurah)+'</span> ').join("")+'</div>';
 }
 function renderQuranSearch(query){
@@ -1186,7 +1189,7 @@ function renderQuranSearch(query){
   if(!term){renderQuranPage(qPage);return;}
   const hits=[];
   for(const s of qData.surahs)for(const a of s.ayahs)if(qNorm(a.text).includes(term))hits.push({s,a});
-  $("quranResults").innerHTML=hits.length?hits.slice(0,100).map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'" data-surah="'+s.number+'"><b>'+qEsc(s.name)+' — الآية '+AR(a.numberInSurah)+'</b><span>'+qEsc(quranDisplayText(s.number,a))+'</span><small>صفحة '+AR(a.page)+'</small></button>').join(""):'<div class="empty">لا توجد نتائج مطابقة.</div>';
+  $("quranResults").innerHTML=hits.length?hits.slice(0,100).map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'" data-surah="'+s.number+'"><b>'+qEsc(s.name)+' — الآية '+AR(a.numberInSurah)+'</b><span>'+quranBasmalaHtml(s.number,a)+qEsc(quranDisplayText(s.number,a))+'</span><small>صفحة '+AR(a.page)+'</small></button>').join(""):'<div class="empty">لا توجد نتائج مطابقة.</div>';
   $("quranResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{ $("quranSearch").value="";qView="page";document.querySelectorAll(".qview").forEach(x=>x.classList.toggle("on",x.dataset.view==="page"));qPage=+b.dataset.page;qSurah=+b.dataset.surah;$("surahSelect").value=String(qSurah);renderQuranPage(qPage); }));
 }
 let hadithPage=0, hadithMode="browse";
