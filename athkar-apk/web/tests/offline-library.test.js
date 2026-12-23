@@ -64,3 +64,24 @@ test("Android WebView reads bundled Quran and hadith assets through the native b
   assert.match(java, /readBundledAsset\(String name\)/);
   assert.match(java, /getAssets\(\)\.open\(name\)/);
 });
+
+test("Tanzil Uthmani bundle keeps basmala in the first ayah source text for correct Mushaf separation", () => {
+  const q = read("quran-uthmani.json");
+  const basmala = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+  const surahs = q.data.surahs;
+  assert.equal(surahs[0].ayahs[0].text, basmala);
+  assert.ok(surahs.filter(s => s.number !== 1 && s.number !== 9).every(s => s.ayahs[0].text.startsWith(basmala)));
+  assert.ok(!surahs.find(s => s.number === 9).ayahs[0].text.startsWith(basmala));
+  const app = fs.readFileSync(path.resolve(__dirname, "../src/js/app.js"), "utf8");
+  assert.match(app, /function quranDisplayText/);
+  assert.match(app, /text\.slice\(QURAN_BASMALA\.length\)/);
+});
+
+test("offline Mushaf font is bundled with its licence notice", () => {
+  const fonts = fs.readFileSync(path.resolve(__dirname, "../src/css/fonts.css"), "utf8");
+  const license = path.resolve(__dirname, "../../app/src/main/assets/fonts/KFGQPC-Uthmanic-Hafs-LICENSE.txt");
+  assert.match(fonts, /KFGQPC-Uthmanic-Hafs/);
+  assert.match(fonts, /data:font\/woff2;base64,/);
+  assert.ok(fs.existsSync(license));
+  assert.match(fs.readFileSync(license, "utf8"), /King Fahd Glorious Quran Printing Complex/);
+});
