@@ -1,5 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const { launch, openApp } = require("./helpers");
 let b;
 test.before(async () => { b = await launch(); });
@@ -92,5 +94,31 @@ test("time-appropriate dhikr tab selects the local-time section and opens its re
   assert.equal((await page.locator("#timeTitle").textContent()).trim(), expected);
   await page.click("#timeStart");
   assert.equal(await page.locator("#reader").isVisible(), true);
+  assert.deepEqual(errors, []);
+});
+
+test("Quran reader separates basmala from verse one and loads the KFGQPC Mushaf font", async () => {
+  const { page, errors } = await openApp(b, {});
+  const q = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../app/src/main/assets/data/quran-uthmani.json"), "utf8")).data;
+  await page.click("#tab_quran");
+  await page.evaluate(data => { qData = data; renderQuranPage(1); }, q);
+  const firstPage = await page.evaluate(() => ({
+    basmala: document.querySelectorAll("#quranResults .mushaf-basmala").length,
+    first: document.querySelector("#quranResults .mushaf-text")?.textContent
+  }));
+  assert.equal(firstPage.basmala, 0);
+  assert.equal(firstPage.first, "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ");
+  await page.evaluate(() => renderQuranPage(2));
+  await page.evaluate(() => document.fonts.load('20px "KFGQPC-Uthmanic-Hafs"', "الٓمٓ"));
+  const secondPage = await page.evaluate(() => ({
+    basmala: document.querySelectorAll("#quranResults .mushaf-basmala").length,
+    first: document.querySelector("#quranResults .mushaf-text")?.textContent,
+    family: getComputedStyle(document.querySelector("#quranResults .mushaf-text")).fontFamily,
+    loaded: document.fonts.check('20px "KFGQPC-Uthmanic-Hafs"', "الٓمٓ")
+  }));
+  assert.equal(secondPage.basmala, 1);
+  assert.equal(secondPage.first, "الٓمٓ");
+  assert.match(secondPage.family, /KFGQPC-Uthmanic-Hafs/);
+  assert.equal(secondPage.loaded, true);
   assert.deepEqual(errors, []);
 });
