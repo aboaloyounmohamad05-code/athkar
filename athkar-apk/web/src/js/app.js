@@ -1155,7 +1155,8 @@ function quranBasmalaHtml(surahNumber,ayah){
 }
 function quranDisplayText(surahNumber,ayah){
   let text=String(ayah.text||"");
-  if(surahNumber!==1&&surahNumber!==9&&ayah.numberInSurah===1&&text.startsWith(QURAN_BASMALA))text=text.slice(QURAN_BASMALA.length).trimStart();
+  const sourceBasmala=text.startsWith(QURAN_BASMALA)?QURAN_BASMALA:"بِّسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+  if(surahNumber!==1&&surahNumber!==9&&ayah.numberInSurah===1&&text.startsWith(sourceBasmala))text=text.slice(sourceBasmala.length).trimStart();
   return text;
 }
 function renderTextQuranPage(page){
