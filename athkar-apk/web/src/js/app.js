@@ -1192,10 +1192,22 @@ function renderQuranSearch(query){
 let hadithPage=0, hadithMode="browse";
 const HADITH_PAGE_SIZE=15;
 function selectedHadithBook(){return $("hadithBook").value==="muslim"?"muslim":"bukhari";}
+const HADITH_SECTIONS_AR={
+ bukhari:{
+  0:"أحاديث غير مصنّفة",1:"بدء الوحي",2:"الإيمان",3:"العلم",4:"الوضوء",5:"الغسل",6:"الحيض",7:"التيمم",8:"الصلاة",9:"مواقيت الصلاة",10:"الأذان",11:"الجمعة",12:"صلاة الخوف",13:"العيدين",14:"الوتر",15:"الاستسقاء",16:"الكسوف",17:"سجود القرآن",18:"تقصير الصلاة",19:"التهجد",20:"فضل الصلاة في المسجد الحرام والمسجد النبوي",21:"العمل في الصلاة",22:"السهو",23:"الجنائز",24:"الزكاة",25:"الحج",26:"العمرة",27:"المحصر",28:"جزاء الصيد",29:"فضل المدينة",30:"الصوم",31:"صلاة التراويح",32:"فضل ليلة القدر",33:"الاعتكاف",34:"البيوع",35:"السلم",36:"الشفعة",37:"الإجارة",38:"الحوالات",39:"الكفالة",40:"الوكالة",41:"الحرث والمزارعة",42:"المساقاة",43:"القروض وأداء الديون والحجر والتفليس",44:"الخصومات",45:"اللقطة",46:"المظالم",47:"الشركة",48:"الرهن",49:"العتق",50:"المكاتب",51:"الهبة وفضلها",52:"الشهادات",53:"الصلح",54:"الشروط",55:"الوصايا",56:"الجهاد والسير",57:"فرض الخمس",58:"الجزية والموادعة",59:"بدء الخلق",60:"أحاديث الأنبياء",61:"المناقب",62:"فضائل أصحاب النبي ﷺ",63:"مناقب الأنصار",64:"المغازي",65:"التفسير",66:"فضائل القرآن",67:"النكاح",68:"الطلاق",69:"النفقات",70:"الأطعمة",71:"العقيقة",72:"الذبائح والصيد",73:"الأضاحي",74:"الأشربة",75:"المرضى",76:"الطب",77:"اللباس",78:"الأدب",79:"الاستئذان",80:"الدعوات",81:"الرقاق",82:"القدر",83:"الأيمان والنذور",84:"كفارات الأيمان",85:"الفرائض",86:"الحدود",87:"الديات",88:"استتابة المرتدين والمعاندين",89:"الإكراه",90:"الحيل",91:"تعبير الرؤيا",92:"الفتن",93:"الأحكام",94:"التمني",95:"أخبار الآحاد",96:"الاعتصام بالكتاب والسنة",97:"التوحيد"
+ },
+ muslim:{
+  0:"المقدمة",1:"الإيمان",2:"الطهارة",3:"الحيض",4:"الصلاة",5:"المساجد ومواضع الصلاة",6:"صلاة المسافرين وقصرها",7:"الجمعة",8:"العيدين",9:"الاستسقاء",10:"الكسوف",11:"الجنائز",12:"الزكاة",13:"الصيام",14:"الاعتكاف",15:"الحج",16:"النكاح",17:"الرضاع",18:"الطلاق",19:"اللعان",20:"العتق",21:"البيوع",22:"المساقاة",23:"الفرائض",24:"الهبات",25:"الوصية",26:"النذر",27:"الأيمان",28:"القسامة والمحاربون والقصاص والديات",29:"الحدود",30:"الأقضية",31:"اللقطة",32:"الجهاد والسير",33:"الإمارة",34:"الصيد والذبائح وما يؤكل",35:"الأضاحي",36:"الأشربة",37:"اللباس والزينة",38:"الآداب",39:"السلام",40:"الألفاظ من الأدب وغيرها",41:"الشعر",42:"الرؤيا",43:"الفضائل",44:"فضائل الصحابة",45:"البر والصلة والآداب",46:"القدر",47:"العلم",48:"الذكر والدعاء والتوبة والاستغفار",49:"الزهد والرقائق",50:"التوبة",51:"صفات المنافقين وأحكامهم",52:"صفة القيامة والجنة والنار",53:"الجنة وصفة نعيمها وأهلها",54:"الفتن وأشراط الساعة",55:"الزهد والرقائق",56:"التفسير"
+ }
+};
+function hadithSectionName(book,key){
+  const translations=HADITH_SECTIONS_AR[book]||{};
+  return translations[String(key)]||"الكتاب "+AR(key);
+}
 function hadithSectionItems(book){
   const data=hData&&hData[book]; if(!data)return [];
   const sections=data.metadata.sections||{};
-  return Object.keys(sections).map(key=>({key,name:key==="0"?"غير مصنف":("الكتاب "+AR(key)+" · "+(sections[key]||""))}));
+  return Object.keys(sections).map(key=>({key,name:hadithSectionName(book,key)}));
 }
 function hadithItemsForSection(book,sectionKey,query){
   const data=hData&&hData[book];if(!data)return [];const term=qNorm(query||"");
@@ -1219,7 +1231,7 @@ function renderHadithPage(){
   $("quranResults").innerHTML=shown.length?shown.map(h=>{
     const text=String(h.text||h.arabic||h.hadith||"");
     const number=h.hadithnumber??h.number??h.id??"—";
-    const sectionName=(hData[book].metadata.sections||{})[String(h.reference&&h.reference.book)]||"";
+    const sectionName=hadithSectionName(book,h.reference&&h.reference.book);
     return '<article class="hadith-hit"><b>'+label+' · الحديث '+AR(number)+'</b>'+(sectionName?'<small>الكتاب '+AR(h.reference&&h.reference.book)+' · '+qEsc(sectionName)+'</small>':"")+'<p>'+qEsc(text)+'</p></article>';
   }).join(""):'<div class="empty">لا توجد أحاديث ذات متن عربي في هذا الباب ضمن النسخة المضمّنة.</div>';
 }
@@ -1235,7 +1247,7 @@ async function renderHadithSearch(query){
       for(const [book,data] of books)for(const h of data.hadiths){
         const text=String(h.text||h.arabic||h.hadith||"");
         if(text.trim()&&qNorm(text).includes(term)){
-          const section=(data.metadata.sections||{})[String(h.reference&&h.reference.book)]||"";
+          const section=hadithSectionName(book==="صحيح البخاري"?"bukhari":"muslim",h.reference&&h.reference.book);
           hits.push({book,h,text,section});
         }
       }
