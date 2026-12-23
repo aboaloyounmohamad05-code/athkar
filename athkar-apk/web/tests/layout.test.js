@@ -8,7 +8,7 @@ const VP = [[360, 640], [360, 740], [390, 844], [412, 915]];
 const page = async (w, h) => { const c = await b.newContext({ viewport: { width: w, height: h } }); const p = await c.newPage(); await p.goto(URL); await p.waitForFunction(() => !document.getElementById("splash")); return p; };
 for (const [w, h] of VP) {
   test(`tasbih at ${w}x${h}: controls sit above the tab bar and targets are >= 44px`, async () => {
-    const p = await page(w, h); await p.click("#tab_tasbih"); await p.waitForTimeout(800);
+    const p = await page(w, h); await p.click("#tab_alladhkar"); await p.click("#tasbihEntry"); await p.waitForTimeout(800);
     const r = await p.evaluate(() => {
       const R = id => document.getElementById(id).getBoundingClientRect(), tab = document.querySelector(".tabs,nav,#tabs") && document.querySelector(".tabs,nav,#tabs").getBoundingClientRect().top;
       const sz = id => { const x = R(id); return [Math.round(x.width), Math.round(x.height)]; };
