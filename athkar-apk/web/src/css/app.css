@@ -791,3 +791,7 @@ html[data-theme="dark"] .btn.primary{background:#d3b16c;color:#173629;border-col
 html[data-theme="light"] .chips button.on,html[data-theme="dark"] .chips button.on{color:#2a1d00}
 .hero.identity-hero .hbtn{color:#fff;border-color:rgba(255,255,255,.58);background:rgba(5,28,21,.72)}
 html[data-theme="dark"] .ayah-mark{color:#e2c47d;border-color:#e2c47d;background:#20251f}
+
+/* Ensure inactive navigation labels also adapt to the selected theme */
+html[data-theme="light"] .tab{color:#42564d}
+html[data-theme="dark"] .tab{color:#d8dfd7}
