@@ -122,3 +122,42 @@ test("Quran reader separates basmala from verse one and loads the KFGQPC Mushaf 
   assert.equal(secondPage.loaded, true);
   assert.deepEqual(errors, []);
 });
+
+test("Quran uses the bundled KFGQPC Mushaf font and Sunnah browsing is Arabic and offline", async () => {
+  const { page, errors } = await openApp(b, {});
+  await page.click("#tab_quran");
+  await page.waitForSelector(".mushaf-text");
+  const font = await page.locator(".mushaf-text").first().evaluate(el => getComputedStyle(el).fontFamily);
+  assert.match(font, /KFGQPC-Uthmanic-Hafs/);
+
+  await page.click('[data-source="hadith"]');
+  await page.waitForSelector("#hadithBrowser:not([hidden])");
+  await page.waitForSelector("#quranResults .hadith-hit");
+  const firstBookOptions = await page.locator("#hadithSection option").allTextContents();
+  assert.ok(firstBookOptions.some(x => x.includes("بدء الوحي")));
+  assert.ok(!firstBookOptions.some(x => /Revelation|Belief|Knowledge/.test(x)));
+
+  await page.selectOption("#hadithBook", "muslim");
+  await page.waitForFunction(() => [...document.querySelectorAll("#hadithSection option")].some(x => x.textContent.includes("الإيمان")));
+  await page.waitForSelector("#quranResults .hadith-hit");
+  assert.deepEqual(errors, []);
+});
+
+test("light and dark themes keep visible contrast and focus indicators", async () => {
+  const { page } = await openApp(b, {});
+  const states = await page.evaluate(() => {
+    const button = document.querySelector("#tab_home");
+    const input = document.querySelector("#quranSearch");
+    const root = document.documentElement;
+    root.dataset.theme = "light";
+    const light = { fg: getComputedStyle(button).color, bg: getComputedStyle(button).backgroundColor };
+    root.dataset.theme = "dark";
+    const dark = { fg: getComputedStyle(button).color, bg: getComputedStyle(button).backgroundColor };
+    input.focus();
+    const outline = getComputedStyle(input).outlineStyle;
+    return { light, dark, outline };
+  });
+  assert.notEqual(states.light.bg, states.dark.bg);
+  assert.notEqual(states.light.fg, states.dark.fg);
+  assert.notEqual(states.outline, "none");
+});
