@@ -125,6 +125,7 @@ test("Quran reader separates basmala from verse one and loads the KFGQPC Mushaf 
 
 test("light and dark themes keep visible contrast and focus indicators", async () => {
   const { page } = await openApp(b, {});
+  await page.click("#tab_quran");
   const states = await page.evaluate(() => {
     const button = document.querySelector("#tab_prayer");
     const panel = document.querySelector("#quran .panel");
