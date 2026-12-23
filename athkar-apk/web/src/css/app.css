@@ -618,7 +618,7 @@ body>*{position:relative;z-index:1}
 
 /* Home hero: real CC0 photograph of Al-Masjid an-Nabawi (Wikimedia Commons, Wurzelgnohm). */
 .hero.identity-hero{height:190px;min-height:190px;position:relative;overflow:hidden;border-radius:0 0 22px 22px;background:#08251d}
-.hero-mosque-photo{position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(4,24,18,.78),rgba(4,24,18,.38)),url("images/MasjidNabawi.jpg");background-size:cover;background-position:center 48%;filter:saturate(.88)}
+.hero-mosque-photo{position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(4,24,18,.78),rgba(4,24,18,.38)),url("https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/MasjidNabawi.jpg/960px-MasjidNabawi.jpg");background-size:cover;background-position:center 48%;filter:saturate(.88)}
 .hero.identity-hero .identity-pattern{opacity:.18;background-size:185px 185px;mix-blend-mode:screen}
 .hero.identity-hero .hero-txt{position:absolute;z-index:2;inset:auto 20px 17px 58px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:7px;padding:0;text-align:right}
 .hero.identity-hero .greet{font-size:21px;line-height:1.55;font-weight:850;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)}
@@ -685,7 +685,7 @@ body::before{
 .hero-mosque-photo{
   position:absolute;inset:0;
   background-color:#08251d;
-  background-image:linear-gradient(90deg,rgba(4,20,15,.68),rgba(4,20,15,.28) 58%,rgba(4,20,15,.42)),url("https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Stonebuilt_Sultan_Qaboos_Grand_Mosque_in_Muscat%2C_Oman_%2853698178185%29.jpg/960px-Stonebuilt_Sultan_Qaboos_Grand_Mosque_in_Muscat%2C_Oman_%2853698178185%29.jpg");
+  background-image:linear-gradient(90deg,rgba(4,20,15,.68),rgba(4,20,15,.28) 58%,rgba(4,20,15,.42)),url("https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/MasjidNabawi.jpg/960px-MasjidNabawi.jpg");
   background-size:cover;background-position:center 47%;
 }
 .identity-pattern{
