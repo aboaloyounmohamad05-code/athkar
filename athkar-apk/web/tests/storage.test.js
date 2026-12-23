@@ -46,12 +46,12 @@ test("corrupt values do not crash the app (fall back to defaults)", async () => 
   const { page, errors } = await openApp(b, { now: NOW, seed: bad });
   assert.deepEqual(errors, []);
   assert.equal(await page.evaluate(() => SET.theme), "light");
-  await page.click("#tab_tasbih"); await page.click("#tsbtn");
+  await page.click("#tab_alladhkar"); await page.click("#tasbihEntry"); await page.click("#tsbtn");
   assert.equal((await ls(page, "athkar_tasbih_v1")).all, 1);
 });
 test("settings changes persist across restart", async () => {
   const { page } = await openApp(b, { now: NOW });
-  await page.click("#tab_settings");
+  await page.click("#settingsbtn");
   await page.evaluate(() => { const c = document.getElementById("on_tk"); c.checked = false; c.dispatchEvent(new Event("change", { bubbles: true })); });
   assert.equal((await ls(page, "athkar_set_v1")).tashkeel, false);
   await page.reload(); await page.waitForFunction(() => !document.getElementById("splash"));
@@ -71,7 +71,7 @@ test("backup export then import on a clean device restores the backed-up keys ex
   const parsed = JSON.parse(text);
   assert.equal(parsed.app, "athkar"); assert.deepEqual(Object.keys(parsed.data).sort(), [...reg.backupKeys].sort());
   const c = await openApp(b, { now: NOW });                       // clean "new phone"
-  await c.page.click("#tab_settings");
+  await c.page.click("#settingsbtn");
   await c.page.fill("#bk_in", text);
   await Promise.all([c.page.waitForEvent("load"), c.page.click("#bk_imp")]);
   await c.page.waitForFunction(() => !document.getElementById("splash"));
@@ -80,7 +80,7 @@ test("backup export then import on a clean device restores the backed-up keys ex
 });
 test("invalid backup is rejected and writes nothing", async () => {
   const { page } = await openApp(b, { now: NOW });
-  await page.click("#tab_settings");
+  await page.click("#settingsbtn");
   for (const bad of ["garbage", JSON.stringify({ app: "other", data: {} }), JSON.stringify({ app: "athkar", v: 1, data: { athkar_set_v1: "{broken" } })]) {
     await page.fill("#bk_in", bad); await page.click("#bk_imp");
   }
