@@ -70,11 +70,11 @@ test("Tanzil Uthmani bundle keeps basmala in the first ayah source text for corr
   const basmala = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
   const surahs = q.data.surahs;
   assert.equal(surahs[0].ayahs[0].text, basmala);
-  assert.ok(surahs.filter(s => s.number !== 1 && s.number !== 9).every(s => s.ayahs[0].text.startsWith(basmala)));
+  assert.ok(surahs.filter(s => s.number !== 1 && s.number !== 9).every(s => s.ayahs[0].text.startsWith(basmala) || s.ayahs[0].text.startsWith("بِّسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ")));
   assert.ok(!surahs.find(s => s.number === 9).ayahs[0].text.startsWith(basmala));
   const app = fs.readFileSync(path.resolve(__dirname, "../src/js/app.js"), "utf8");
   assert.match(app, /function quranDisplayText/);
-  assert.match(app, /text\.slice\(QURAN_BASMALA\.length\)/);
+  assert.match(app, /sourceBasmala\.length/);
 });
 
 test("offline Mushaf font is bundled with its licence notice", () => {
