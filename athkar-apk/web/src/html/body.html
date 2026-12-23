@@ -74,11 +74,12 @@
 <section class="screen on" id="home">
   <div class="hero identity-hero" id="hero">
     <div class="identity-pattern" aria-hidden="true"></div>
-    <div class="hero-mosque-photo" role="img" aria-label="صورة جامع السلطان قابوس الأكبر"></div>
+    <div class="hero-mosque-photo" role="img" aria-label="صورة المسجد النبوي الشريف"></div>
     <div class="hero-txt">
       <div class="greet" id="greet"></div>
       <div class="hdate" id="hdate"></div>
     </div>
+    <button class="hbtn hbtn-settings" id="settingsbtn" aria-label="الإعدادات"><svg class="ic"><use href="#i-settings"/></svg></button>
     <button class="hbtn" id="themebtn" aria-label="تبديل المظهر"><svg class="ic"><use href="#i-theme"/></svg></button>
   </div>
 
@@ -110,11 +111,28 @@
   </div>
 </section>
 
+<!-- ================= TIME-APPROPRIATE DHIKR ================= -->
+<section class="screen tabbed" id="timedhikr">
+  <div class="pg">
+    <h2 class="pgt gold">الوقت المناسب للذكر</h2>
+    <div class="panel time-suggestion">
+      <div class="time-suggestion-icon" id="timeIcon"><svg class="ic"><use href="#i-sunrise"/></svg></div>
+      <span class="time-tag" id="timeTag">الورد المناسب حسب الوقت</span>
+      <h3 id="timeTitle">أذكار الصباح</h3>
+      <p id="timeDescription"></p>
+      <p class="time-progress" id="timeProgress"></p>
+      <button class="btn primary" id="timeStart" type="button">ابدأ الذكر الآن</button>
+    </div>
+    <div class="section-intro">يُحدَّد الورد تلقائياً حسب الوقت المحلي، وتُحفظ بياناته داخل التطبيق ليعمل دون اتصال بالإنترنت.</div>
+  </div>
+</section>
+
 <!-- ================= ALL ADHKAR ================= -->
 <section class="screen tabbed" id="alladhkar">
   <div class="pg">
     <h2 class="pgt gold">كل الأذكار</h2>
     <div class="section-intro">اختر القسم الذي تريد قراءته، وتابع وردك من حيث توقفت.</div>
+    <button class="wide-entry tasbih-entry" id="tasbihEntry" type="button"><span class="wide-entry-icon"><svg class="ic"><use href="#i-prayer-beads"/></svg></span><span><b>السبحة الإلكترونية</b><small>تسبيح مع عدّاد وتراجع وحفظ التقدم</small></span><span class="wide-entry-arrow">‹</span></button>
     <section class="home-block" aria-labelledby="dailySectionsTitle">
       <div class="block-heading"><div><span class="block-eyebrow">الأقسام الرئيسية</span><h2 id="dailySectionsTitle">الأذكار اليومية</h2></div></div>
       <div class="rings" id="rings"></div>
@@ -388,7 +406,7 @@
       <textarea id="crashtxt" readonly rows="6" style="font-size:12px;direction:ltr;text-align:left"></textarea>
       <div class="srow2"><button class="btn" id="crash_copy">نسخ</button><button class="btn" id="crash_clear">مسح</button></div>
     </div>
-    <div class="about">مسلم · بلا إعلانات ويعمل دون إنترنت<br>تُنقل الأذكار مع ذكر مراجعها من كتب السنة<br><a href="https://commons.wikimedia.org/wiki/File:Stonebuilt_Sultan_Qaboos_Grand_Mosque_in_Muscat,_Oman_(53698178185).jpg">صورة الجامع: dronepicr / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></div>
+    <div class="about">مسلم · بلا إعلانات ويعمل دون إنترنت<br>نص القرآن من Tanzil، وخط المصحف من مجمع الملك فهد<br><a href="https://commons.wikimedia.org/wiki/File:MasjidNabawi.jpg">صورة المسجد النبوي: Wikimedia Commons (Public Domain)</a></div>
   </div>
 </section>
 
@@ -396,10 +414,10 @@
 <nav class="tabbar" id="tabbar">
   <button class="tab on" id="tab_home" data-to="home"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</button>
   <button class="tab" id="tab_prayer" data-to="prayer"><svg class="ic"><use href="#i-mosque"/></svg>الصلاة</button>
-  <button class="tab" id="tab_tasbih" data-to="tasbih"><svg class="ic"><use href="#i-prayer-beads"/></svg>السبحة</button>
+  <button class="tab" id="tab_timedhikr" data-to="timedhikr"><svg class="ic"><use href="#i-sunrise"/></svg>وقت الذكر</button>
+  <button class="tab" id="tab_alladhkar" data-to="alladhkar"><svg class="ic"><use href="#i-book-open"/></svg>كل الأذكار</button>
   <button class="tab" id="tab_stats" data-to="stats"><svg class="ic"><use href="#i-daily"/></svg>التقويم</button>
   <button class="tab" id="tab_quran" data-to="quran"><svg class="ic"><use href="#i-book-open"/></svg>القرآن والسنة</button>
-  <button class="tab" id="tab_settings" data-to="settings"><svg class="ic"><use href="#i-settings"/></svg>الإعدادات</button>
 </nav>
 <div id="sheet" class="sheet" aria-hidden="true">
   <div class="sheet-card">
