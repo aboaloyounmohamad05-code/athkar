@@ -1230,7 +1230,7 @@ function renderHadithPage(){
   $("hadithPrev").disabled=hadithPage===0;$("hadithNext").disabled=hadithPage>=pages-1;
   $("quranResults").innerHTML=shown.length?shown.map(h=>{
     const text=String(h.text||h.arabic||h.hadith||"");
-    const number=h.hadithnumber??h.number??h.id??"—";
+    const number=h.arabicnumber??h.hadithnumber??h.number??h.id??"—";
     const sectionName=hadithSectionName(book,h.reference&&h.reference.book);
     return '<article class="hadith-hit"><b>'+label+' · الحديث '+AR(number)+'</b>'+(sectionName?'<small>الكتاب '+AR(h.reference&&h.reference.book)+' · '+qEsc(sectionName)+'</small>':"")+'<p>'+qEsc(text)+'</p></article>';
   }).join(""):'<div class="empty">لا توجد أحاديث ذات متن عربي في هذا الباب ضمن النسخة المضمّنة.</div>';
@@ -1251,7 +1251,7 @@ async function renderHadithSearch(query){
           hits.push({book,h,text,section});
         }
       }
-      $("quranResults").innerHTML=hits.length?hits.slice(0,100).map(({book,h,text,section})=>'<article class="hadith-hit"><b>'+book+' · الحديث '+AR(h.hadithnumber??h.number??h.id??"—")+'</b>'+(section?'<small>الكتاب '+AR(h.reference&&h.reference.book)+' · '+qEsc(section)+'</small>':"")+'<p>'+qEsc(text)+'</p></article>').join(""):'<div class="empty">لا توجد نتائج مطابقة في نصوص الصحيحين.</div>';
+      $("quranResults").innerHTML=hits.length?hits.slice(0,100).map(({book,h,text,section})=>'<article class="hadith-hit"><b>'+book+' · الحديث '+AR(h.arabicnumber??h.hadithnumber??h.number??h.id??"—")+'</b>'+(section?'<small>الكتاب '+AR(h.reference&&h.reference.book)+' · '+qEsc(section)+'</small>':"")+'<p>'+qEsc(text)+'</p></article>').join(""):'<div class="empty">لا توجد نتائج مطابقة في نصوص الصحيحين.</div>';
       return;
     }
     $("hadithBrowser").hidden=false;
