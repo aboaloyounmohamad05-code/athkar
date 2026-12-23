@@ -162,3 +162,25 @@ test("light and dark themes keep visible contrast and focus indicators", async (
   assert.notEqual(states.light.fg, states.dark.fg);
   assert.notEqual(states.outline, "none");
 });
+
+test("Sunnah browser shows offline hadiths for both books without requiring a search term", async () => {
+  const { page, errors } = await openApp(b, {});
+  const dataDir = path.resolve(__dirname, "../../app/src/main/assets/data");
+  const assets = {};
+  for (const book of ["bukhari","muslim"]) {
+    assets["data/"+book+"-meta.json"] = fs.readFileSync(path.join(dataDir,book+"-meta.json"),"utf8");
+    assets["data/"+book+"-01.json"] = fs.readFileSync(path.join(dataDir,book+"-01.json"),"utf8");
+    for (let i=2;i<=7;i++) assets["data/"+book+"-"+String(i).padStart(2,"0")+".json"] = "[]";
+  }
+  await page.evaluate(map => { window.AthkarApp = { readBundledAsset: name => map[name] || null }; }, assets);
+  await page.click("#tab_quran");
+  await page.click('[data-source="hadith"]');
+  await page.waitForFunction(() => document.querySelectorAll("#quranResults .hadith-hit p").length > 0);
+  const bukhari = await page.locator("#quranResults .hadith-hit").count();
+  assert.ok(bukhari > 0);
+  assert.equal(await page.locator("#hadithBrowser").isVisible(), true);
+  await page.selectOption("#hadithBook","muslim");
+  await page.waitForFunction(() => document.querySelector("#quranResults .hadith-hit b")?.textContent.includes("صحيح مسلم"));
+  assert.ok(await page.locator("#quranResults .hadith-hit p").count() > 0);
+  assert.deepEqual(errors, []);
+});
