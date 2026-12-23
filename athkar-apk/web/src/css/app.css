@@ -795,3 +795,8 @@ html[data-theme="dark"] .ayah-mark{color:#e2c47d;border-color:#e2c47d;background
 /* Ensure inactive navigation labels also adapt to the selected theme */
 html[data-theme="light"] .tab{color:#42564d}
 html[data-theme="dark"] .tab{color:#d8dfd7}
+
+
+/* Explicit navigation label contrast in both themes (including inactive tabs). */
+html[data-theme="light"] body .tab:not(.on){color:#42564d!important}
+html[data-theme="dark"] body .tab:not(.on){color:#d8dfd7!important}
