@@ -1061,141 +1061,79 @@ document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("searcho
 
 
 /* ---------- القرآن والسنة: تحميل النص الكامل من مصدر خارجي موثق ---------- */
-let qSource = "quran", qData = null, hData = null, qPage = 1, qSurah = 1, qView = "page", qLoadPromise = null, hLoadPromise = null, hadithSearchSeq=0, qSearchSeq=0, mushafLoadSeq=0;
-const QURAN_ASSET = "data/quran-uthmani.json";
-const BUKHARI_PARTS = ["data/bukhari-01.json","data/bukhari-02.json","data/bukhari-03.json","data/bukhari-04.json","data/bukhari-05.json","data/bukhari-06.json","data/bukhari-07.json"];
-const MUSLIM_PARTS = ["data/muslim-01.json","data/muslim-02.json","data/muslim-03.json","data/muslim-04.json","data/muslim-05.json","data/muslim-06.json","data/muslim-07.json"];
-async function readBundledJson(path){
-  if(hasApp()&&typeof AthkarApp.readBundledAssetChunk==="function"){
-    const chunks=[];let offset=0;const chunkSize=192*1024;
-    for(let guard=0;guard<128;guard++){
-      const encoded=AthkarApp.readBundledAssetChunk(path,offset,chunkSize);
-      if(!encoded)break;
-      const binary=atob(encoded),bytes=new Uint8Array(binary.length);
-      for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-      chunks.push(bytes);offset+=bytes.length;
-      if(bytes.length<chunkSize)break;
-    }
-    if(!offset)throw new Error("Missing packaged asset: "+path);
-    const all=new Uint8Array(offset);let pos=0;
-    for(const chunk of chunks){all.set(chunk,pos);pos+=chunk.length;}
-    return JSON.parse(new TextDecoder("utf-8").decode(all));
-  }
-  if(hasApp()&&typeof AthkarApp.readBundledAsset==="function"){
-    const raw=AthkarApp.readBundledAsset(path);
-    if(!raw)throw new Error("Missing packaged asset: "+path);
-    return JSON.parse(raw);
-  }
-  const response=await fetch(path);
-  if(!response.ok)throw new Error("Missing local data file: "+path);
-  return response.json();
-}
+let qData=null,hData=null,qLoadPromise=null,hLoadPromise={},qPage=1,qSurah=1,selectedHadithSource="bukhari",selectedHadithSection="1",hadithPage=0;
+const QURAN_ASSET="data/quran-uthmani.json";
+const BUKHARI_PARTS=Array.from({length:7},(_,i)=>"data/bukhari-"+String(i+1).padStart(2,"0")+".json");
+const MUSLIM_PARTS=Array.from({length:7},(_,i)=>"data/muslim-"+String(i+1).padStart(2,"0")+".json");
+const HADITH_PAGE_SIZE=12;
+let qPageMap=null,qSearchIndex=null,hSearchIndexes={bukhari:null,muslim:null},qSearchTimer=null,hSearchTimer=null,qSearchSeq=0,hSearchSeq=0;
+let qIndexBuilding=null,hIndexBuilding={};
 function qNorm(s){return String(s||"").normalize("NFD").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").toLowerCase();}
 function qEsc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
-function qSetSource(source){
-  qSource=source;
-  document.querySelectorAll(".qsource").forEach(b=>b.classList.toggle("on",b.dataset.source===source));
-  $("quranHint").textContent=source==="quran"?"ابحث في القرآن الكريم، وستظهر السورة ورقم الآية.":"ابحث في صحيح البخاري وصحيح مسلم، وسيظهر رقم الحديث ومصدره.";
-  $("quranTools").style.display=source==="quran"?"block":"none";
-  if(source==="hadith") renderHadithSearch($("quranSearch").value);
-  else if(qData) renderQuranPage(qPage);
-}
-const QDB="muslim-library-v1";
-function dataDb(){
-  return new Promise((resolve,reject)=>{
-    if(!("indexedDB" in window)){reject(new Error("IndexedDB unavailable"));return;}
-    const req=indexedDB.open(QDB,1);
-    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("texts"))req.result.createObjectStore("texts");};
-    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
-  });
-}
-async function readCached(key){
-  try{const db=await dataDb();return await new Promise((resolve,reject)=>{const tx=db.transaction("texts","readonly"),r=tx.objectStore("texts").get(key);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});}catch(e){return null;}
-}
-async function writeCached(key,value){
-  try{const db=await dataDb();await new Promise((resolve,reject)=>{const tx=db.transaction("texts","readwrite");tx.objectStore("texts").put(value,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}catch(e){}
+function readBundledJson(path){
+  if(hasApp()&&typeof AthkarApp.readBundledAssetChunk==="function"){
+    const chunks=[];let offset=0;const chunkSize=192*1024;
+    for(let guard=0;guard<128;guard++){const encoded=AthkarApp.readBundledAssetChunk(path,offset,chunkSize);if(!encoded)break;const binary=atob(encoded),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);chunks.push(bytes);offset+=bytes.length;if(bytes.length<chunkSize)break;}
+    if(!offset)throw new Error("Missing packaged asset: "+path);const all=new Uint8Array(offset);let pos=0;for(const chunk of chunks){all.set(chunk,pos);pos+=chunk.length;}return Promise.resolve(JSON.parse(new TextDecoder("utf-8").decode(all)));
+  }
+  if(hasApp()&&typeof AthkarApp.readBundledAsset==="function"){const raw=AthkarApp.readBundledAsset(path);if(!raw)return Promise.reject(new Error("Missing packaged asset: "+path));return Promise.resolve(JSON.parse(raw));}
+  return fetch(path).then(r=>{if(!r.ok)throw new Error("Missing local data file: "+path);return r.json();});
 }
 async function loadQuran(){
-  if(qData)return qData;
-  if(qLoadPromise)return qLoadPromise;
-  qLoadPromise=readBundledJson(QURAN_ASSET).then(j=>{
-    if(!j||j.code!==200||!j.data||!Array.isArray(j.data.surahs))throw new Error("صيغة بيانات القرآن غير متوقعة");
-    qData=j.data;
-    $("surahSelect").innerHTML=qData.surahs.map(s=>'<option value="'+s.number+'">'+AR(s.number)+' — '+qEsc(s.name)+' ('+AR(s.numberOfAyahs)+' آية)</option>').join("");
-    return qData;
-  }).finally(()=>{qLoadPromise=null;});
+  if(qData)return qData;if(qLoadPromise)return qLoadPromise;
+  qLoadPromise=readBundledJson(QURAN_ASSET).then(j=>{if(!j||j.code!==200||!j.data||!Array.isArray(j.data.surahs)||j.data.surahs.length!==114)throw new Error("Invalid Quran data");qData=j.data;qPageMap=new Map();for(const s of qData.surahs)for(const a of s.ayahs){if(!qPageMap.has(a.page))qPageMap.set(a.page,[]);qPageMap.get(a.page).push({surah:s,ayah:a});}renderSurahGrid();return qData;}).finally(()=>{qLoadPromise=null;});
   return qLoadPromise;
 }
 async function loadHadithBook(book){
-  if(!hData)hData={bukhari:null,muslim:null};
-  if(hData[book])return hData[book];
-  if(!hLoadPromise)hLoadPromise={};
-  if(hLoadPromise[book])return hLoadPromise[book];
+  if(!hData)hData={bukhari:null,muslim:null};if(hData[book])return hData[book];if(hLoadPromise[book])return hLoadPromise[book];
   const files=book==="muslim"?MUSLIM_PARTS:BUKHARI_PARTS;
-  hLoadPromise[book]=(async()=>{
-    const [metadata,...parts]=await Promise.all([readBundledJson("data/"+book+"-meta.json"),...files.map(readBundledJson)]);
-    hData[book]={metadata,hadiths:parts.flat()};
-    return hData[book];
-  })().finally(()=>{delete hLoadPromise[book];});
+  hLoadPromise[book]=Promise.all([readBundledJson("data/"+book+"-meta.json"),...files.map(readBundledJson)]).then(([metadata,...parts])=>{hData[book]={metadata,hadiths:parts.flat()};return hData[book];}).finally(()=>{hLoadPromise[book]=null;});
   return hLoadPromise[book];
 }
-async function loadHadith(){
-  await Promise.all([loadHadithBook("bukhari"),loadHadithBook("muslim")]);
-  return hData;
-}
-async function initQuran(){
-  if($("quran").dataset.ready==="1")return;
-  $("quranStatus").textContent="جارٍ تحميل فهرس القرآن الكريم…";
-  try{await loadQuran();$("quran").dataset.ready="1";if(qSource==="quran")renderQuranPage(qPage);$("quranStatus").textContent="النص القرآني من Tanzil (CC BY 3.0)، وبيانات الصحيحين مضمّنة محلياً؛ تعمل المكتبة دون اتصال بالإنترنت.";}
-  catch(e){console.error("Offline Quran data load failed:",e);$("quranStatus").textContent="تعذر فتح مكتبة القرآن المضمّنة. أعد تثبيت أحدث نسخة من التطبيق."; }
-}
+async function loadHadith(){await Promise.all([loadHadithBook("bukhari"),loadHadithBook("muslim")]);return hData;}
+async function initQuran(){try{await loadQuran();$("quran").dataset.ready="1";$("quranStatus").textContent="النص القرآني من Tanzil، بخط المصحف العثماني المضمّن. القرآن والصحيحان متاحون دون إنترنت.";}catch(e){console.error("Quran library load failed",e);$("quranStatus").textContent="تعذر تحميل بيانات المكتبة المحلية.";}}
+
 const QURAN_BASMALA="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
-function quranBasmalaHtml(surahNumber,ayah){
-  return surahNumber!==1&&surahNumber!==9&&ayah.numberInSurah===1?'<span class="mushaf-basmala">'+QURAN_BASMALA+'</span>':"";
+function quranBasmalaHtml(n,a){return n!==1&&n!==9&&a.numberInSurah===1?'<span class="mushaf-basmala">'+QURAN_BASMALA+'</span>':"";}
+function quranDisplayText(n,a){let t=String(a.text||"");const b=t.startsWith(QURAN_BASMALA)?QURAN_BASMALA:"بِّسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";if(n!==1&&n!==9&&a.numberInSurah===1&&t.startsWith(b))t=t.slice(b.length).trimStart();return t;}
+function setQuranView(id){document.querySelectorAll("#quran .qlibrary-view").forEach(v=>v.hidden=v.id!==id);$("quran").scrollTop=0;}
+function renderSurahGrid(filter=""){
+  if(!qData)return;const term=qNorm(filter);
+  const items=qData.surahs.filter(s=>!term||qNorm(s.name).includes(term)||qNorm(s.englishName||"").includes(term));
+  $("surahGrid").innerHTML=items.map(s=>'<button class="surah-card" type="button" data-surah="'+s.number+'"><span class="surah-medallion"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 39 12 51 9 52 22 61 32 52 42 51 55 39 52 32 61 25 52 13 55 12 42 3 32 12 22 13 9 25 12Z"/><path d="M32 10 38 18 47 16 47 25 54 32 47 39 47 48 38 46 32 54 26 46 17 48 17 39 10 32 17 25 17 16 26 18Z"/></svg><b>'+AR(s.number)+'</b></span><span class="surah-card-name">'+qEsc(s.name)+'</span><small>'+AR(s.numberOfAyahs)+' آية</small></button>').join("");
+  $("surahGrid").querySelectorAll("[data-surah]").forEach(b=>b.addEventListener("click",()=>openSurah(+b.dataset.surah)));
 }
-function quranDisplayText(surahNumber,ayah){
-  let text=String(ayah.text||"");
-  const sourceBasmala=text.startsWith(QURAN_BASMALA)?QURAN_BASMALA:"بِّسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
-  if(surahNumber!==1&&surahNumber!==9&&ayah.numberInSurah===1&&text.startsWith(sourceBasmala))text=text.slice(sourceBasmala.length).trimStart();
-  return text;
-}
-function renderTextQuranPage(page){
-  const ayahs=qData.surahs.flatMap(s=>s.ayahs.map(a=>({...a,surahName:s.name,surahNumber:s.number}))).filter(a=>a.page===page);
-  let lastSurah=0,html="";
-  for(const a of ayahs){
-    if(a.surahNumber!==lastSurah){lastSurah=a.surahNumber;html+='<div class="mushaf-surah">'+qEsc(a.surahName)+'</div>'+quranBasmalaHtml(a.surahNumber,a);}
-    html+='<span class="mushaf-text">'+qEsc(quranDisplayText(a.surahNumber,a))+'</span><span class="ayah-mark">'+AR(a.numberInSurah)+'</span> ';
+function openSurah(number){const s=qData.surahs.find(x=>x.number===number);if(!s)return;qSurah=number;qPage=s.ayahs[0].page;setQuranView("quranReaderView");$("mushafTitle").textContent=s.name;$("mushafSearch").value="";renderMushafPage(qPage,"next");}
+function renderMushafPage(page,direction="next"){
+  if(!qData||!qPageMap)return;qPage=Math.max(1,Math.min(604,page));
+  const rows=qPageMap.get(qPage)||[];let last=0,html="";
+  for(const item of rows){const s=item.surah,a=item.ayah;if(s.number!==last){last=s.number;html+='<div class="mushaf-surah">'+qEsc(s.name)+'</div>'+quranBasmalaHtml(s.number,a);}
+    html+='<span class="mushaf-text">'+qEsc(quranDisplayText(s.number,a))+'</span><span class="ayah-mark">'+AR(a.numberInSurah)+'</span> ';
   }
-  $("quranResults").innerHTML='<div class="mushaf-page">'+html+'</div>';
+  const stage=$("mushafStage");stage.classList.remove("page-turn-next","page-turn-prev");void stage.offsetWidth;stage.classList.add(direction==="prev"?"page-turn-prev":"page-turn-next");
+  $("quranResults").innerHTML='<div class="mushaf-page" dir="rtl">'+html+'</div>';
+  const first=rows[0];if(first){qSurah=first.surah.number;$("mushafTitle").textContent=first.surah.name;$("quranSurahLabel").textContent="سورة "+first.surah.name;}
+  $("quranPageLabel").textContent="الصفحة "+AR(qPage)+" / ٦٠٤";$("mushafPageCounter").textContent=AR(qPage)+" / ٦٠٤";
+  $("quranPagePrev").disabled=qPage===1;$("quranPageNext").disabled=qPage===604;
 }
-function renderQuranPage(page){
-  if(!qData)return;
-  if(qView==="surah"){renderQuranSurah(qSurah);return;}
-  $("quranPagePrev").parentElement.style.display="grid";
-  qPage=Math.max(1,Math.min(604,page));
-  $("quranPageLabel").textContent="الصفحة "+AR(qPage)+" / ٦٠٤";
-  renderTextQuranPage(qPage);
+function renderSurahSearchResults(hits){
+  $("quranSearchResults").innerHTML=hits.length?'<div class="qsearch-results">'+hits.slice(0,60).map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'" data-surah="'+s.number+'"><b>'+qEsc(s.name)+' · الآية '+AR(a.numberInSurah)+'</b><span>'+qEsc(quranDisplayText(s.number,a))+'</span></button>').join("")+'</div>':'<div class="empty">لا توجد نتائج مطابقة.</div>';
+  $("quranSearchResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{const p=+b.dataset.page;openSurah(+b.dataset.surah);renderMushafPage(p);}));
 }
-function renderQuranSurah(number){
-  if(!qData)return;
-  const s=qData.surahs.find(x=>x.number===number);if(!s)return;
-  qSurah=number;$("surahSelect").value=String(number);$("quranPagePrev").parentElement.style.display="none";
-  $("quranPageLabel").textContent=qEsc(s.name)+" · "+AR(s.numberOfAyahs)+" آية";
-  const basmala=quranBasmalaHtml(number,s.ayahs[0]);
-  $("quranResults").innerHTML='<div class="mushaf-page"><div class="mushaf-surah">'+qEsc(s.name)+'</div>'+basmala+s.ayahs.map(a=>'<span class="mushaf-text">'+qEsc(quranDisplayText(number,a))+'</span><span class="ayah-mark">'+AR(a.numberInSurah)+'</span> ').join("")+'</div>';
+function buildQuranSearchIndex(){
+  if(qSearchIndex)return Promise.resolve(qSearchIndex);if(qIndexBuilding)return qIndexBuilding;
+  qIndexBuilding=new Promise(resolve=>{const out=[];let si=0,ai=0;function step(){let budget=220;while(si<qData.surahs.length&&budget--){const s=qData.surahs[si],a=s.ayahs[ai++];if(a)out.push({s,a,n:qNorm(a.text)});if(ai>=s.ayahs.length){si++;ai=0;}}if(si<qData.surahs.length)setTimeout(step,0);else{qSearchIndex=out;resolve(out);}}step();});
+  return qIndexBuilding;
 }
-function renderQuranSearch(query){
-  if(!qData)return;
-  const term=qNorm(query.trim());
-  if(!term){renderQuranPage(qPage);return;}
-  const hits=[];
-  for(const s of qData.surahs)for(const a of s.ayahs)if(qNorm(a.text).includes(term))hits.push({s,a});
-  $("quranResults").innerHTML=hits.length?hits.slice(0,100).map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'" data-surah="'+s.number+'"><b>'+qEsc(s.name)+' — الآية '+AR(a.numberInSurah)+'</b><span>'+quranBasmalaHtml(s.number,a)+qEsc(quranDisplayText(s.number,a))+'</span><small>صفحة '+AR(a.page)+'</small></button>').join(""):'<div class="empty">لا توجد نتائج مطابقة.</div>';
-  $("quranResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{ $("quranSearch").value="";qView="page";document.querySelectorAll(".qview").forEach(x=>x.classList.toggle("on",x.dataset.view==="page"));qPage=+b.dataset.page;qSurah=+b.dataset.surah;$("surahSelect").value=String(qSurah);renderQuranPage(qPage); }));
+function scheduleQuranSearch(value,target){
+  clearTimeout(qSearchTimer);const seq=++qSearchSeq,term=qNorm(value.trim());
+  if(!term){if(target==="list"){$("quranSearchResults").innerHTML="";renderSurahGrid();}return;}
+  qSearchTimer=setTimeout(async()=>{if(target==="list")$("quranSearchResults").innerHTML='<div class="empty">جارٍ البحث…</div>';const index=await buildQuranSearchIndex();if(seq!==qSearchSeq)return;
+    const hits=[];for(const x of index){if(x.n.includes(term)){hits.push(x);if(hits.length>=60)break;}}
+    if(target==="list")renderSurahSearchResults(hits);else renderMushafSearch(hits);
+  },320);
 }
-let hadithPage=0, hadithMode="browse";
-const HADITH_PAGE_SIZE=15;
-function selectedHadithBook(){return $("hadithBook").value==="muslim"?"muslim":"bukhari";}
+function renderMushafSearch(hits){$("quranResults").innerHTML=hits.length?hits.map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'" data-surah="'+s.number+'"><b>'+qEsc(s.name)+' · الآية '+AR(a.numberInSurah)+'</b><span>'+qEsc(quranDisplayText(s.number,a))+'</span></button>').join(""):'<div class="empty">لا توجد نتائج مطابقة.</div>';$("quranResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{ $("mushafSearch").value="";renderMushafPage(+b.dataset.page);}));}
 const HADITH_SECTIONS_AR={
  bukhari:{
   0:"أحاديث غير مصنّفة",1:"بدء الوحي",2:"الإيمان",3:"العلم",4:"الوضوء",5:"الغسل",6:"الحيض",7:"التيمم",8:"الصلاة",9:"مواقيت الصلاة",10:"الأذان",11:"الجمعة",12:"صلاة الخوف",13:"العيدين",14:"الوتر",15:"الاستسقاء",16:"الكسوف",17:"سجود القرآن",18:"تقصير الصلاة",19:"التهجد",20:"فضل الصلاة في المسجد الحرام والمسجد النبوي",21:"العمل في الصلاة",22:"السهو",23:"الجنائز",24:"الزكاة",25:"الحج",26:"العمرة",27:"المحصر",28:"جزاء الصيد",29:"فضل المدينة",30:"الصوم",31:"صلاة التراويح",32:"فضل ليلة القدر",33:"الاعتكاف",34:"البيوع",35:"السلم",36:"الشفعة",37:"الإجارة",38:"الحوالات",39:"الكفالة",40:"الوكالة",41:"الحرث والمزارعة",42:"المساقاة",43:"القروض وأداء الديون والحجر والتفليس",44:"الخصومات",45:"اللقطة",46:"المظالم",47:"الشركة",48:"الرهن",49:"العتق",50:"المكاتب",51:"الهبة وفضلها",52:"الشهادات",53:"الصلح",54:"الشروط",55:"الوصايا",56:"الجهاد والسير",57:"فرض الخمس",58:"الجزية والموادعة",59:"بدء الخلق",60:"أحاديث الأنبياء",61:"المناقب",62:"فضائل أصحاب النبي ﷺ",63:"مناقب الأنصار",64:"المغازي",65:"التفسير",66:"فضائل القرآن",67:"النكاح",68:"الطلاق",69:"النفقات",70:"الأطعمة",71:"العقيقة",72:"الذبائح والصيد",73:"الأضاحي",74:"الأشربة",75:"المرضى",76:"الطب",77:"اللباس",78:"الأدب",79:"الاستئذان",80:"الدعوات",81:"الرقاق",82:"القدر",83:"الأيمان والنذور",84:"كفارات الأيمان",85:"الفرائض",86:"الحدود",87:"الديات",88:"استتابة المرتدين والمعاندين",89:"الإكراه",90:"الحيل",91:"تعبير الرؤيا",92:"الفتن",93:"الأحكام",94:"التمني",95:"أخبار الآحاد",96:"الاعتصام بالكتاب والسنة",97:"التوحيد"
@@ -1204,75 +1142,54 @@ const HADITH_SECTIONS_AR={
   0:"المقدمة",1:"الإيمان",2:"الطهارة",3:"الحيض",4:"الصلاة",5:"المساجد ومواضع الصلاة",6:"صلاة المسافرين وقصرها",7:"الجمعة",8:"العيدين",9:"الاستسقاء",10:"الكسوف",11:"الجنائز",12:"الزكاة",13:"الصيام",14:"الاعتكاف",15:"الحج",16:"النكاح",17:"الرضاع",18:"الطلاق",19:"اللعان",20:"العتق",21:"البيوع",22:"المساقاة",23:"الفرائض",24:"الهبات",25:"الوصية",26:"النذر",27:"الأيمان",28:"القسامة والمحاربون والقصاص والديات",29:"الحدود",30:"الأقضية",31:"اللقطة",32:"الجهاد والسير",33:"الإمارة",34:"الصيد والذبائح وما يؤكل",35:"الأضاحي",36:"الأشربة",37:"اللباس والزينة",38:"الآداب",39:"السلام",40:"الألفاظ من الأدب وغيرها",41:"الشعر",42:"الرؤيا",43:"الفضائل",44:"فضائل الصحابة",45:"البر والصلة والآداب",46:"القدر",47:"العلم",48:"الذكر والدعاء والتوبة والاستغفار",49:"الزهد والرقائق",50:"التوبة",51:"صفات المنافقين وأحكامهم",52:"صفة القيامة والجنة والنار",53:"الجنة وصفة نعيمها وأهلها",54:"الفتن وأشراط الساعة",55:"الزهد والرقائق",56:"التفسير"
  }
 };
-function hadithSectionName(book,key){
-  const translations=HADITH_SECTIONS_AR[book]||{};
-  return translations[String(key)]||"الكتاب "+AR(key);
+
+function hadithSectionName(book,key){const translations=HADITH_SECTIONS_AR[book]||{};return translations[String(key)]||"الكتاب "+AR(key);}
+function hadithSectionItems(book){const data=hData&&hData[book];if(!data)return [];return Object.keys(data.metadata.sections||{}).map(key=>({key,name:hadithSectionName(book,key)})).filter(s=>hadithItemsForSection(book,s.key,"").length>0);}
+function hadithItemsForSection(book,sectionKey){const data=hData&&hData[book];if(!data)return [];return data.hadiths.filter(h=>String((h.reference||{}).book)===String(sectionKey)&&String(h.text||h.arabic||h.hadith||"").trim());}
+function renderHadithBooks(filter=""){
+  const term=qNorm(filter),items=hadithSectionItems(selectedHadithSource).filter(s=>!term||qNorm(s.name).includes(term));
+  $("hadithBooksGrid").innerHTML=items.map((s,i)=>'<button class="hadith-book-card" data-section="'+qEsc(s.key)+'" type="button"><span class="hadith-book-icon"><svg class="ic"><use href="#i-book-open"/></svg><b>'+AR(i+1)+'</b></span><span><strong>'+qEsc(s.name)+'</strong><small>الكتاب '+AR(s.key)+'</small></span><i>‹</i></button>').join("");
+  $("hadithBooksGrid").querySelectorAll("[data-section]").forEach(b=>b.addEventListener("click",()=>openHadithSection(b.dataset.section)));
 }
-function hadithSectionItems(book){
-  const data=hData&&hData[book]; if(!data)return [];
-  const sections=data.metadata.sections||{};
-  return Object.keys(sections).map(key=>({key,name:hadithSectionName(book,key)}));
-}
-function hadithItemsForSection(book,sectionKey,query){
-  const data=hData&&hData[book];if(!data)return [];const term=qNorm(query||"");
-  return data.hadiths.filter(h=>{
-    const ref=h.reference||{};
-    if(String(ref.book)!==String(sectionKey))return false;
-    const text=String(h.text||h.arabic||h.hadith||"");
-    return text.trim()&&(!term||qNorm(text).includes(term));
-  });
-}
+function openHadithSection(key){selectedHadithSection=String(key);hadithPage=0;$("hadithSearch").value="";$("hadithReaderTitle").textContent=hadithSectionName(selectedHadithSource,key);setQuranView("hadithReaderView");renderHadithPage();}
 function renderHadithPage(){
-  if(!hData)return;
-  const book=selectedHadithBook(),section=$("hadithSection").value;
-  const items=hadithItemsForSection(book,section,$("quranSearch").value);
-  const pages=Math.max(1,Math.ceil(items.length/HADITH_PAGE_SIZE));
-  hadithPage=Math.max(0,Math.min(hadithPage,pages-1));
-  const shown=items.slice(hadithPage*HADITH_PAGE_SIZE,(hadithPage+1)*HADITH_PAGE_SIZE);
-  const label=book==="bukhari"?"صحيح البخاري":"صحيح مسلم";
-  $("hadithPageLabel").textContent=AR(hadithPage+1)+" / "+AR(pages)+" · "+AR(items.length)+" حديث";
-  $("hadithPrev").disabled=hadithPage===0;$("hadithNext").disabled=hadithPage>=pages-1;
-  $("quranResults").innerHTML=shown.length?shown.map(h=>{
-    const text=String(h.text||h.arabic||h.hadith||"");
-    const number=h.arabicnumber??h.hadithnumber??h.number??h.id??"—";
-    const sectionName=hadithSectionName(book,h.reference&&h.reference.book);
-    return '<article class="hadith-hit"><b>'+label+' · الحديث '+AR(number)+'</b>'+(sectionName?'<small>الكتاب '+AR(h.reference&&h.reference.book)+' · '+qEsc(sectionName)+'</small>':"")+'<p>'+qEsc(text)+'</p></article>';
-  }).join(""):'<div class="empty">لا توجد أحاديث ذات متن عربي في هذا الباب ضمن النسخة المضمّنة.</div>';
+  const items=hadithItemsForSection(selectedHadithSource,selectedHadithSection),pages=Math.max(1,Math.ceil(items.length/HADITH_PAGE_SIZE));hadithPage=Math.max(0,Math.min(hadithPage,pages-1));
+  const shown=items.slice(hadithPage*HADITH_PAGE_SIZE,(hadithPage+1)*HADITH_PAGE_SIZE),label=selectedHadithSource==="bukhari"?"صحيح البخاري":"صحيح مسلم";
+  $("hadithPageLabel").textContent=AR(hadithPage+1)+" / "+AR(pages)+" · "+AR(items.length)+" حديث";$("hadithPrev").disabled=hadithPage===0;$("hadithNext").disabled=hadithPage>=pages-1;
+  $("hadithResults").innerHTML=shown.map(h=>'<article class="hadith-hit"><b>'+label+' · الحديث '+AR(h.arabicnumber??h.hadithnumber??h.number??h.id??"—")+'</b><p>'+qEsc(String(h.text||h.arabic||h.hadith||""))+'</p></article>').join("")||'<div class="empty">لا توجد أحاديث ذات متن عربي في هذا الكتاب.</div>';
 }
-async function renderHadithSearch(query){
-  const seq=++hadithSearchSeq,term=qNorm(query.trim());
-  hadithMode=term?"search":"browse";
-  $("quranResults").innerHTML='<div class="empty">جارٍ تجهيز مكتبة الصحيحين المضمّنة…</div>';
-  try{
-    if(term)await loadHadith();else await loadHadithBook(selectedHadithBook());if(seq!==hadithSearchSeq)return;
-    $("hadithBrowser").hidden=!!term;
-    if(term){
-      const books=[["صحيح البخاري",hData.bukhari],["صحيح مسلم",hData.muslim]],hits=[];
-      for(const [book,data] of books)for(const h of data.hadiths){
-        const text=String(h.text||h.arabic||h.hadith||"");
-        if(text.trim()&&qNorm(text).includes(term)){
-          const section=hadithSectionName(book==="صحيح البخاري"?"bukhari":"muslim",h.reference&&h.reference.book);
-          hits.push({book,h,text,section});
-        }
-      }
-      $("quranResults").innerHTML=hits.length?hits.slice(0,100).map(({book,h,text,section})=>'<article class="hadith-hit"><b>'+book+' · الحديث '+AR(h.arabicnumber??h.hadithnumber??h.number??h.id??"—")+'</b>'+(section?'<small>الكتاب '+AR(h.reference&&h.reference.book)+' · '+qEsc(section)+'</small>':"")+'<p>'+qEsc(text)+'</p></article>').join(""):'<div class="empty">لا توجد نتائج مطابقة في نصوص الصحيحين.</div>';
-      return;
-    }
-    $("hadithBrowser").hidden=false;
-    const book=selectedHadithBook(),sections=hadithSectionItems(book);
-    $("hadithSection").innerHTML=sections.map(s=>'<option value="'+qEsc(s.key)+'">'+qEsc(s.name)+'</option>').join("");
-    const firstWithText=sections.find(s=>s.key!=="0"&&hadithItemsForSection(book,s.key,"").length)||sections.find(s=>hadithItemsForSection(book,s.key,"").length);
-    if(firstWithText)$("hadithSection").value=firstWithText.key;
-    hadithPage=0;renderHadithPage();
-  }catch(e){if(seq!==hadithSearchSeq)return;$("hadithBrowser").hidden=true;$("quranResults").innerHTML='<div class="empty">تعذر قراءة ملفات الصحيحين المضمّنة. أعد تثبيت التطبيق.</div>';}
+function buildHadithSearchIndex(book){
+  if(hSearchIndexes[book])return Promise.resolve(hSearchIndexes[book]);if(hIndexBuilding[book])return hIndexBuilding[book];
+  hIndexBuilding[book]=new Promise(resolve=>{const rows=hData[book].hadiths;let i=0;const out=[];function step(){const end=Math.min(i+260,rows.length);for(;i<end;i++){const h=rows[i],text=String(h.text||h.arabic||h.hadith||"");if(text.trim())out.push({h,n:qNorm(text)});}if(i<rows.length)setTimeout(step,0);else{hSearchIndexes[book]=out;resolve(out);}}step();});
+  return hIndexBuilding[book];
 }
-$("hadithBook").addEventListener("change",async()=>{hadithPage=0;$("quranResults").innerHTML='<div class="empty">جارٍ تحميل فهرس الكتاب…</div>';try{const book=selectedHadithBook();await loadHadithBook(book);const sections=hadithSectionItems(book);$("hadithSection").innerHTML=sections.map(s=>'<option value="'+qEsc(s.key)+'">'+qEsc(s.name)+'</option>').join("");const first=sections.find(s=>s.key!=="0"&&hadithItemsForSection(book,s.key,"").length)||sections.find(s=>hadithItemsForSection(book,s.key,"").length);if(first)$("hadithSection").value=first.key;renderHadithPage();}catch(e){$("quranResults").innerHTML='<div class="empty">تعذر تحميل الكتاب المضمّن.</div>';}});
-$("hadithSection").addEventListener("change",()=>{hadithPage=0;renderHadithPage();});
+function scheduleHadithSearch(value){
+  clearTimeout(hSearchTimer);const seq=++hSearchSeq,term=qNorm(value.trim());if(!term){$("hadithResults").innerHTML="";renderHadithPage();return;}
+  hSearchTimer=setTimeout(async()=>{ $("hadithResults").innerHTML='<div class="empty">جارٍ البحث في الصحيحين…</div>';await loadHadith();const indexes=await Promise.all(["bukhari","muslim"].map(buildHadithSearchIndex));if(seq!==hSearchSeq)return;const hits=[];for(let i=0;i<indexes.length;i++)for(const x of indexes[i])if(x.n.includes(term)){hits.push({book:i===0?"صحيح البخاري":"صحيح مسلم",h:x.h});if(hits.length>=80)break;}if(seq!==hSearchSeq)return;
+    $("hadithResults").innerHTML=hits.map(x=>'<article class="hadith-hit"><b>'+x.book+' · الحديث '+AR(x.h.arabicnumber??x.h.hadithnumber??x.h.number??x.h.id??"—")+'</b><p>'+qEsc(String(x.h.text||x.h.arabic||x.h.hadith||""))+'</p></article>').join("")||'<div class="empty">لا توجد نتائج مطابقة.</div>';
+  },360);
+}
+function openHadithSource(book){selectedHadithSource=book;setQuranView("hadithBooksView");$("hadithBooksTitle").textContent=book==="bukhari"?"كتب صحيح البخاري":"كتب صحيح مسلم";$("hadithBooksSearch").value="";loadHadithBook(book).then(()=>renderHadithBooks()).catch(e=>{$("hadithBooksGrid").innerHTML='<div class="empty">تعذر تحميل كتب المصدر.</div>';});}
+$("openQuranLibrary").addEventListener("click",()=>{setQuranView("quranSurahView");initQuran();});
+$("openSunnahLibrary").addEventListener("click",()=>setQuranView("sunnahHome"));
+$("quranHomeBack").addEventListener("click",()=>setQuranView("quranHome"));
+$("sunnahHomeBack").addEventListener("click",()=>setQuranView("quranHome"));
+$("quranReaderBack").addEventListener("click",()=>setQuranView("quranSurahView"));
+$("hadithBooksBack").addEventListener("click",()=>setQuranView("sunnahHome"));
+$("hadithReaderBack").addEventListener("click",()=>setQuranView("hadithBooksView"));
+document.querySelectorAll("[data-hadith-source]").forEach(b=>b.addEventListener("click",()=>openHadithSource(b.dataset.hadithSource)));
+$("quranSearchToggle").addEventListener("click",()=>{$("quranSearchWrap").hidden=!$("quranSearchWrap").hidden;if(!$("quranSearchWrap").hidden)$("quranSearch").focus();});
+$("mushafSearchToggle").addEventListener("click",()=>{$("mushafSearchWrap").hidden=!$("mushafSearchWrap").hidden;if(!$("mushafSearchWrap").hidden)$("mushafSearch").focus();});
+$("hadithBooksSearchToggle").addEventListener("click",()=>{$("hadithBooksSearchWrap").hidden=!$("hadithBooksSearchWrap").hidden;if(!$("hadithBooksSearchWrap").hidden)$("hadithBooksSearch").focus();});
+$("hadithSearchToggle").addEventListener("click",()=>{$("hadithSearchWrap").hidden=!$("hadithSearchWrap").hidden;if(!$("hadithSearchWrap").hidden)$("hadithSearch").focus();});
+$("quranSearch").addEventListener("input",e=>{const term=e.target.value.trim();if(term)scheduleQuranSearch(term,"list");else{clearTimeout(qSearchTimer);qSearchSeq++;$("quranSearchResults").innerHTML="";renderSurahGrid();}});
+$("mushafSearch").addEventListener("input",e=>scheduleQuranSearch(e.target.value,"reader"));
+$("hadithBooksSearch").addEventListener("input",e=>{clearTimeout(hSearchTimer);hSearchTimer=setTimeout(()=>renderHadithBooks(e.target.value),250);});
+$("hadithSearch").addEventListener("input",e=>scheduleHadithSearch(e.target.value));
+$("quranPagePrev").addEventListener("click",()=>renderMushafPage(qPage-1,"prev"));
+$("quranPageNext").addEventListener("click",()=>renderMushafPage(qPage+1,"next"));
 $("hadithPrev").addEventListener("click",()=>{hadithPage--;renderHadithPage();});
 $("hadithNext").addEventListener("click",()=>{hadithPage++;renderHadithPage();});
-document.querySelectorAll(".qsource").forEach(b=>b.addEventListener("click",()=>qSetSource(b.dataset.source)));
-$("quranSearch").addEventListener("input",e=>{const v=e.target.value;if(qSource==="quran"){const seq=++qSearchSeq;if(qData)renderQuranSearch(v);else initQuran().then(()=>{if(seq===qSearchSeq)renderQuranSearch(v);});}else renderHadithSearch(v);});
-$("surahSelect").addEventListener("change",e=>{if(!qData)return;const s=qData.surahs.find(x=>x.number===+e.target.value);if(s){qSurah=s.number;qPage=s.ayahs[0].page;$("quranSearch").value="";if(qView==="surah")renderQuranSurah(qSurah);else renderQuranPage(qPage);}});
-document.querySelectorAll(".qview").forEach(b=>b.addEventListener("click",()=>{qView=b.dataset.view;document.querySelectorAll(".qview").forEach(x=>x.classList.toggle("on",x===b));if(qView==="surah")renderQuranSurah(qSurah);else renderQuranPage(qPage);}));
-$("quranPagePrev").addEventListener("click",()=>renderQuranPage(qPage-1));
-$("quranPageNext").addEventListener("click",()=>renderQuranPage(qPage+1));
+$("hadithSearch").addEventListener("focus",()=>{if(!$("hadithSearch").value)renderHadithPage();});
+$("quran").addEventListener("touchstart",e=>{const t=e.changedTouches[0];window.__mushafTouchX=t.clientX;window.__mushafTouchY=t.clientY;},{passive:true});
+$("quran").addEventListener("touchend",e=>{if(!$("quranReaderView").hidden&&!$("mushafSearchWrap").hidden)return;const t=e.changedTouches[0],dx=t.clientX-window.__mushafTouchX,dy=t.clientY-window.__mushafTouchY;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.3)renderMushafPage(qPage+(dx<0?1:-1),dx<0?"next":"prev");},{passive:true});
