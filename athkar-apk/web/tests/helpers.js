@@ -26,8 +26,14 @@ async function openApp(browser, opts = {}) {
   page.on("pageerror", e => errors.push("pageerror: " + String(e)));
   page.on("console", m => { if(m.type() === "error") errors.push("console: " + m.text()); });
   if (opts.now) await page.clock.setFixedTime(new Date(opts.now));
-  await page.route("**/data/*.json", async route => {\n    const name = path.basename(new URL(route.request().url()).pathname);\n    const asset = path.join(__dirname, "..", "..", "app", "src", "main", "assets", "data", name);\n    if (!fs.existsSync(asset)) return route.fulfill({ status: 404, body: "Missing test asset: " + name });\n    return route.fulfill({ status: 200, contentType: "application/json; charset=utf-8", body: fs.readFileSync(asset) });\n  });\n  await page.goto(INDEX_URL);
-  if (opts.seed) {   // seed once, then reload so the app starts "as an existing user"
+  await page.route("**/data/*.json", async route => {
+    const name = path.basename(new URL(route.request().url()).pathname);
+    const asset = path.join(__dirname, "..", "..", "app", "src", "main", "assets", "data", name);
+    if (!fs.existsSync(asset)) return route.fulfill({ status: 404, body: "Missing test asset: " + name });
+    return route.fulfill({ status: 200, contentType: "application/json; charset=utf-8", body: fs.readFileSync(asset) });
+  });
+  await page.goto(INDEX_URL);
+  if (opts.seed) {
     await page.evaluate(s => { for (const k in s) localStorage.setItem(k, typeof s[k] === "string" ? s[k] : JSON.stringify(s[k])); }, opts.seed);
     await page.reload();
   }
