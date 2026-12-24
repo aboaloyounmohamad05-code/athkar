@@ -1066,7 +1066,7 @@ const QURAN_ASSET="data/quran-uthmani.json";
 const BUKHARI_PARTS=Array.from({length:7},(_,i)=>"data/bukhari-"+String(i+1).padStart(2,"0")+".json");
 const MUSLIM_PARTS=Array.from({length:7},(_,i)=>"data/muslim-"+String(i+1).padStart(2,"0")+".json");
 const HADITH_PAGE_SIZE=12;
-let qPageMap=null,qSearchIndex=null,hSearchIndexes={bukhari:null,muslim:null},qSearchTimer=null,hSearchTimer=null,qSearchSeq=0,hSearchSeq=0;
+let qPageMap=null,qSearchIndex=null,hSearchIndexes={bukhari:null,muslim:null},hSectionsByBook={bukhari:null,muslim:null},qSearchTimer=null,hSearchTimer=null,qSearchSeq=0,hSearchSeq=0;
 let qIndexBuilding=null,hIndexBuilding={};
 function qNorm(s){return String(s||"").normalize("NFD").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").toLowerCase();}
 function qEsc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
@@ -1087,7 +1087,7 @@ async function loadQuran(){
 async function loadHadithBook(book){
   if(!hData)hData={bukhari:null,muslim:null};if(hData[book])return hData[book];if(hLoadPromise[book])return hLoadPromise[book];
   const files=book==="muslim"?MUSLIM_PARTS:BUKHARI_PARTS;
-  hLoadPromise[book]=Promise.all([readBundledJson("data/"+book+"-meta.json"),...files.map(readBundledJson)]).then(([metadata,...parts])=>{hData[book]={metadata,hadiths:parts.flat()};return hData[book];}).finally(()=>{hLoadPromise[book]=null;});
+  hLoadPromise[book]=Promise.all([readBundledJson("data/"+book+"-meta.json"),...files.map(readBundledJson)]).then(([metadata,...parts])=>{const hadiths=parts.flat(),grouped=new Map();for(const h of hadiths){const key=String((h.reference||{}).book??"");if(!grouped.has(key))grouped.set(key,[]);if(String(h.text||h.arabic||h.hadith||"").trim())grouped.get(key).push(h);}hData[book]={metadata,hadiths};hSectionsByBook[book]=grouped;return hData[book];}).finally(()=>{hLoadPromise[book]=null;});
   return hLoadPromise[book];
 }
 async function loadHadith(){await Promise.all([loadHadithBook("bukhari"),loadHadithBook("muslim")]);return hData;}
@@ -1144,8 +1144,8 @@ const HADITH_SECTIONS_AR={
 };
 
 function hadithSectionName(book,key){const translations=HADITH_SECTIONS_AR[book]||{};return translations[String(key)]||"الكتاب "+AR(key);}
-function hadithSectionItems(book){const data=hData&&hData[book];if(!data)return [];return Object.keys(data.metadata.sections||{}).map(key=>({key,name:hadithSectionName(book,key)})).filter(s=>hadithItemsForSection(book,s.key,"").length>0);}
-function hadithItemsForSection(book,sectionKey){const data=hData&&hData[book];if(!data)return [];return data.hadiths.filter(h=>String((h.reference||{}).book)===String(sectionKey)&&String(h.text||h.arabic||h.hadith||"").trim());}
+function hadithSectionItems(book){const data=hData&&hData[book],groups=hSectionsByBook[book];if(!data||!groups)return [];return Object.keys(data.metadata.sections||{}).filter(key=>(groups.get(String(key))||[]).length>0).map(key=>({key,name:hadithSectionName(book,key)}));}
+function hadithItemsForSection(book,sectionKey){const groups=hSectionsByBook[book];return groups?(groups.get(String(sectionKey))||[]):[];}
 function renderHadithBooks(filter=""){
   const term=qNorm(filter),items=hadithSectionItems(selectedHadithSource).filter(s=>!term||qNorm(s.name).includes(term));
   $("hadithBooksGrid").innerHTML=items.map((s,i)=>'<button class="hadith-book-card" data-section="'+qEsc(s.key)+'" type="button"><span class="hadith-book-icon"><svg class="ic"><use href="#i-book-open"/></svg><b>'+AR(i+1)+'</b></span><span><strong>'+qEsc(s.name)+'</strong><small>الكتاب '+AR(s.key)+'</small></span><i>‹</i></button>').join("");
