@@ -140,6 +140,7 @@ test("light and dark themes keep visible contrast and focus indicators", async (
   // contrast assertion so it measures the settled theme colors, not a transition frame.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.click("#tab_quran");
+  await page.click("#openQuranLibrary");
   const states = await page.evaluate(() => {
     const button = document.querySelector("#tab_prayer");
     const input = document.querySelector("#quranSearch");
@@ -151,7 +152,6 @@ test("light and dark themes keep visible contrast and focus indicators", async (
     return { light, dark };
   });
   await page.click("#quranSearchToggle");
-  await page.keyboard.press("Tab");
   const focus = await page.locator("#quranSearch").evaluate(input => ({
     active: document.activeElement === input,
     outline: getComputedStyle(input).outlineStyle,
