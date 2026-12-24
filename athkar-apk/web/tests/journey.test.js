@@ -142,7 +142,7 @@ test("light and dark themes keep visible contrast and focus indicators", async (
   await page.click("#tab_quran");
   const states = await page.evaluate(() => {
     const button = document.querySelector("#tab_prayer");
-    const panel = document.querySelector("#quran .panel");
+    const panel = document.querySelector("#quran .qlibrary");
     const input = document.querySelector("#quranSearch");
     const root = document.documentElement;
     root.dataset.theme = "light";
@@ -161,7 +161,7 @@ test("light and dark themes keep visible contrast and focus indicators", async (
 test("Sunnah book navigation shows offline hadiths from both sources without requiring a search term", async () => {
   const { page, errors } = await openApp(b, {});
   const dataDir = path.resolve(__dirname, "../../app/src/main/assets/data");
-  const assets = {};
+  const assets = { "data/quran-uthmani.json": fs.readFileSync(path.join(dataDir, "quran-uthmani.json"), "utf8") };
   for (const book of ["bukhari","muslim"]) {
     assets["data/"+book+"-meta.json"] = fs.readFileSync(path.join(dataDir,book+"-meta.json"),"utf8");
     assets["data/"+book+"-01.json"] = fs.readFileSync(path.join(dataDir,book+"-01.json"),"utf8");
