@@ -255,65 +255,57 @@
   </div>
 </section>
 
-<!-- ================= QURAN AND SUNNAH ================= -->
+<!-- ================= QURAN AND SUNNAH LIBRARY ================= -->
 <section class="screen tabbed" id="quran">
-  <div class="pg">
-    <h2 class="pgt gold">القرآن والسنة النبوية</h2>
-    <div class="quran-switch" role="tablist" aria-label="المصدر">
-      <button class="qsource on" data-source="quran" type="button">القرآن الكريم</button>
-      <button class="qsource" data-source="hadith" type="button">السنة النبوية</button>
-    </div>
-    <div class="panel quran-search">
-      <label for="quranSearch">ابحث في النص</label>
-      <input id="quranSearch" type="search" placeholder="اكتب كلمة من الآية أو الحديث…" autocomplete="off">
-      <div class="quran-search-hint" id="quranHint">ابحث في القرآن الكريم، وستظهر السورة ورقم الآية.</div>
-    </div>
-    <div class="panel quran-tools" id="quranTools">
-      <div class="quran-reading-mode"><button type="button" class="qview on" data-view="page">قراءة بالصفحات</button><button type="button" class="qview" data-view="surah">قراءة بالسور</button></div>
-      <label for="surahSelect">اختر السورة</label>
-      <select id="surahSelect"><option value="">جارٍ تجهيز الفهرس…</option></select>
-      <div class="quran-actions">
-        <button class="btn" id="quranPagePrev" type="button">الصفحة السابقة</button>
-        <b id="quranPageLabel">الصفحة —</b>
-        <button class="btn" id="quranPageNext" type="button">الصفحة التالية</button>
-      </div>
-    </div>
-    <div class="panel hadith-browser" id="hadithBrowser" hidden>
-      <label for="hadithBook">المصدر</label>
-      <select id="hadithBook"><option value="bukhari">صحيح البخاري</option><option value="muslim">صحيح مسلم</option></select>
-      <label for="hadithSection">الكتاب / الباب</label>
-      <select id="hadithSection"><option value="">جارٍ تحميل الفهرس…</option></select>
-      <div class="quran-actions">
-        <button class="btn" id="hadithPrev" type="button">السابق</button>
-        <b id="hadithPageLabel">الأحاديث</b>
-        <button class="btn" id="hadithNext" type="button">التالي</button>
-      </div>
-    </div>
-    <div class="quran-view" id="quranResults" aria-live="polite">
-      <div class="empty">سيظهر نص المصحف هنا بعد تحميل مصدر النص الموثوق.</div>
-    </div>
-    <div class="quran-source-note" id="quranStatus" role="status">يتم تحميل النصوص من مصادر رقمية موثوقة عند توفر الاتصال بالإنترنت.</div>
-  </div>
-</section>
+  <div class="pg qlibrary">
+    <div class="qlibrary-head"><h2 class="pgt gold">القرآن والسنة النبوية</h2><p>مكتبة قرآنية وحديثية متكاملة، تعمل من الملفات المحلية دون إنترنت.</p></div>
 
-<!-- ================= TASBIH ================= -->
-<section class="screen tabbed" id="tasbih">
-  <div class="pg">
-    <h2 class="pgt gold">السبحة</h2>
-    <div class="chips wrap" id="tsd"></div>
-    <div class="tsmain">
-      <button class="tsbtn" id="tsbtn" aria-label="سبّح">
-        <svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="tsring" cx="50" cy="50" r="46"/><g id="tsbeads"></g></svg>
-        <span id="tsnum">٠</span><small id="tsdh"></small>
+    <div id="quranHome" class="qlibrary-view">
+      <button class="qlibrary-card quran-main-card" id="openQuranLibrary" type="button">
+        <span class="qlibrary-art"><svg class="ic"><use href="#i-book-open"/></svg></span>
+        <span class="qlibrary-card-copy"><b>القرآن الكريم</b><small>114 سورة · قراءة بالرسم العثماني وتقليب الصفحات</small></span><span class="qlibrary-chevron">‹</span>
+      </button>
+      <button class="qlibrary-card sunnah-main-card" id="openSunnahLibrary" type="button">
+        <span class="qlibrary-art"><svg class="ic"><use href="#i-book-open"/></svg></span>
+        <span class="qlibrary-card-copy"><b>السنة النبوية</b><small>صحيح البخاري وصحيح مسلم · الكتب والأبواب والأحاديث</small></span><span class="qlibrary-chevron">‹</span>
       </button>
     </div>
-    <div class="chips" id="tst"></div>
-    <div class="srow2"><button class="btn" id="tsundo">تراجع ١</button><button class="btn" id="tsreset">تصفير</button></div>
-    <div class="statrow">
-      <div><b id="ts_today">٠</b><span>تسبيح اليوم</span></div>
-      <div><b id="ts_rounds">٠</b><span>دورات اليوم</span></div>
-      <div><b id="ts_all">٠</b><span>الإجمالي</span></div>
+
+    <div id="quranSurahView" class="qlibrary-view" hidden>
+      <div class="qlibrary-toolbar"><button class="qback" id="quranHomeBack" type="button">‹ الرئيسية</button><h3>سور القرآن الكريم</h3><button class="qsearch-toggle" id="quranSearchToggle" type="button" aria-label="إظهار البحث"><svg class="ic"><use href="#i-search"/></svg></button></div>
+      <div class="qlibrary-search" id="quranSearchWrap" hidden><input id="quranSearch" type="search" placeholder="ابحث باسم السورة أو بكلمة من الآية…" autocomplete="off"></div>
+      <div class="surah-grid" id="surahGrid" aria-label="السور الـ114"></div>
+      <div class="quran-view" id="quranSearchResults" aria-live="polite"></div>
     </div>
+
+    <div id="quranReaderView" class="qlibrary-view" hidden>
+      <div class="qlibrary-toolbar"><button class="qback" id="quranReaderBack" type="button">‹ السور</button><h3 id="mushafTitle">القرآن الكريم</h3><button class="qsearch-toggle" id="mushafSearchToggle" type="button" aria-label="بحث"><svg class="ic"><use href="#i-search"/></svg></button></div>
+      <div class="qlibrary-search" id="mushafSearchWrap" hidden><input id="mushafSearch" type="search" placeholder="ابحث عن كلمة في القرآن الكريم…" autocomplete="off"></div>
+      <div class="mushaf-meta"><span id="quranPageLabel">الصفحة ١ / ٦٠٤</span><span id="quranSurahLabel">سورة الفاتحة</span></div>
+      <div class="mushaf-stage" id="mushafStage"><div class="quran-view" id="quranResults" aria-live="polite"></div></div>
+      <div class="mushaf-navigation"><button class="btn" id="quranPagePrev" type="button">الصفحة السابقة</button><span id="mushafPageCounter">١ / ٦٠٤</span><button class="btn primary" id="quranPageNext" type="button">الصفحة التالية</button></div>
+      <div class="mushaf-hint">اسحب الصفحة يميناً أو يساراً للتنقّل بين صفحات المصحف</div>
+    </div>
+
+    <div id="sunnahHome" class="qlibrary-view" hidden>
+      <div class="qlibrary-toolbar"><button class="qback" id="sunnahHomeBack" type="button">‹ الرئيسية</button><h3>السنة النبوية</h3><span class="toolbar-spacer"></span></div>
+      <button class="qlibrary-card hadith-source-card" data-hadith-source="bukhari" type="button"><span class="qlibrary-art bukhari-art"><svg class="ic"><use href="#i-book-open"/></svg></span><span class="qlibrary-card-copy"><b>صحيح البخاري</b><small>الإمام محمد بن إسماعيل البخاري</small></span><span class="qlibrary-chevron">‹</span></button>
+      <button class="qlibrary-card hadith-source-card" data-hadith-source="muslim" type="button"><span class="qlibrary-art muslim-art"><svg class="ic"><use href="#i-book-open"/></svg></span><span class="qlibrary-card-copy"><b>صحيح مسلم</b><small>الإمام مسلم بن الحجاج</small></span><span class="qlibrary-chevron">‹</span></button>
+    </div>
+
+    <div id="hadithBooksView" class="qlibrary-view" hidden>
+      <div class="qlibrary-toolbar"><button class="qback" id="hadithBooksBack" type="button">‹ الصحيحين</button><h3 id="hadithBooksTitle">كتب صحيح البخاري</h3><button class="qsearch-toggle" id="hadithBooksSearchToggle" type="button" aria-label="بحث"><svg class="ic"><use href="#i-search"/></svg></button></div>
+      <div class="qlibrary-search" id="hadithBooksSearchWrap" hidden><input id="hadithBooksSearch" type="search" placeholder="ابحث باسم الكتاب…" autocomplete="off"></div>
+      <div class="hadith-books-grid" id="hadithBooksGrid"></div>
+    </div>
+
+    <div id="hadithReaderView" class="qlibrary-view" hidden>
+      <div class="qlibrary-toolbar"><button class="qback" id="hadithReaderBack" type="button">‹ الكتب</button><h3 id="hadithReaderTitle">الأحاديث</h3><button class="qsearch-toggle" id="hadithSearchToggle" type="button" aria-label="بحث في الأحاديث"><svg class="ic"><use href="#i-search"/></svg></button></div>
+      <div class="qlibrary-search" id="hadithSearchWrap" hidden><input id="hadithSearch" type="search" placeholder="ابحث في أحاديث الصحيحين…" autocomplete="off"></div>
+      <div class="hadith-pagination"><button class="btn" id="hadithPrev" type="button">السابق</button><b id="hadithPageLabel">الأحاديث</b><button class="btn" id="hadithNext" type="button">التالي</button></div>
+      <div id="hadithResults" class="hadith-results" aria-live="polite"></div>
+    </div>
+    <div class="quran-source-note" id="quranStatus" role="status">المكتبة محلية وتعمل دون اتصال بالإنترنت.</div>
   </div>
 </section>
 
