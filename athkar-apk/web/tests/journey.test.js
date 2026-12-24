@@ -142,13 +142,12 @@ test("light and dark themes keep visible contrast and focus indicators", async (
   await page.click("#tab_quran");
   const states = await page.evaluate(() => {
     const button = document.querySelector("#tab_prayer");
-    const panel = document.querySelector("#quran .qlibrary");
     const input = document.querySelector("#quranSearch");
     const root = document.documentElement;
     root.dataset.theme = "light";
-    const light = { fg: getComputedStyle(button).color, bg: getComputedStyle(panel).backgroundColor };
+    const light = { fg: getComputedStyle(button).color, bg: getComputedStyle(input).backgroundColor };
     root.dataset.theme = "dark";
-    const dark = { fg: getComputedStyle(button).color, bg: getComputedStyle(panel).backgroundColor };
+    const dark = { fg: getComputedStyle(button).color, bg: getComputedStyle(input).backgroundColor };
     input.focus();
     const outline = getComputedStyle(input).outlineStyle;
     return { light, dark, outline };
