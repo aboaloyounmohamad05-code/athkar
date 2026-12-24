@@ -23,14 +23,19 @@ async function openApp(browser, opts = {}) {
   });
   const page = await ctx.newPage();
   const errors = [];
-  page.on("pageerror", e => errors.push(String(e)));
+  page.on("pageerror", e => errors.push("pageerror: " + String(e)));
+  page.on("console", m => { if(m.type() === "error") errors.push("console: " + m.text()); });
   if (opts.now) await page.clock.setFixedTime(new Date(opts.now));
   await page.goto(INDEX_URL);
   if (opts.seed) {   // seed once, then reload so the app starts "as an existing user"
     await page.evaluate(s => { for (const k in s) localStorage.setItem(k, typeof s[k] === "string" ? s[k] : JSON.stringify(s[k])); }, opts.seed);
     await page.reload();
   }
-  await page.waitForFunction(() => !document.getElementById("splash"), null, { timeout: 8000 });
+  try {
+    await page.waitForFunction(() => !document.getElementById("splash"), null, { timeout: 8000 });
+  } catch (e) {
+    throw new Error("App startup timed out. Browser diagnostics: " + (errors.join(" | ") || "No browser errors captured"));
+  }
   return { ctx, page, errors };
 }
 const ls = (page, key) => page.evaluate(k => { const v = localStorage.getItem(k); return v === null ? null : JSON.parse(v); }, key);
