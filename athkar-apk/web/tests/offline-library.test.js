@@ -57,11 +57,11 @@ for (const [book, expectedTotal, expectedWithText] of [
 test("Android WebView reads bundled Quran and hadith assets through the native bridge", () => {
   const app = fs.readFileSync(path.resolve(__dirname, "../src/js/app.js"), "utf8");
   const java = fs.readFileSync(path.resolve(__dirname, "../../app/src/main/java/com/athkar/app/MainActivity.java"), "utf8");
-  assert.match(app, /AthkarApp\.readBundledAsset/);
+  assert.match(app, /AthkarApp\.readBundledAssetChunk/);
   assert.match(app, /data\/quran-uthmani\.json/);
-  assert.match(app, /data\/bukhari-07\.json/);
-  assert.match(app, /data\/muslim-07\.json/);
-  assert.match(java, /readBundledAsset\(String name\)/);
+  assert.match(app, /BUKHARI_PARTS/);
+  assert.match(app, /MUSLIM_PARTS/);
+  assert.match(java, /readBundledAssetChunk\(String name, int offset, int maxBytes\)/);
   assert.match(java, /getAssets\(\)\.open\(name\)/);
 });
 
@@ -74,7 +74,7 @@ test("Tanzil Uthmani bundle keeps basmala in the first ayah source text for corr
   assert.ok(!surahs.find(s => s.number === 9).ayahs[0].text.startsWith(basmala));
   const app = fs.readFileSync(path.resolve(__dirname, "../src/js/app.js"), "utf8");
   assert.match(app, /function quranDisplayText/);
-  assert.match(app, /sourceBasmala\.length/);
+  assert.match(app, /t\.startsWith\(b\)/);
 });
 
 test("offline Mushaf font is bundled with its licence notice", () => {
