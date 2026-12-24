@@ -39,13 +39,21 @@ test("calendar displays Hijri and Gregorian dates", async () => {
   assert.deepEqual(errors, []);
 });
 
-test("Quran and Sunnah screen exposes page, surah and hadith search modes", async () => {
+test("Quran and Sunnah open as separate libraries with 114 surah tiles and two hadith sources", async () => {
   const { page, errors } = await openApp(b, {});
   await page.click("#tab_quran");
-  assert.equal(await page.locator("#quran").isVisible(), true);
-  assert.equal(await page.locator('[data-view="page"]').count(), 1);
-  assert.equal(await page.locator('[data-view="surah"]').count(), 1);
-  assert.equal(await page.locator('[data-source="hadith"]').count(), 1);
+  assert.equal(await page.locator("#quranHome").isVisible(), true);
+  await page.click("#openQuranLibrary");
+  await page.waitForFunction(() => document.querySelectorAll("#surahGrid .surah-card").length === 114);
+  assert.equal(await page.locator("#quranSurahView").isVisible(), true);
+  assert.equal(await page.locator("#surahGrid .surah-card").count(), 114);
+  await page.click("#quranHomeBack");
+  await page.click("#openSunnahLibrary");
+  assert.equal(await page.locator('[data-hadith-source="bukhari"]').count(), 1);
+  assert.equal(await page.locator('[data-hadith-source="muslim"]').count(), 1);
+  await page.click('[data-hadith-source="bukhari"]');
+  await page.waitForFunction(() => document.querySelectorAll("#hadithBooksGrid .hadith-book-card").length > 0);
+  assert.ok(await page.locator("#hadithBooksGrid .hadith-book-card").count() > 0);
   assert.deepEqual(errors, []);
 });
 
@@ -101,14 +109,17 @@ test("Quran reader separates basmala from verse one and loads the KFGQPC Mushaf 
   const { page, errors } = await openApp(b, {});
   const q = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../app/src/main/assets/data/quran-uthmani.json"), "utf8")).data;
   await page.click("#tab_quran");
-  await page.evaluate(data => { qData = data; renderQuranPage(1); }, q);
+  await page.click("#openQuranLibrary");
+  await page.waitForFunction(() => document.querySelectorAll("#surahGrid .surah-card").length === 114);
+  await page.click('#surahGrid [data-surah="1"]');
+  await page.waitForSelector("#quranResults .mushaf-page");
   const firstPage = await page.evaluate(() => ({
     basmala: document.querySelectorAll("#quranResults .mushaf-basmala").length,
     first: document.querySelector("#quranResults .mushaf-text")?.textContent
   }));
   assert.equal(firstPage.basmala, 0);
   assert.equal(firstPage.first, "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ");
-  await page.evaluate(() => renderQuranPage(2));
+  await page.evaluate(() => renderMushafPage(2));
   await page.evaluate(() => document.fonts.load('20px "KFGQPC-Uthmanic-Hafs"', "الٓمٓ"));
   const secondPage = await page.evaluate(() => ({
     basmala: document.querySelectorAll("#quranResults .mushaf-basmala").length,
@@ -147,7 +158,7 @@ test("light and dark themes keep visible contrast and focus indicators", async (
   assert.notEqual(states.outline, "none");
 });
 
-test("Sunnah browser shows offline hadiths for both books without requiring a search term", async () => {
+test("Sunnah book navigation shows offline hadiths from both sources without requiring a search term", async () => {
   const { page, errors } = await openApp(b, {});
   const dataDir = path.resolve(__dirname, "../../app/src/main/assets/data");
   const assets = {};
@@ -158,17 +169,20 @@ test("Sunnah browser shows offline hadiths for both books without requiring a se
   }
   await page.evaluate(map => { window.AthkarApp = { readBundledAsset: name => map[name] || null }; }, assets);
   await page.click("#tab_quran");
-  await page.click('[data-source="hadith"]');
-  await page.waitForFunction(() => document.querySelectorAll("#quranResults .hadith-hit p").length > 0);
-  const bukhariSections = await page.locator("#hadithSection option").allTextContents();
-  assert.ok(bukhariSections.some(x => x.includes("بدء الوحي")));
-  assert.ok(!bukhariSections.some(x => /Revelation|Belief|Knowledge/.test(x)));
-  const bukhari = await page.locator("#quranResults .hadith-hit").count();
-  assert.ok(bukhari > 0);
-  assert.equal(await page.locator("#hadithBrowser").isVisible(), true);
-  await page.selectOption("#hadithBook","muslim");
-  await page.waitForFunction(() => [...document.querySelectorAll("#hadithSection option")].some(x => x.textContent.includes("الإيمان")));
-  await page.waitForFunction(() => document.querySelector("#quranResults .hadith-hit b")?.textContent.includes("صحيح مسلم"));
-  assert.ok(await page.locator("#quranResults .hadith-hit p").count() > 0);
+  await page.click("#openSunnahLibrary");
+  await page.click('[data-hadith-source="bukhari"]');
+  await page.waitForFunction(() => document.querySelectorAll("#hadithBooksGrid .hadith-book-card").length > 0);
+  const bukhariBooks = await page.locator("#hadithBooksGrid .hadith-book-card").allTextContents();
+  assert.ok(bukhariBooks.some(x => x.includes("بدء الوحي")));
+  await page.locator("#hadithBooksGrid .hadith-book-card").first().click();
+  await page.waitForFunction(() => document.querySelectorAll("#hadithResults .hadith-hit p").length > 0);
+  assert.ok(await page.locator("#hadithResults .hadith-hit p").count() > 0);
+  await page.click("#hadithReaderBack");
+  await page.click("#hadithBooksBack");
+  await page.click('[data-hadith-source="muslim"]');
+  await page.waitForFunction(() => document.querySelectorAll("#hadithBooksGrid .hadith-book-card").length > 0);
+  await page.locator("#hadithBooksGrid .hadith-book-card").first().click();
+  await page.waitForFunction(() => document.querySelector("#hadithResults .hadith-hit b")?.textContent.includes("صحيح مسلم"));
+  assert.ok(await page.locator("#hadithResults .hadith-hit p").count() > 0);
   assert.deepEqual(errors, []);
 });
