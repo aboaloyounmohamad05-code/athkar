@@ -1152,11 +1152,19 @@ function renderHadithBooks(filter=""){
   $("hadithBooksGrid").querySelectorAll("[data-section]").forEach(b=>b.addEventListener("click",()=>openHadithSection(b.dataset.section)));
 }
 function openHadithSection(key){selectedHadithSection=String(key);hadithPage=0;$("hadithSearch").value="";$("hadithReaderTitle").textContent=hadithSectionName(selectedHadithSource,key);setQuranView("hadithReaderView");renderHadithPage();}
+function hadithCardMarkup(h){
+  const source=selectedHadithSource==="bukhari"?"صحيح البخاري":"صحيح مسلم";
+  const number=h.arabicnumber??h.hadithnumber??h.number??h.id??"—";
+  const refNumber=h.reference&&h.reference.hadith!=null?h.reference.hadith:null;
+  const section=hadithSectionName(selectedHadithSource,h.reference&&h.reference.book!=null?h.reference.book:selectedHadithSection);
+  const text=String(h.text||h.arabic||h.hadith||"");
+  return '<article class="hadith-hit"><header class="hadith-card-head"><span class="hadith-card-source">'+source+'</span><span class="hadith-number">الحديث '+AR(number)+'</span></header><p class="hadith-card-text">'+qEsc(text)+'</p><footer class="hadith-card-foot"><span>ضمن: <strong>'+qEsc(section)+'</strong></span>'+(refNumber==null?'':'<span>رقمه في الكتاب: <strong>'+AR(refNumber)+'</strong></span>')+'</footer></article>';
+}
 function renderHadithPage(){
   const items=hadithItemsForSection(selectedHadithSource,selectedHadithSection),pages=Math.max(1,Math.ceil(items.length/HADITH_PAGE_SIZE));hadithPage=Math.max(0,Math.min(hadithPage,pages-1));
-  const shown=items.slice(hadithPage*HADITH_PAGE_SIZE,(hadithPage+1)*HADITH_PAGE_SIZE),label=selectedHadithSource==="bukhari"?"صحيح البخاري":"صحيح مسلم";
+  const shown=items.slice(hadithPage*HADITH_PAGE_SIZE,(hadithPage+1)*HADITH_PAGE_SIZE);
   $("hadithPageLabel").textContent=AR(hadithPage+1)+" / "+AR(pages)+" · "+AR(items.length)+" حديث";$("hadithPrev").disabled=hadithPage===0;$("hadithNext").disabled=hadithPage>=pages-1;
-  $("hadithResults").innerHTML=shown.map(h=>'<article class="hadith-hit"><b>'+label+' · الحديث '+AR(h.arabicnumber??h.hadithnumber??h.number??h.id??"—")+'</b><p>'+qEsc(String(h.text||h.arabic||h.hadith||""))+'</p></article>').join("")||'<div class="empty">لا توجد أحاديث ذات متن عربي في هذا الكتاب.</div>';
+  $("hadithResults").innerHTML=shown.map(h=>hadithCardMarkup(h)).join("")||'<div class="empty">لا توجد أحاديث ذات متن عربي في هذا الكتاب.</div>';
 }
 function buildHadithSearchIndex(book){
   if(hSearchIndexes[book])return Promise.resolve(hSearchIndexes[book]);if(hIndexBuilding[book])return hIndexBuilding[book];
@@ -1165,7 +1173,7 @@ function buildHadithSearchIndex(book){
 }
 function scheduleHadithSearch(value){
   clearTimeout(hSearchTimer);const seq=++hSearchSeq,term=qNorm(value.trim());if(!term){$("hadithResults").innerHTML="";renderHadithPage();return;}
-  hSearchTimer=setTimeout(async()=>{$("hadithResults").innerHTML='<div class="empty">جارٍ البحث في '+(selectedHadithSource==="bukhari"?"صحيح البخاري":"صحيح مسلم")+'…</div>';try{await loadHadithBook(selectedHadithSource);const index=await buildHadithSearchIndex(selectedHadithSource);if(seq!==hSearchSeq)return;const hits=[];for(const x of index)if(x.n.includes(term)){hits.push(x.h);if(hits.length>=80)break;}if(seq!==hSearchSeq)return;const label=selectedHadithSource==="bukhari"?"صحيح البخاري":"صحيح مسلم";$("hadithResults").innerHTML=hits.map(h=>'<article class="hadith-hit"><b>'+label+' · الحديث '+AR(h.arabicnumber??h.hadithnumber??h.number??h.id??"—")+'</b><p>'+qEsc(String(h.text||h.arabic||h.hadith||""))+'</p></article>').join("")||'<div class="empty">لا توجد نتائج مطابقة في هذا المصدر.</div>';}catch(e){if(seq===hSearchSeq)$("hadithResults").innerHTML='<div class="empty">تعذر البحث في بيانات هذا المصدر.</div>';}}
+  hSearchTimer=setTimeout(async()=>{$("hadithResults").innerHTML='<div class="empty">جارٍ البحث في '+(selectedHadithSource==="bukhari"?"صحيح البخاري":"صحيح مسلم")+'…</div>';try{await loadHadithBook(selectedHadithSource);const index=await buildHadithSearchIndex(selectedHadithSource);if(seq!==hSearchSeq)return;const hits=[];for(const x of index)if(x.n.includes(term)){hits.push(x.h);if(hits.length>=80)break;}if(seq!==hSearchSeq)return;const label=selectedHadithSource==="bukhari"?"صحيح البخاري":"صحيح مسلم";$("hadithResults").innerHTML=hits.map(h=>hadithCardMarkup(h)).join("")||'<div class="empty">لا توجد نتائج مطابقة في هذا المصدر.</div>';}catch(e){if(seq===hSearchSeq)$("hadithResults").innerHTML='<div class="empty">تعذر البحث في بيانات هذا المصدر.</div>';}}
   ,360);
 }
 function openHadithSource(book){selectedHadithSource=book;setQuranView("hadithBooksView");$("hadithBooksTitle").textContent=book==="bukhari"?"كتب صحيح البخاري":"كتب صحيح مسلم";$("hadithBooksSearch").value="";loadHadithBook(book).then(()=>renderHadithBooks()).catch(e=>{$("hadithBooksGrid").innerHTML='<div class="empty">تعذر تحميل كتب المصدر.</div>';});}
