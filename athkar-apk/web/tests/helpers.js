@@ -6,7 +6,6 @@ const { OUT, SRC } = require("../build.js");
 
 const INDEX_URL = "file://" + OUT;
 
-/** Evaluate the data sources (src/js/data/*.js) in an empty sandbox and return a plain copy of DATA. */
 function loadDataFromSources() {
   const dir = path.join(SRC, "js", "data");
   const code = fs.readdirSync(dir).filter(f => f.endsWith(".js")).sort()
@@ -16,7 +15,6 @@ function loadDataFromSources() {
 
 async function launch() { return chromium.launch(); }
 
-/** Open the built app in a fresh context. opts: {tz, now (ISO), seed {key:value}} */
 async function openApp(browser, opts = {}) {
   const ctx = await browser.newContext({
     timezoneId: opts.tz || "Asia/Damascus", locale: "ar", viewport: { width: 390, height: 844 },
@@ -26,6 +24,15 @@ async function openApp(browser, opts = {}) {
   page.on("pageerror", e => errors.push("pageerror: " + String(e)));
   page.on("console", m => { if(m.type() === "error") errors.push("console: " + m.text()); });
   if (opts.now) await page.clock.setFixedTime(new Date(opts.now));
+  // Match the Android bridge contract before application startup. Quran initialization
+  // happens as soon as its tab opens, so installing this mock after navigation is too late.
+  const quranPath = path.join(__dirname, "..", "..", "app", "src", "main", "assets", "data", "quran-uthmani.json");
+  const quranJson = fs.readFileSync(quranPath, "utf8");
+  await page.addInitScript(json => {
+    window.AthkarApp = {
+      readBundledAsset: name => name === "data/quran-uthmani.json" ? json : null
+    };
+  }, quranJson);
   await page.route("**/data/*.json", async route => {
     const name = path.basename(new URL(route.request().url()).pathname);
     const asset = path.join(__dirname, "..", "..", "app", "src", "main", "assets", "data", name);
