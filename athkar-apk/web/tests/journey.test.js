@@ -148,13 +148,20 @@ test("light and dark themes keep visible contrast and focus indicators", async (
     const light = { fg: getComputedStyle(button).color, bg: getComputedStyle(input).backgroundColor };
     root.dataset.theme = "dark";
     const dark = { fg: getComputedStyle(button).color, bg: getComputedStyle(input).backgroundColor };
-    input.focus();
-    const outline = getComputedStyle(input).outlineStyle;
-    return { light, dark, outline };
+    return { light, dark };
   });
+  await page.click("#quranSearchToggle");
+  await page.keyboard.press("Tab");
+  const focus = await page.locator("#quranSearch").evaluate(input => ({
+    active: document.activeElement === input,
+    outline: getComputedStyle(input).outlineStyle,
+    width: getComputedStyle(input).outlineWidth
+  }));
   assert.notEqual(states.light.bg, states.dark.bg);
   assert.notEqual(states.light.fg, states.dark.fg);
-  assert.notEqual(states.outline, "none");
+  assert.equal(focus.active, true);
+  assert.notEqual(focus.outline, "none");
+  assert.notEqual(focus.width, "0px");
 });
 
 test("Sunnah book navigation shows offline hadiths from both sources without requiring a search term", async () => {
