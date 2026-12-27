@@ -35,7 +35,7 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface
         public String readBundledAsset(String name) {
-            if (name == null || !name.matches("data/(quran-uthmani|bukhari-meta|muslim-meta|bukhari-[0-9]{2}|muslim-[0-9]{2})\\.json")) return "";
+            if (name == null || !name.matches("(?:data/(quran-uthmani|bukhari-meta|muslim-meta|bukhari-[0-9]{2}|muslim-[0-9]{2})\\.json|qcf4/pages/[0-9]{3}\\.json)")) return "";
             try (java.io.InputStream in = getAssets().open(name);
                  java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
                 byte[] buffer = new byte[8192];
@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String readBundledAssetChunk(String name, int offset, int maxBytes) {
-            if (name == null || !name.matches("data/(quran-uthmani|bukhari-meta|muslim-meta|bukhari-[0-9]{2}|muslim-[0-9]{2})\\.json")) return "";
+            if (name == null || !name.matches("(?:data/(quran-uthmani|bukhari-meta|muslim-meta|bukhari-[0-9]{2}|muslim-[0-9]{2})\\.json|qcf4/pages/[0-9]{3}\\.json)")) return "";
             if (offset < 0 || maxBytes < 1) return "";
             int safeLength = Math.min(maxBytes, 192 * 1024);
             try (java.io.InputStream in = getAssets().open(name)) {
