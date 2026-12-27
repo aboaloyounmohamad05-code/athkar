@@ -968,3 +968,8 @@ html[data-theme="light"] .hadith-hit{background:#fffefa}
 html[data-theme="dark"] .qcf4-page{background:#fffdf5;color:#18271f}
 html[data-theme="dark"] .qcf4-word{color:#17271f}
 @media(max-width:360px){.qcf4-page{padding:14px 7px;gap:4px;min-height:68vh}.qcf4-word{font-size:13px}.qcf4-word.type-surah_header{font-size:20px}}
+
+/* QCF4 uses pre-shaped glyph advances; preserve the original centered line geometry. */
+.qcf4-line{justify-content:center;gap:0}
+.qcf4-word{padding:0 1px;font-size:clamp(14px,4.6vw,20px)}
+.qcf4-word.type-surah_header,.qcf4-word.type-bismillah{flex:0 0 100%;display:block;text-align:center}
