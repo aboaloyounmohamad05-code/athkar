@@ -556,7 +556,7 @@ body>*{position:relative;z-index:1}
 .calendar-dual>div{display:flex;flex-direction:column;gap:6px;min-width:0}
 .calendar-dual small{font-size:11px;color:var(--muted)}
 .calendar-dual b{font-size:14px;color:var(--gold-hi);line-height:1.5}
-.tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow-x:auto}
+.tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow-x:auto}
 .tab{font-size:9px;white-space:nowrap;min-width:0}
 .tab svg{width:19px;height:19px}
 .quran-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -800,3 +800,288 @@ html[data-theme="dark"] .tab{color:#d8dfd7}
 /* Explicit navigation label contrast in both themes (including inactive tabs). */
 html[data-theme="light"] body .tab:not(.on){color:#42564d!important}
 html[data-theme="dark"] body .tab:not(.on){color:#d8dfd7!important}
+
+
+/* Quran and Sunnah library navigation */
+.qlibrary{width:min(900px,100%);gap:14px}.qlibrary-head{text-align:center;margin-bottom:4px}.qlibrary-head p{color:var(--muted);font-size:13px;line-height:1.7;margin-top:5px}
+.qlibrary-view[hidden]{display:none!important}.qlibrary-card{width:100%;display:flex;align-items:center;gap:14px;padding:17px 14px;margin:10px 0;border:1px solid var(--line);border-radius:17px;background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.025));color:var(--ink);text-align:right;font:inherit;min-height:112px}
+.qlibrary-art{width:66px;height:66px;display:grid;place-items:center;flex:none;border-radius:18px;background:rgba(216,180,106,.17);color:var(--gold-hi);border:1px solid rgba(216,180,106,.55)}.qlibrary-art .ic{width:39px;height:39px}
+.sunnah-main-card .qlibrary-art{background:rgba(99,160,169,.16);color:#a7d7d4;border-color:rgba(120,190,185,.5)}
+.qlibrary-card-copy{display:flex;flex-direction:column;gap:7px;flex:1}.qlibrary-card-copy b{font-size:19px;font-weight:900}.qlibrary-card-copy small{font-size:12px;color:var(--muted);line-height:1.6}.qlibrary-chevron{font-size:32px;color:var(--gold);line-height:1}
+.qlibrary-toolbar{display:flex;align-items:center;gap:9px;margin:4px 0 14px}.qlibrary-toolbar h3{font-size:17px;flex:1;text-align:center;color:var(--gold-hi)}.qback,.qsearch-toggle{min-height:42px;border:1px solid var(--line);border-radius:11px;padding:7px 12px;background:var(--panel);color:var(--ink);font:inherit}.qsearch-toggle{width:43px;display:grid;place-items:center;padding:7px}.qsearch-toggle .ic{width:22px;height:22px}.toolbar-spacer{width:58px}
+.qlibrary-search{margin:0 0 12px}.qlibrary-search[hidden]{display:none}.qlibrary-search input{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 13px;font:inherit}
+.qlibrary-search input:focus{outline:2px solid var(--gold-hi);outline-offset:2px;border-color:var(--gold-hi)}
+.surah-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.surah-card{min-height:115px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid rgba(216,180,106,.45);border-radius:13px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.025));color:var(--ink);font:inherit;padding:8px 4px}
+.surah-medallion{position:relative;width:52px;height:52px;display:grid;place-items:center;color:var(--gold-hi)}.surah-medallion svg{position:absolute;inset:0;width:100%;height:100%;fill:rgba(216,180,106,.10);stroke:currentColor;stroke-width:1.4}.surah-medallion b{position:relative;font-size:15px;color:var(--gold-hi)}.surah-card-name{font-weight:850;font-size:13px}.surah-card small{font-size:10px;color:var(--muted)}
+.hadith-books-grid{display:grid;grid-template-columns:1fr;gap:9px}.hadith-book-card{display:flex;align-items:center;gap:13px;min-height:78px;padding:10px 12px;border:1px solid rgba(216,180,106,.4);border-radius:13px;background:var(--panel);color:var(--ink);font:inherit;text-align:right}.hadith-book-icon{width:52px;height:52px;position:relative;display:grid;place-items:center;flex:none;border-radius:13px;background:var(--glow);color:var(--gold-hi)}.hadith-book-icon .ic{width:28px;height:28px}.hadith-book-icon b{position:absolute;bottom:-4px;left:-4px;border-radius:50%;background:var(--gold);color:#30220a;font-size:10px;min-width:20px;height:20px;display:grid;place-items:center}.hadith-book-card>span:nth-child(2){flex:1;display:grid;gap:5px}.hadith-book-card strong{font-size:15px}.hadith-book-card small{font-size:11px;color:var(--muted)}.hadith-book-card i{font-size:27px;color:var(--gold);font-style:normal}
+.mushaf-meta,.hadith-pagination{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 10px;color:var(--gold-hi);font-size:12px}.mushaf-stage{perspective:1200px;touch-action:pan-y}.mushaf-page{min-height:65vh;padding:23px 15px 28px;border:5px double #9b8a62;border-radius:5px;background:#f8f3e5;color:#17150f;box-shadow:inset 0 0 0 5px rgba(185,155,94,.12),0 8px 20px rgba(0,0,0,.2);text-align:justify}
+.mushaf-text,.mushaf-basmala{font-family:"KFGQPC-Uthmanic-Hafs","Noto Naskh Arabic",serif!important;font-size:clamp(23px,5vw,29px);line-height:2.55;font-weight:400;color:#17150f}
+.mushaf-basmala{display:block;text-align:center;margin:8px 0 12px}.mushaf-surah{text-align:center;margin:0 0 12px;padding:9px;border:3px double #9b8a62;border-radius:9px;color:#514326;font-size:18px;font-weight:900}.ayah-mark{border-color:#638d83;color:#356c61}
+.page-turn-next{animation:mushafTurnNext .28s ease both;transform-origin:left center}.page-turn-prev{animation:mushafTurnPrev .28s ease both;transform-origin:right center}@keyframes mushafTurnNext{from{opacity:.55;transform:rotateY(-7deg) translateX(12px)}to{opacity:1;transform:none}}@keyframes mushafTurnPrev{from{opacity:.55;transform:rotateY(7deg) translateX(-12px)}to{opacity:1;transform:none}}
+.mushaf-navigation{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:7px;margin-top:12px}.mushaf-navigation .btn,.hadith-pagination .btn{font-size:13px;min-height:42px;padding:8px 6px}.mushaf-hint{text-align:center;color:var(--muted);font-size:11px;margin:9px 0}.hadith-results{display:grid;gap:9px}.hadith-hit{padding:13px;border:1px solid rgba(216,180,106,.3);border-radius:12px;background:var(--panel)}.hadith-hit b{font-size:13px;color:var(--gold-hi)}.hadith-hit p{font-size:17px;line-height:2.1;margin-top:8px;color:var(--ink)}
+.qsearch-results{display:grid;gap:8px}.search-hit{display:grid;width:100%;gap:7px;text-align:right;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--ink);font:inherit}.search-hit span{font-size:16px;line-height:2}.search-hit b{color:var(--gold-hi);font-size:13px}
+@media(max-width:390px){.surah-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.surah-card{min-height:106px}.surah-medallion{width:47px;height:47px}.surah-card-name{font-size:12px}.qlibrary-card{min-height:100px;padding:13px}.qlibrary-art{width:58px;height:58px}.mushaf-page{padding:17px 10px}.mushaf-text{font-size:23px;line-height:2.45}}
+
+
+/* UX refinement: clear, high-contrast library controls and readable hadith cards */
+.qlibrary-card{
+  min-height:124px;
+  padding:18px 16px;
+  border:2px solid var(--control-border);
+  background:var(--control-surface);
+  box-shadow:0 5px 16px rgba(10,35,25,.09);
+  cursor:pointer;
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
+}
+.qlibrary-card:active,.hadith-book-card:active{transform:scale(.985)}
+.qlibrary-card:focus-visible,.hadith-book-card:focus-visible,.qback:focus-visible,.qsearch-toggle:focus-visible{
+  outline:3px solid var(--focus-ring);
+  outline-offset:3px;
+}
+.qlibrary-art{width:72px;height:72px;border-radius:20px;background:rgba(185,145,67,.20);color:#806027;border:1.5px solid #b99a5c}
+.sunnah-main-card .qlibrary-art{background:rgba(57,133,138,.18);color:#287b80;border-color:#78b8b4}
+html[data-theme="dark"] .qlibrary-art{color:#f0d18a;background:rgba(216,180,106,.18)}
+html[data-theme="dark"] .sunnah-main-card .qlibrary-art{color:#9fe0db;background:rgba(99,160,169,.18)}
+.qlibrary-card-copy b{font-size:20px;line-height:1.45}
+.qlibrary-card-copy small{font-size:13px;line-height:1.8}
+.qlibrary-chevron{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:#124b39;color:#fff;font-size:26px;font-weight:800}
+html[data-theme="dark"] .qlibrary-chevron{background:#d3b16c;color:#173629}
+.qlibrary-toolbar{gap:8px;margin:6px 0 16px}
+.qlibrary-toolbar h3{font-size:18px;font-weight:900}
+.qback,.qsearch-toggle{min-height:48px;border:1.5px solid var(--control-border);background:var(--control-surface);color:var(--control-text);font-weight:800;box-shadow:0 2px 7px rgba(0,0,0,.06)}
+.qback{padding:9px 13px}
+.qsearch-toggle{width:48px}
+.hadith-books-grid{gap:12px}
+.hadith-book-card{min-height:88px;padding:13px;border:1.5px solid var(--control-border);background:var(--control-surface);box-shadow:0 3px 12px rgba(10,35,25,.07);cursor:pointer}
+.hadith-book-icon{width:58px;height:58px;background:rgba(185,145,67,.16);color:#806027}
+.hadith-book-card strong{font-size:16px;line-height:1.5}
+.hadith-book-card small{font-size:12px}
+.hadith-pagination{gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.hadith-pagination .btn{min-width:82px;min-height:46px;padding:9px 12px;font-size:13px;font-weight:800}
+.hadith-pagination b{font-size:13px;text-align:center;line-height:1.6}
+.hadith-results{display:flex;flex-direction:column;gap:12px}
+.hadith-hit{
+  position:relative;
+  margin:0;
+  padding:15px 15px 12px;
+  border:1px solid var(--control-border);
+  border-inline-start:4px solid var(--gold);
+  border-radius:16px;
+  background:var(--control-surface);
+  color:var(--control-text);
+  box-shadow:0 4px 14px rgba(10,35,25,.065);
+}
+.hadith-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:11px;border-bottom:1px solid var(--line)}
+.hadith-card-source{font-size:12px;font-weight:900;color:var(--gold-hi);line-height:1.5}
+.hadith-number{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:var(--glow);color:var(--ink);font-size:12px;font-weight:900;white-space:nowrap}
+.hadith-hit p.hadith-card-text{
+  margin:13px 0 12px;
+  color:var(--control-text);
+  font-family:"Qomra",serif;
+  font-size:clamp(18px,4.6vw,21px);
+  font-weight:500;
+  line-height:2.15;
+  text-align:justify;
+  overflow-wrap:anywhere;
+}
+.hadith-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:9px;border-top:1px dashed var(--line);color:var(--muted);font-size:11px;line-height:1.6}
+.hadith-card-foot strong{color:var(--gold-hi);font-weight:800}
+html[data-theme="dark"] .hadith-hit{background:#17392d;border-color:#526b5c}
+html[data-theme="dark"] .hadith-hit p.hadith-card-text{color:#f1f0e8}
+html[data-theme="light"] .hadith-hit{background:#fffefa}
+@media(max-width:390px){
+  .qlibrary-card{min-height:116px;padding:14px 12px;gap:10px}
+  .qlibrary-art{width:62px;height:62px}
+  .qlibrary-card-copy b{font-size:18px}
+  .qlibrary-card-copy small{font-size:12px}
+  .hadith-hit{padding:13px 12px 11px}
+  .hadith-hit p.hadith-card-text{font-size:18px;line-height:2.05}
+  .hadith-pagination .btn{min-width:70px;font-size:12px}
+}
+
+
+/* ===== Quran & Sunnah: usability pass ===== */
+.qlibrary{padding:clamp(12px,3.5vw,24px);gap:18px}
+.qlibrary-head{padding:8px 4px 16px;border-bottom:1px solid var(--line)}
+.qlibrary-head .pgt{font-size:clamp(25px,6vw,32px);line-height:1.45;margin:0}
+.qlibrary-head p{max-width:38em;margin:8px auto 0;font-size:14px;line-height:1.9}
+.qlibrary-card{position:relative;min-height:116px;margin:12px 0;padding:18px 16px;border:1.5px solid var(--line);border-radius:20px;box-shadow:0 7px 20px rgba(0,0,0,.09);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.qlibrary-card:active,.hadith-book-card:active{transform:scale(.985)}
+.qlibrary-card:focus-visible,.hadith-book-card:focus-visible,.qback:focus-visible,.qsearch-toggle:focus-visible,.mushaf-navigation button:focus-visible,.hadith-pagination button:focus-visible{outline:3px solid var(--gold-hi);outline-offset:3px}
+.qlibrary-art{width:72px;height:72px;border-radius:20px}
+.qlibrary-art .ic{width:43px;height:43px;stroke-width:2.2}
+.qlibrary-card-copy b{font-size:20px;line-height:1.5}
+.qlibrary-card-copy small{font-size:13px;line-height:1.8}
+.qlibrary-chevron{font-size:36px;font-weight:800;padding:0 3px}
+.qlibrary-toolbar{position:sticky;top:0;z-index:5;padding:8px 0;background:var(--bg1);border-bottom:1px solid var(--line)}
+.qback,.qsearch-toggle{min-height:48px;border:1.5px solid var(--line);border-radius:13px;font-size:14px;font-weight:800;box-shadow:0 2px 7px rgba(0,0,0,.06)}
+.qback{min-width:92px}
+.qsearch-toggle{width:48px}
+.qlibrary-search input{min-height:52px;font-size:15px}
+.surah-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.surah-card{min-height:94px;border-width:1.5px;border-radius:15px;padding:10px 6px}
+.surah-card-name{font-size:15px}
+.surah-card small{font-size:11px}
+.mushaf-meta{padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:13px;font-weight:800}
+.mushaf-page{padding:clamp(20px,5vw,34px) clamp(15px,4vw,27px);border-width:5px;border-radius:10px;box-shadow:inset 0 0 0 5px rgba(185,155,94,.12),0 8px 22px rgba(0,0,0,.13)}
+.mushaf-navigation{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:4;padding:9px;border:1px solid var(--line);border-radius:15px;background:var(--bg1);box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.mushaf-navigation .btn,.hadith-pagination .btn{min-height:48px;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:800}
+.mushaf-navigation span{font-size:13px;font-weight:900;white-space:nowrap}
+.mushaf-hint{font-size:12px;line-height:1.8}
+.hadith-books-grid{gap:12px}
+.hadith-book-card{min-height:88px;padding:13px 14px;border-width:1.5px;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.hadith-book-icon{width:58px;height:58px;border-radius:16px}
+.hadith-book-card strong{font-size:17px}
+.hadith-book-card small{font-size:12px;line-height:1.7}
+.hadith-pagination{position:sticky;top:58px;z-index:4;padding:9px;border:1px solid var(--line);border-radius:14px;background:var(--bg1);box-shadow:0 3px 12px rgba(0,0,0,.08)}
+.hadith-pagination b{font-size:12px;text-align:center;line-height:1.7}
+.hadith-results{gap:14px}
+.hadith-hit{position:relative;padding:16px 16px 13px;border:1.5px solid rgba(216,180,106,.55);border-radius:17px;background:var(--panel);box-shadow:0 5px 15px rgba(0,0,0,.055)}
+.hadith-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:11px;border-bottom:1px solid var(--line)}
+.hadith-card-source{font-size:12px;font-weight:900;color:var(--gold-hi)}
+.hadith-number{display:inline-flex;align-items:center;min-height:30px;padding:4px 10px;border-radius:999px;background:var(--glow);border:1px solid var(--line);font-size:12px;font-weight:900;color:var(--gold-hi);white-space:nowrap}
+.hadith-card-text{margin:13px 0 15px!important;font-size:clamp(18px,4.6vw,20px)!important;line-height:2.15!important;letter-spacing:0!important;text-align:justify;color:var(--ink)}
+.hadith-card-foot{display:flex;flex-wrap:wrap;gap:7px 14px;padding-top:10px;border-top:1px dashed var(--line);font-size:11px;color:var(--muted)}
+.hadith-card-foot span{display:inline-flex;gap:4px;align-items:center}
+.hadith-card-foot strong{color:var(--gold-hi);font-weight:900}
+@media(max-width:360px){
+ .qlibrary{padding:10px}
+ .qlibrary-card{gap:10px;padding:14px 11px;min-height:104px}
+ .qlibrary-art{width:60px;height:60px}
+ .qlibrary-card-copy b{font-size:18px}
+ .mushaf-navigation .btn,.hadith-pagination .btn{font-size:12px;padding:8px 6px}
+ .hadith-hit{padding:13px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .qlibrary-card,.hadith-book-card{transition:none}
+ .qlibrary-card:active,.hadith-book-card:active{transform:none}
+}
+
+/* ===== QCF4 Madinah Mushaf renderer (Quran only) ===== */
+.qcf4-page{display:flex;flex-direction:column;justify-content:space-around;align-items:stretch;gap:clamp(5px,1.3vh,12px);width:100%;min-height:min(72vh,780px);padding:clamp(18px,4.5vw,30px) clamp(10px,2.7vw,18px);background:#fffdf5;color:#18271f;border:5px double #b89a5c;border-radius:9px;box-shadow:inset 0 0 0 3px rgba(184,154,92,.13),0 8px 22px rgba(0,0,0,.12);overflow:hidden}
+.qcf4-line{display:flex;flex-direction:row;direction:rtl;justify-content:space-around;align-items:center;flex-wrap:nowrap;width:100%;min-height:1.65em;white-space:nowrap;text-align:center;line-height:1.75}
+.qcf4-word{display:inline-block;flex:0 1 auto;padding:0;color:#17271f;font-size:clamp(14px,3.85vw,19px);font-weight:400;line-height:1.75;white-space:pre;font-synthesis:none}
+.qcf4-word.type-surah_header{color:#9b783c;font-size:clamp(22px,6vw,30px);line-height:1.45}
+.qcf4-word.type-bismillah{color:#263d30;font-size:clamp(18px,4.8vw,23px)}
+.qcf4-word.type-end,.qcf4-word.type-quarter{color:#98763d}
+.qcf4-loading{padding:42px 12px;text-align:center;color:var(--muted);font-weight:800}
+html[data-theme="dark"] .qcf4-page{background:#fffdf5;color:#18271f}
+html[data-theme="dark"] .qcf4-word{color:#17271f}
+@media(max-width:360px){.qcf4-page{padding:14px 7px;gap:4px;min-height:68vh}.qcf4-word{font-size:13px}.qcf4-word.type-surah_header{font-size:20px}}
+
+/* QCF4 uses pre-shaped glyph advances; preserve the original centered line geometry. */
+.qcf4-line{justify-content:center;gap:0}
+.qcf4-word{padding:0 1px;font-size:clamp(14px,4.6vw,20px)}
+.qcf4-word.type-surah_header,.qcf4-word.type-bismillah{flex:0 0 100%;display:block;text-align:center}
+
+
+/* Mushaf frame containment on narrow phones. */
+.quran-reader-view,.mushaf-stage,#quranResults{min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+#quranResults{padding:8px;overflow:visible}
+.qcf4-page{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0 auto;padding:clamp(14px,3.8vw,26px) clamp(8px,2.4vw,16px);border:4px double #b89a5c;overflow:visible}
+.qcf4-line{box-sizing:border-box;width:100%;max-width:100%;min-width:0;flex:0 0 auto;overflow:visible;transform-origin:center center}
+.qcf4-word{flex:0 0 auto;min-width:0}
+@media(max-width:390px){#quranResults{padding:5px}.qcf4-page{padding:12px 6px;border-width:3px}.qcf4-word{font-size:clamp(12px,4.1vw,16px)}}
+
+
+/* ---------- البحث الموحد: وضوح زر التنفيذ ونتائج القرآن ---------- */
+.sov-top{display:flex;align-items:center;gap:8px}
+.sov-top #searchin{min-width:0;flex:1}
+.sov-top .search-go{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:66px;min-height:44px;padding:0 12px;border:1px solid var(--gold-hi);border-radius:12px;background:linear-gradient(180deg,#f7e7b5,#d8b46a);color:#2a1d00;font:inherit;font-size:13px;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.sov-top .search-go svg{width:17px;height:17px;stroke:currentColor;fill:none}
+.sov-section-title{margin:16px 2px 8px;color:var(--gold-hi);font-size:14px;font-weight:900}
+.sov-search-status{padding:10px 12px;color:var(--muted);font-size:12px}
+.quran-frequency-summary{margin:8px 0 10px;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--ink);font-size:14px;font-weight:800;line-height:1.8}
+.quran-frequency-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.quran-frequency-hit{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:11px 9px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--ink);font:inherit;text-align:right}
+.quran-frequency-hit strong{font-size:12px}
+.quran-frequency-hit span{flex:none;color:var(--gold-hi);font-size:11px;font-weight:900}
+.search-suggestions{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 12px}
+.search-suggestion{padding:8px 13px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;font-weight:800}
+.tabbar .tab{font-size:12.5px}
+.tabbar .tab svg{width:23px;height:23px}
+@media(max-width:360px){.sov-top{gap:5px}.sov-top .search-go{min-width:54px;padding:0 8px}.sov-top #searchx{padding:7px}.quran-frequency-list{grid-template-columns:1fr}}
+
+
+/* Search navigation: visibly mark the complete ayah selected from results. */
+.qcf4-word.qcf4-search-highlight{
+  background:rgba(207,170,83,.34);
+  color:#173d30!important;
+  border-radius:5px;
+  box-shadow:0 0 0 2px rgba(170,128,45,.28);
+  text-shadow:none;
+}
+
+/* Home identity: real photograph beside the greeting, not behind its text. */
+.hero.identity-hero{
+  background:#08251d;
+}
+.hero.identity-hero .hero-mosque-photo{
+  inset:auto 18px 17px auto;
+  width:clamp(78px,22vw,104px);
+  height:clamp(78px,22vw,104px);
+  border-radius:50%;
+  border:3px solid rgba(238,218,170,.95);
+  box-shadow:0 3px 14px rgba(0,0,0,.32);
+  background-image:url("https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/MasjidNabawi.jpg/500px-MasjidNabawi.jpg");
+  background-size:cover;
+  background-position:center;
+  filter:none;
+  z-index:2;
+}
+.hero.identity-hero .identity-pattern{opacity:.13}
+.hero.identity-hero .hero-txt{
+  inset:auto 138px 24px 18px;
+  align-items:flex-start;
+  text-align:right;
+  justify-content:center;
+  z-index:2;
+}
+.hero.identity-hero .greet{font-size:clamp(18px,5vw,23px);line-height:1.55}
+.hero.identity-hero .hdate{font-size:13px}
+@media(max-width:370px){
+  .hero.identity-hero .hero-mosque-photo{width:72px;height:72px;right:12px}
+  .hero.identity-hero .hero-txt{right:96px;left:12px}
+}
+
+/* Home hero: locally bundled mosque image on the side opposite the greeting. */
+.hero.identity-hero{
+  height:clamp(150px,22vh,190px)!important;
+  min-height:150px!important;
+  position:relative;overflow:hidden;
+  background:#08251d!important;
+}
+.hero.identity-hero .hero-mosque-photo{
+  position:absolute;inset:0 0 0 auto!important;
+  width:58%!important;height:100%!important;
+  border:0!important;border-radius:0!important;
+  box-shadow:none!important;
+  background-image:linear-gradient(to left,rgba(8,37,29,0) 0%,rgba(8,37,29,.12) 34%,rgba(8,37,29,.72) 78%,#08251d 100%),url("images/MasjidNabawi.jpg")!important;
+  background-size:cover!important;background-position:center 46%!important;
+  filter:none!important;z-index:1;
+}
+.hero.identity-hero .identity-pattern{z-index:1;opacity:.10!important}
+.hero.identity-hero .hero-txt{
+  position:absolute!important;inset:0 auto 0 18px!important;
+  width:55%!important;max-width:55%!important;
+  padding:0!important;align-items:flex-start!important;
+  justify-content:center!important;text-align:right!important;
+  gap:7px!important;z-index:2;
+}
+.hero.identity-hero .greet{
+  max-width:100%;font-size:clamp(18px,5vw,23px)!important;
+  line-height:1.55;font-weight:900;color:#fff;
+  text-shadow:0 2px 7px rgba(0,0,0,.42);
+}
+.hero.identity-hero .hdate{
+  font-size:13px!important;color:#f1dfb5;
+  text-shadow:0 2px 6px rgba(0,0,0,.5);
+}
+.hero.identity-hero .hbtn{z-index:4}
+@media(max-width:390px){
+ .hero.identity-hero{height:154px!important;min-height:154px!important}
+ .hero.identity-hero .hero-mosque-photo{width:62%!important;background-position:center 46%!important}
+ .hero.identity-hero .hero-txt{left:13px!important;width:58%!important;max-width:58%!important}
+ .hero.identity-hero .greet{font-size:18px!important}
+ .hero.identity-hero .hdate{font-size:11px!important}
+}

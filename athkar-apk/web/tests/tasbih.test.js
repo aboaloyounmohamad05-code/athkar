@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { launch, openApp, ls } = require("./helpers");
 const NOW = "2026-12-18T10:00:00+03:00", TODAY = "2026-12-18";
 let b; test.before(async () => { b = await launch(); }); test.after(async () => { await b.close(); });
-const open = async (o = {}) => { const a = await openApp(b, { now: NOW, ...o }); await a.page.click("#tab_alladhkar"); await a.page.click("#tasbihEntry"); return a; };
+const open = async (o = {}) => { const a = await openApp(b, { now: NOW, ...o }); await a.page.click("#openAllDhikr"); await a.page.click("#tasbihEntry"); return a; };
 const tap = (page, n) => page.evaluate(n => { for (let i = 0; i < n; i++) document.getElementById("tsbtn").click(); }, n);
 
 test("each tap counts once; total, today and persisted state agree", async () => {
@@ -71,7 +71,7 @@ test("the bead ring lights beads in proportion to the goal (33 beads)", async ()
 test("state survives leaving and reopening the app", async () => {
   const { page } = await open();
   await tap(page, 12); await page.reload(); await page.waitForFunction(() => !document.getElementById("splash"));
-  await page.click("#tab_alladhkar"); await page.click("#tasbihEntry");
+  await page.click("#openAllDhikr"); await page.click("#tasbihEntry");
   assert.equal(await page.textContent("#tsnum"), "١٢");
   assert.equal(await page.textContent("#ts_all"), "١٢");
 });

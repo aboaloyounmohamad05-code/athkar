@@ -46,7 +46,7 @@ test("corrupt values do not crash the app (fall back to defaults)", async () => 
   const { page, errors } = await openApp(b, { now: NOW, seed: bad });
   assert.deepEqual(errors, []);
   assert.equal(await page.evaluate(() => SET.theme), "light");
-  await page.click("#tab_alladhkar"); await page.click("#tasbihEntry"); await page.click("#tsbtn");
+  await page.click("#openAllDhikr"); await page.click("#tasbihEntry"); await page.click("#tsbtn");
   assert.equal((await ls(page, "athkar_tasbih_v1")).all, 1);
 });
 test("settings changes persist across restart", async () => {
