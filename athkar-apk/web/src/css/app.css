@@ -556,7 +556,7 @@ body>*{position:relative;z-index:1}
 .calendar-dual>div{display:flex;flex-direction:column;gap:6px;min-width:0}
 .calendar-dual small{font-size:11px;color:var(--muted)}
 .calendar-dual b{font-size:14px;color:var(--gold-hi);line-height:1.5}
-.tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow-x:auto}
+.tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow-x:auto}
 .tab{font-size:9px;white-space:nowrap;min-width:0}
 .tab svg{width:19px;height:19px}
 .quran-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
