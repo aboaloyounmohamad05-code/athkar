@@ -122,7 +122,7 @@ test("Quran reader renders authentic QCF4 page glyphs with page-specific offline
   }));
   assert.match(first.page, /١/);
   assert.ok(first.lines >= 7);
-  assert.ok(first.header.includes("الفاتحة"));
+  assert.ok(qNorm(first.header).includes("الفاتحة"));
   assert.match(first.font, /QCF4_Hafs_01/);
   assert.equal(first.loaded, true);
   await page.evaluate(() => renderMushafPage(16));
