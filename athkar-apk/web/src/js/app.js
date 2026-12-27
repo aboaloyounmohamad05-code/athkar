@@ -1207,6 +1207,7 @@ async function renderMushafPage(page,direction="next"){
     }).join("")+'</div>').join("");
     const stage=$("mushafStage");stage.classList.remove("page-turn-next","page-turn-prev");void stage.offsetWidth;stage.classList.add(direction==="prev"?"page-turn-prev":"page-turn-next");
     $("quranResults").innerHTML='<div class="mushaf-page qcf4-page" dir="rtl" aria-label="صفحة المصحف '+AR(requestedPage)+'">'+lines+'</div>';
+    const selectedVerse=$("quranResults").querySelector(".qcf4-search-highlight");if(selectedVerse)selectedVerse.scrollIntoView({block:"center",behavior:"smooth"});
     // Keep unusually long QCF4 lines within the visible page frame.
     $("quranResults").querySelectorAll(".qcf4-line").forEach(line=>{line.style.transform="";const available=line.clientWidth,needed=line.scrollWidth;if(available>0&&needed>available){const scale=Math.max(.88,available/needed);line.style.transform="scaleX("+scale.toFixed(4)+")";}});
     const first=data.surahs&&data.surahs[0];if(first){const surah=qData.surahs.find(x=>x.number===first.id);if(surah){qSurah=surah.number;$("mushafTitle").textContent=surah.name;$("quranSurahLabel").textContent="سورة "+surah.name;}}
@@ -1216,7 +1217,7 @@ async function renderMushafPage(page,direction="next"){
 }
 function renderSurahSearchResults(hits){
   $("quranSearchResults").innerHTML=hits.length?'<div class="qsearch-results">'+hits.slice(0,60).map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'" data-surah="'+s.number+'" data-ayah="'+a.numberInSurah+'"><b>'+qEsc(s.name)+' · الآية '+AR(a.numberInSurah)+'</b><span>'+qEsc(quranDisplayText(s.number,a))+'</span></button>').join("")+'</div>':'<div class="empty">لا توجد نتائج مطابقة.</div>';
-  $("quranSearchResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{const p=+b.dataset.page,sn=+b.dataset.surah,an=+b.dataset.ayah;qHighlightVerse={page:p,key:sn+":"+an};openSurah(sn);renderMushafPage(p);}));
+  $("quranSearchResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{const p=+b.dataset.page,sn=+b.dataset.surah,an=+b.dataset.ayah;openSurah(sn);qHighlightVerse={page:p,key:sn+":"+an};renderMushafPage(p);}));
 }
 function buildQuranSearchIndex(){
   if(qSearchIndex)return Promise.resolve(qSearchIndex);if(qIndexBuilding)return qIndexBuilding;
