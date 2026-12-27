@@ -1067,6 +1067,7 @@ const BUKHARI_PARTS=Array.from({length:7},(_,i)=>"data/bukhari-"+String(i+1).pad
 const MUSLIM_PARTS=Array.from({length:7},(_,i)=>"data/muslim-"+String(i+1).padStart(2,"0")+".json");
 const HADITH_PAGE_SIZE=12;
 let qPageMap=null,qSearchIndex=null,hSearchIndexes={bukhari:null,muslim:null},hSectionsByBook={bukhari:null,muslim:null},qSearchTimer=null,hSearchTimer=null,qSearchSeq=0,hSearchSeq=0;
+const qcf4PageCache=new Map(),qcf4FontLoads=new Map();
 let qIndexBuilding=null,hIndexBuilding={};
 function qNorm(s){return String(s||"").normalize("NFD").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").toLowerCase();}
 function qEsc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
@@ -1091,7 +1092,7 @@ async function loadHadithBook(book){
   return hLoadPromise[book];
 }
 async function loadHadith(){await Promise.all([loadHadithBook("bukhari"),loadHadithBook("muslim")]);return hData;}
-async function initQuran(){try{await loadQuran();$("quran").dataset.ready="1";$("quranStatus").textContent="النص القرآني من Tanzil، بخط المصحف العثماني المضمّن. القرآن والصحيحان متاحون دون إنترنت.";}catch(e){console.error("Quran library load failed",e);$("quranStatus").textContent="تعذر تحميل بيانات المكتبة المحلية.";}}
+async function initQuran(){try{await loadQuran();$("quran").dataset.ready="1";$("quranStatus").textContent="مصحف المدينة النبوية QCF4 برواية حفص، مع بيانات الصفحات والخطوط المضمّنة. القرآن والصحيحان متاحون دون إنترنت.";}catch(e){console.error("Quran library load failed",e);$("quranStatus").textContent="تعذر تحميل بيانات المكتبة المحلية.";}}
 
 const QURAN_BASMALA="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
 function quranBasmalaHtml(n,a){return n!==1&&n!==9&&a.numberInSurah===1?'<span class="mushaf-basmala">'+QURAN_BASMALA+'</span>':"";}
@@ -1104,17 +1105,40 @@ function renderSurahGrid(filter=""){
   $("surahGrid").querySelectorAll("[data-surah]").forEach(b=>b.addEventListener("click",()=>openSurah(+b.dataset.surah)));
 }
 function openSurah(number){const s=qData.surahs.find(x=>x.number===number);if(!s)return;qSurah=number;qPage=s.ayahs[0].page;setQuranView("quranReaderView");$("mushafTitle").textContent=s.name;$("mushafSearch").value="";renderMushafPage(qPage,"next");}
-function renderMushafPage(page,direction="next"){
-  if(!qData||!qPageMap)return;qPage=Math.max(1,Math.min(604,page));
-  const rows=qPageMap.get(qPage)||[];let last=0,html="";
-  for(const item of rows){const s=item.surah,a=item.ayah;if(s.number!==last){last=s.number;html+='<div class="mushaf-surah">'+qEsc(s.name)+'</div>'+quranBasmalaHtml(s.number,a);}
-    html+='<span class="mushaf-text">'+qEsc(quranDisplayText(s.number,a))+'</span><span class="ayah-mark">'+AR(a.numberInSurah)+'</span> ';
-  }
-  const stage=$("mushafStage");stage.classList.remove("page-turn-next","page-turn-prev");void stage.offsetWidth;stage.classList.add(direction==="prev"?"page-turn-prev":"page-turn-next");
-  $("quranResults").innerHTML='<div class="mushaf-page" dir="rtl">'+html+'</div>';
-  const first=rows[0];if(first){qSurah=first.surah.number;$("mushafTitle").textContent=first.surah.name;$("quranSurahLabel").textContent="سورة "+first.surah.name;}
-  $("quranPageLabel").textContent="الصفحة "+AR(qPage)+" / ٦٠٤";$("mushafPageCounter").textContent=AR(qPage)+" / ٦٠٤";
-  $("quranPagePrev").disabled=qPage===1;$("quranPageNext").disabled=qPage===604;
+async function loadQcf4Page(page){
+  if(qcf4PageCache.has(page))return qcf4PageCache.get(page);
+  const padded=String(page).padStart(3,"0");
+  const data=await readBundledJson("qcf4/pages/"+padded+".json");
+  if(!data||data.page!==page||!Array.isArray(data.lines)||!data.lines.length)throw new Error("Invalid QCF4 page "+page);
+  qcf4PageCache.set(page,data);return data;
+}
+function loadQcf4Font(name){
+  if(!/^QCF4_(?:Hafs_\\d{2}|QBSML)$/.test(name))return Promise.reject(new Error("Unknown QCF4 font: "+name));
+  if(qcf4FontLoads.has(name))return qcf4FontLoads.get(name);
+  const file=name==="QCF4_QBSML"?"QCF4_QBSML.woff2":name+"_W.woff2";
+  const promise=new FontFace(name,'url("qcf4/fonts-woff2/'+file+'")').load().then(face=>{document.fonts.add(face);return face;}).catch(error=>{qcf4FontLoads.delete(name);throw error;});
+  qcf4FontLoads.set(name,promise);return promise;
+}
+async function renderMushafPage(page,direction="next"){
+  if(!qData)return;
+  qPage=Math.max(1,Math.min(604,page));const requestedPage=qPage;
+  $("quranResults").innerHTML='<div class="qcf4-loading" role="status">جارٍ تجهيز صفحة المصحف…</div>';
+  try{
+    const data=await loadQcf4Page(requestedPage);if(requestedPage!==qPage)return;
+    const fonts=new Set(["QCF4_QBSML",data.font]);
+    for(const line of data.lines)for(const word of line.words||[])if(word.font)fonts.add(word.font);
+    await Promise.all([...fonts].map(loadQcf4Font));if(requestedPage!==qPage)return;
+    const lines=data.lines.map(line=>'<div class="qcf4-line" data-line="'+AR(line.line)+'">'+(line.words||[]).map(word=>{
+      const font=/^QCF4_(?:Hafs_\\d{2}|QBSML)$/.test(word.font||"")?word.font:data.font;
+      const label=word.type==="end"?(word.verse_key?"نهاية الآية "+word.verse_key:"علامة نهاية آية"):String(word.text||"");
+      return '<span class="qcf4-word type-'+qEsc(word.type||"word")+'" style="font-family:\''+font+'\'" aria-label="'+qEsc(label)+'">'+qEsc(word.char||"")+'</span>';
+    }).join("")+'</div>').join("");
+    const stage=$("mushafStage");stage.classList.remove("page-turn-next","page-turn-prev");void stage.offsetWidth;stage.classList.add(direction==="prev"?"page-turn-prev":"page-turn-next");
+    $("quranResults").innerHTML='<div class="mushaf-page qcf4-page" dir="rtl" aria-label="صفحة المصحف '+AR(requestedPage)+'">'+lines+'</div>';
+    const first=data.surahs&&data.surahs[0];if(first){const surah=qData.surahs.find(x=>x.number===first.id);if(surah){qSurah=surah.number;$("mushafTitle").textContent=surah.name;$("quranSurahLabel").textContent="سورة "+surah.name;}}
+    $("quranPageLabel").textContent="الصفحة "+AR(requestedPage)+" / ٦٠٤";$("mushafPageCounter").textContent=AR(requestedPage)+" / ٦٠٤";
+    $("quranPagePrev").disabled=requestedPage===1;$("quranPageNext").disabled=requestedPage===604;
+  }catch(error){console.error("QCF4 page render failed",error);if(requestedPage===qPage)$("quranResults").innerHTML='<div class="empty">تعذر عرض صفحة المصحف. تحقق من ملفات QCF4 المضمّنة.</div>';}
 }
 function renderSurahSearchResults(hits){
   $("quranSearchResults").innerHTML=hits.length?'<div class="qsearch-results">'+hits.slice(0,60).map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'" data-surah="'+s.number+'"><b>'+qEsc(s.name)+' · الآية '+AR(a.numberInSurah)+'</b><span>'+qEsc(quranDisplayText(s.number,a))+'</span></button>').join("")+'</div>':'<div class="empty">لا توجد نتائج مطابقة.</div>';
