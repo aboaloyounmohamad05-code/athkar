@@ -21,6 +21,15 @@ jobs:
           cache: npm
           cache-dependency-path: athkar-apk/web/package-lock.json
       - run: npm ci
+      - name: Bundle QCF4 Quran pages and offline fonts
+        run: |
+          npm pack quran-qcf4@1.1.0 --pack-destination /tmp
+          mkdir -p ../app/src/main/assets/qcf4
+          tar -xzf /tmp/quran-qcf4-1.1.0.tgz --strip-components=1 -C ../app/src/main/assets/qcf4
+          test -f ../app/src/main/assets/qcf4/pages/001.json
+          test -f ../app/src/main/assets/qcf4/pages/604.json
+          test -f ../app/src/main/assets/qcf4/fonts-woff2/QCF4_Hafs_01_W.woff2
+          test -f ../app/src/main/assets/qcf4/fonts-woff2/QCF4_QBSML.woff2
       - run: npx playwright install --with-deps chromium
       - name: Generate assets/index.html from sources
         run: node build.js
@@ -28,8 +37,10 @@ jobs:
         run: node --test --test-concurrency=1 "tests/*.test.js"
       - uses: actions/upload-artifact@v4
         with:
-          name: index-html
-          path: athkar-apk/app/src/main/assets/index.html
+          name: web-assets
+          path: |
+            athkar-apk/app/src/main/assets/index.html
+            athkar-apk/app/src/main/assets/qcf4/
   apk:
     needs: web-tests
     runs-on: ubuntu-latest
@@ -38,6 +49,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-assets
+          path: athkar-apk/app/src/main/assets
       - name: Bundle the mosque hero photograph for offline display
         run: |
           mkdir -p athkar-apk/app/src/main/assets/images
