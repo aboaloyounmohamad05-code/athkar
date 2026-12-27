@@ -116,9 +116,9 @@ test("Quran reader renders authentic QCF4 page glyphs with page-specific offline
     page: document.querySelector(".qcf4-page")?.getAttribute("aria-label"),
     lines: document.querySelectorAll(".qcf4-page .qcf4-line").length,
     header: document.querySelector(".qcf4-word.type-surah_header")?.getAttribute("aria-label"),
-    font: document.querySelector(".qcf4-word")?.style.fontFamily,
-    loaded: document.fonts.check('20px "QCF4_Hafs_01"', "\\uF100") &&
-      document.fonts.check('20px "QCF4_QBSML"', "\\uF100")
+    font: document.querySelector(".qcf4-word.type-word")?.style.fontFamily,
+    loaded: document.fonts.check('20px "QCF4_Hafs_01"', String.fromCodePoint(0xF100)) &&
+      document.fonts.check('20px "QCF4_QBSML"', String.fromCodePoint(0xF100))
   }));
   assert.match(first.page, /١/);
   assert.ok(first.lines >= 7);
@@ -128,8 +128,8 @@ test("Quran reader renders authentic QCF4 page glyphs with page-specific offline
   await page.evaluate(() => renderMushafPage(16));
   await page.waitForFunction(() => document.querySelector(".qcf4-page")?.getAttribute("aria-label")?.includes("١٦"));
   const next = await page.evaluate(() => ({
-    font: document.querySelector(".qcf4-word")?.style.fontFamily,
-    loaded: document.fonts.check('20px "QCF4_Hafs_02"', "\\uF100"),
+    font: document.querySelector(".qcf4-word.type-word")?.style.fontFamily,
+    loaded: document.fonts.check('20px "QCF4_Hafs_02"', String.fromCodePoint(0xF100)),
     label: document.querySelector("#quranPageLabel")?.textContent
   }));
   assert.match(next.font, /QCF4_Hafs_02/);
