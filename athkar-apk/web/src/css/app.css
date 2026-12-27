@@ -619,3 +619,9 @@ html:not([data-v]) .hbtn{top:max(14px,env(safe-area-inset-top));bottom:auto;left
   .counter{width:96px;height:96px;margin-top:8px}.counter span{font-size:38px}.counter small{font-size:12px;bottom:12px}
   .card .tagrow{margin-bottom:2px}.tag{margin-bottom:8px}
 }
+/* مشهد المسجد داخل العقد: ظلّ داكن واضح على سماء مضيئة */
+html:not([data-v]) .scene .sil,html:not([data-v]) .scene .sil *{fill:#06241b!important}
+html:not([data-v]) .scene #far{fill:#0e4a37!important;opacity:.9!important}
+html:not([data-v]) .hero::after{background:radial-gradient(70% 60% at 50% 62%,rgba(244,226,176,.28),rgba(244,226,176,0) 70%),linear-gradient(180deg,rgba(10,62,46,.55),rgba(15,77,57,.15) 55%,rgba(15,77,57,0))}
+/* تلميح التمرير في القارئ: تلاشي أسفل النص الطويل */
+.body{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent);padding-bottom:22px}
