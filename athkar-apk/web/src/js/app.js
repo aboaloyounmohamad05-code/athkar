@@ -1019,7 +1019,7 @@ setTimeout(() => {
   setTimeout(() => sp.remove(), 900);
 }, 1500);
 
-/* ===================== البحث الذكي في الأذكار والقرآن ===================== */
+/* ===================== البحث المستقل في الأذكار فقط ===================== */
 const nz = s => qNorm(s).replace(/[ة]/g,"ه").replace(/\s+/g," ").trim();
 function searchIndex(){
   refreshDyn();
@@ -1052,38 +1052,9 @@ function renderDhikrSearchHits(box,hits){
     b.append(t,p);b.addEventListener("click",()=>{closeSearch();start(h.m,false,h.i);});box.appendChild(b);
   }
 }
-function countTermOccurrences(text,term){
-  let count=0,at=0;while((at=text.indexOf(term,at))!==-1){count++;at+=Math.max(1,term.length);}return count;
-}
-function renderQuranFrequency(box,term,index){
-  const bySurah=new Map();let total=0;
-  for(const item of index){
-    const count=countTermOccurrences(nz(item.a.text),term);
-    if(!count)continue;
-    total+=count;
-    let group=bySurah.get(item.s.number);
-    if(!group){group={surah:item.s,count:0,first:item.a};bySurah.set(item.s.number,group);}
-    group.count+=count;
-  }
-  if(!total)return 0;
-  appendSearchHeading(box,"ورود الكلمة في القرآن الكريم");
-  const summary=document.createElement("div");summary.className="quran-frequency-summary";
-  summary.textContent="وردت «"+$("searchin").value.trim()+"» "+AR(total)+" مرة في القرآن الكريم، ضمن "+AR(bySurah.size)+" سورة.";
-  box.appendChild(summary);
-  const list=document.createElement("div");list.className="quran-frequency-list";
-  for(const group of bySurah.values()){
-    const b=document.createElement("button");b.type="button";b.className="quran-frequency-hit";
-    const name=document.createElement("strong");name.textContent="سورة "+group.surah.name;
-    const count=document.createElement("span");count.textContent=AR(group.count)+" مرة";
-    b.append(name,count);b.addEventListener("click",()=>{closeSearch();show("quran");loadQuran().then(()=>{openSurah(group.surah.number);renderMushafPage(group.first.page);});});
-    list.appendChild(b);
-  }
-  box.appendChild(list);return total;
-}
-function findSearchSuggestions(term,adhkarRows,quranIndex){
+function findSearchSuggestions(term,adhkarRows){
   const words=new Set();
   for(const row of adhkarRows)for(const word of row.k.split(/[^\u0621-\u064A]+/))if(word.length>=3)words.add(word);
-  for(const item of quranIndex)for(const word of qNorm(item.a.text).split(/[^\u0621-\u064A]+/))if(word.length>=3)words.add(word);
   const max=term.length>=6?2:1,ranked=[];
   for(const word of words){if(word===term)continue;const d=editDistanceWithin(term,word,max);if(d<=max)ranked.push({word,d});}
   return ranked.sort((a,b)=>a.d-b.d||Math.abs(a.word.length-term.length)-Math.abs(b.word.length-term.length)).slice(0,8).map(x=>x.word);
@@ -1095,28 +1066,18 @@ function renderSearchSuggestions(box,words){
   for(const word of words){const b=document.createElement("button");b.type="button";b.className="search-suggestion";b.textContent=word;b.addEventListener("click",()=>{$("searchin").value=word;runSearch(word);});wrap.appendChild(b);}
   box.appendChild(wrap);
 }
-let searchT=0,searchSeq=0;
-async function runSearch(q){
-  const box=$("searchres"),term=nz(q),seq=++searchSeq;
+let searchT=0;
+function runSearch(q){
+  const box=$("searchres"),term=nz(q);
   box.textContent="";$("searchhint").hidden=!!term;
   if(!term)return;
-  const rows=searchIndex(),hits=rows.filter(r=>term.split(" ").every(t=>r.k.includes(t))).slice(0,40);
+  const rows=searchIndex(),hits=rows.filter(r=>term.split(" ").every(t=>r.k.includes(t))).slice(0,60);
   renderDhikrSearchHits(box,hits);
-  const status=document.createElement("div");status.className="sov-search-status";status.textContent="جارٍ البحث في القرآن الكريم…";box.appendChild(status);
-  try{
-    await loadQuran();const index=await buildQuranSearchIndex();if(seq!==searchSeq)return;
-    status.remove();
-    const found=renderQuranFrequency(box,term,index);
-    if(!hits.length&&!found){
-      const suggestions=findSearchSuggestions(term,rows,index);
-      const empty=document.createElement("div");empty.className="sov-empty";
-      empty.textContent=suggestions.length?"لم نجد تطابقاً حرفياً. جرّب إحدى الكلمات المقترحة:":"لم نعثر على نتائج قريبة. جرّب كتابة جزء أقصر من الكلمة.";
-      box.appendChild(empty);renderSearchSuggestions(box,suggestions);
-    }
-    if(hits.length&&found===0){const note=document.createElement("div");note.className="sov-search-status";note.textContent="لم ترد هذه العبارة في نص القرآن المطابق، لكن ظهرت في الأذكار أعلاه.";box.appendChild(note);}
-  }catch(error){
-    if(seq!==searchSeq)return;status.textContent="تعذر تحميل فهرس القرآن للبحث. نتائج الأذكار ما زالت متاحة.";
-    console.error("Unified search Quran lookup failed",error);
+  if(!hits.length){
+    const suggestions=findSearchSuggestions(term,rows);
+    const empty=document.createElement("div");empty.className="sov-empty";
+    empty.textContent=suggestions.length?"لم نجد تطابقاً في الأذكار. جرّب إحدى الكلمات المقترحة:":"لم نعثر على نتائج في الأذكار. جرّب كتابة جزء أقصر من الكلمة.";
+    box.appendChild(empty);renderSearchSuggestions(box,suggestions);
   }
 }
 function openSearch(){const o=$("searchov");o.hidden=false;$("searchin").value="";runSearch("");setTimeout(()=>$("searchin").focus(),60);}
@@ -1124,7 +1085,7 @@ function closeSearch(){$("searchov").hidden=true;$("searchin").blur();}
 $("searchopen").addEventListener("click",openSearch);
 $("searchx").addEventListener("click",closeSearch);
 $("searchgo").addEventListener("click",()=>runSearch($("searchin").value));
-$("searchin").addEventListener("input",e=>{clearTimeout(searchT);searchT=setTimeout(()=>runSearch(e.target.value),260);});
+$("searchin").addEventListener("input",e=>{clearTimeout(searchT);searchT=setTimeout(()=>runSearch(e.target.value),180);});
 $("searchin").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(searchT);runSearch(e.target.value);}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("searchov").hidden)closeSearch();});
 
