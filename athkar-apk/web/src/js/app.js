@@ -1113,7 +1113,7 @@ async function loadQcf4Page(page){
   qcf4PageCache.set(page,data);return data;
 }
 function loadQcf4Font(name){
-  if(!/^QCF4_(?:Hafs_\\d{2}|QBSML)$/.test(name))return Promise.reject(new Error("Unknown QCF4 font: "+name));
+  if(!/^QCF4_(?:Hafs_\d{2}|QBSML)$/.test(name))return Promise.reject(new Error("Unknown QCF4 font: "+name));
   if(qcf4FontLoads.has(name))return qcf4FontLoads.get(name);
   const file=name==="QCF4_QBSML"?"QCF4_QBSML.woff2":name+"_W.woff2";
   const promise=new FontFace(name,'url("qcf4/fonts-woff2/'+file+'")').load().then(face=>{document.fonts.add(face);return face;}).catch(error=>{qcf4FontLoads.delete(name);throw error;});
@@ -1129,7 +1129,7 @@ async function renderMushafPage(page,direction="next"){
     for(const line of data.lines)for(const word of line.words||[])if(word.font)fonts.add(word.font);
     await Promise.all([...fonts].map(loadQcf4Font));if(requestedPage!==qPage)return;
     const lines=data.lines.map(line=>'<div class="qcf4-line" data-line="'+AR(line.line)+'">'+(line.words||[]).map(word=>{
-      const font=/^QCF4_(?:Hafs_\\d{2}|QBSML)$/.test(word.font||"")?word.font:data.font;
+      const font=/^QCF4_(?:Hafs_\d{2}|QBSML)$/.test(word.font||"")?word.font:data.font;
       const label=word.type==="end"?(word.verse_key?"نهاية الآية "+word.verse_key:"علامة نهاية آية"):String(word.text||"");
       return '<span class="qcf4-word type-'+qEsc(word.type||"word")+'" style="font-family:\''+font+'\'" aria-label="'+qEsc(label)+'">'+qEsc(word.char||"")+'</span>';
     }).join("")+'</div>').join("");
