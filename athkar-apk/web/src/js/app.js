@@ -1107,9 +1107,12 @@ async function runSearch(q){
     await loadQuran();const index=await buildQuranSearchIndex();if(seq!==searchSeq)return;
     status.remove();
     const found=renderQuranFrequency(box,term,index);
-    if(!hits.length&&!found){const empty=document.createElement("div");empty.className="sov-empty";empty.textContent="لم نجد تطابقاً حرفياً. جرّب إحدى الكلمات المقترحة:";box.appendChild(empty);}
-    if(!found){const suggestions=findSearchSuggestions(term,rows,index);renderSearchSuggestions(box,suggestions);}
-    if(!hits.length&&!found&&!box.querySelector(".search-suggestions")){const empty=document.createElement("div");empty.className="sov-empty";empty.textContent="لم نعثر على نتائج قريبة. جرّب كتابة جزء أقصر من الكلمة.";box.appendChild(empty);}
+    if(!hits.length&&!found){
+      const suggestions=findSearchSuggestions(term,rows,index);
+      const empty=document.createElement("div");empty.className="sov-empty";
+      empty.textContent=suggestions.length?"لم نجد تطابقاً حرفياً. جرّب إحدى الكلمات المقترحة:":"لم نعثر على نتائج قريبة. جرّب كتابة جزء أقصر من الكلمة.";
+      box.appendChild(empty);renderSearchSuggestions(box,suggestions);
+    }
     if(hits.length&&found===0){const note=document.createElement("div");note.className="sov-search-status";note.textContent="لم ترد هذه العبارة في نص القرآن المطابق، لكن ظهرت في الأذكار أعلاه.";box.appendChild(note);}
   }catch(error){
     if(seq!==searchSeq)return;status.textContent="تعذر تحميل فهرس القرآن للبحث. نتائج الأذكار ما زالت متاحة.";
