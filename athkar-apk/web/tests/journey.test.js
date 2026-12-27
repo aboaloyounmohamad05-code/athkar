@@ -123,8 +123,8 @@ test("Quran reader renders authentic QCF4 page glyphs with page-specific offline
   }));
   assert.match(first.page, /١/);
   assert.ok(first.lines >= 7);
-  assert.ok(first.title.includes("الفاتحة"), "opening surah 1 should identify سورة الفاتحة in the reader title");
-  assert.ok(first.surahLabel.includes("الفاتحة"), "QCF4 page metadata should keep the current surah label");
+  assert.ok(first.title.includes("ٱلْفَاتِحَةِ"), "reader title should match the fully vocalized surah name in the bundled Quran metadata");
+  assert.ok(first.surahLabel.includes("ٱلْفَاتِحَةِ"), "QCF4 page metadata should keep the fully vocalized current surah label");
   assert.match(first.font, /QCF4_Hafs_01/);
   assert.equal(first.loaded, true);
   await page.evaluate(() => renderMushafPage(16));
