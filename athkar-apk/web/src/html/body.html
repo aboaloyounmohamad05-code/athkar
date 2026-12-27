@@ -50,13 +50,14 @@
 </svg>
 
 <!-- ================= شاشة البداية ================= -->
-<div id="searchov" class="sov" role="dialog" aria-label="البحث في الأذكار" hidden>
+<div id="searchov" class="sov" role="dialog" aria-label="البحث في الأذكار والقرآن" hidden>
   <div class="sov-top">
     <svg class="ic"><use href="#i-search"/></svg>
-    <input id="searchin" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="اكتب كلمة من الذكر…">
+    <input id="searchin" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="اكتب كلمة أو جزءاً منها…">
+    <button id="searchgo" class="search-go" type="button"><svg class="ic"><use href="#i-search"/></svg><span>بحث</span></button>
     <button id="searchx" type="button" aria-label="إغلاق">إغلاق</button>
   </div>
-  <div class="sov-hint" id="searchhint">ابحث بكلمة أو أكثر؛ لا يلزم التشكيل.</div>
+  <div class="sov-hint" id="searchhint">ابحث في الأذكار والقرآن؛ لا يلزم التشكيل أو كتابة الهمزات بدقة.</div>
   <div class="sov-list" id="searchres"></div>
 </div>
 <div id="splash" aria-hidden="true">
@@ -427,9 +428,9 @@
 <nav class="tabbar" id="tabbar">
   <button class="tab on" id="tab_home" data-to="home"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</button>
   <button class="tab" id="tab_prayer" data-to="prayer"><svg class="ic"><use href="#i-mosque"/></svg>الصلاة</button>
-  <button class="tab" id="tab_alladhkar" data-to="alladhkar"><svg class="ic"><use href="#i-book-open"/></svg>كل الأذكار</button>
   <button class="tab" id="tab_stats" data-to="stats"><svg class="ic"><use href="#i-daily"/></svg>التقويم</button>
   <button class="tab" id="tab_quran" data-to="quran"><svg class="ic"><use href="#i-book-open"/></svg>القرآن والسنة</button>
+  <button class="tab" id="tab_settings" data-to="settings"><svg class="ic"><use href="#i-settings"/></svg>الإعدادات</button>
 </nav>
 <div id="sheet" class="sheet" aria-hidden="true">
   <div class="sheet-card">
