@@ -1043,3 +1043,45 @@ html[data-theme="dark"] .qcf4-word{color:#17271f}
   .hero.identity-hero .hero-mosque-photo{width:72px;height:72px;right:12px}
   .hero.identity-hero .hero-txt{right:96px;left:12px}
 }
+
+/* Home hero: locally bundled mosque image on the side opposite the greeting. */
+.hero.identity-hero{
+  height:clamp(150px,22vh,190px)!important;
+  min-height:150px!important;
+  position:relative;overflow:hidden;
+  background:#08251d!important;
+}
+.hero.identity-hero .hero-mosque-photo{
+  position:absolute;inset:0 0 0 auto!important;
+  width:58%!important;height:100%!important;
+  border:0!important;border-radius:0!important;
+  box-shadow:none!important;
+  background-image:linear-gradient(to left,rgba(8,37,29,0) 0%,rgba(8,37,29,.12) 34%,rgba(8,37,29,.72) 78%,#08251d 100%),url("images/MasjidNabawi.jpg")!important;
+  background-size:cover!important;background-position:center 46%!important;
+  filter:none!important;z-index:1;
+}
+.hero.identity-hero .identity-pattern{z-index:1;opacity:.10!important}
+.hero.identity-hero .hero-txt{
+  position:absolute!important;inset:0 auto 0 18px!important;
+  width:55%!important;max-width:55%!important;
+  padding:0!important;align-items:flex-start!important;
+  justify-content:center!important;text-align:right!important;
+  gap:7px!important;z-index:2;
+}
+.hero.identity-hero .greet{
+  max-width:100%;font-size:clamp(18px,5vw,23px)!important;
+  line-height:1.55;font-weight:900;color:#fff;
+  text-shadow:0 2px 7px rgba(0,0,0,.42);
+}
+.hero.identity-hero .hdate{
+  font-size:13px!important;color:#f1dfb5;
+  text-shadow:0 2px 6px rgba(0,0,0,.5);
+}
+.hero.identity-hero .hbtn{z-index:4}
+@media(max-width:390px){
+ .hero.identity-hero{height:154px!important;min-height:154px!important}
+ .hero.identity-hero .hero-mosque-photo{width:62%!important;background-position:center 46%!important}
+ .hero.identity-hero .hero-txt{left:13px!important;width:58%!important;max-width:58%!important}
+ .hero.identity-hero .greet{font-size:18px!important}
+ .hero.identity-hero .hdate{font-size:11px!important}
+}
