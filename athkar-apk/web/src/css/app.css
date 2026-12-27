@@ -1001,3 +1001,45 @@ html[data-theme="dark"] .qcf4-word{color:#17271f}
 .tabbar .tab{font-size:12.5px}
 .tabbar .tab svg{width:23px;height:23px}
 @media(max-width:360px){.sov-top{gap:5px}.sov-top .search-go{min-width:54px;padding:0 8px}.sov-top #searchx{padding:7px}.quran-frequency-list{grid-template-columns:1fr}}
+
+
+/* Search navigation: visibly mark the complete ayah selected from results. */
+.qcf4-word.qcf4-search-highlight{
+  background:rgba(207,170,83,.34);
+  color:#173d30!important;
+  border-radius:5px;
+  box-shadow:0 0 0 2px rgba(170,128,45,.28);
+  text-shadow:none;
+}
+
+/* Home identity: real photograph beside the greeting, not behind its text. */
+.hero.identity-hero{
+  background:#08251d;
+}
+.hero.identity-hero .hero-mosque-photo{
+  inset:auto 18px 17px auto;
+  width:clamp(78px,22vw,104px);
+  height:clamp(78px,22vw,104px);
+  border-radius:50%;
+  border:3px solid rgba(238,218,170,.95);
+  box-shadow:0 3px 14px rgba(0,0,0,.32);
+  background-image:url("https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/MasjidNabawi.jpg/500px-MasjidNabawi.jpg");
+  background-size:cover;
+  background-position:center;
+  filter:none;
+  z-index:2;
+}
+.hero.identity-hero .identity-pattern{opacity:.13}
+.hero.identity-hero .hero-txt{
+  inset:auto 138px 24px 18px;
+  align-items:flex-start;
+  text-align:right;
+  justify-content:center;
+  z-index:2;
+}
+.hero.identity-hero .greet{font-size:clamp(18px,5vw,23px);line-height:1.55}
+.hero.identity-hero .hdate{font-size:13px}
+@media(max-width:370px){
+  .hero.identity-hero .hero-mosque-photo{width:72px;height:72px;right:12px}
+  .hero.identity-hero .hero-txt{right:96px;left:12px}
+}
