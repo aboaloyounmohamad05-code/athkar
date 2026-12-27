@@ -103,3 +103,12 @@ test("restart asks for a second press once progress exists, and is immediate on 
   const r = await page.evaluate(() => { start("sleep", true); const f = document.getElementById("restart"); document.getElementById("counter").click(); f.click(); const armed = f.classList.contains("armed"), still = counts[0] !== DATA.sleep.items[0].n; f.click(); return [armed, still, counts[0] === DATA.sleep.items[0].n, f.classList.contains("armed")]; });
   assert.deepEqual(r, [true, true, true, false]);
 });
+
+test("home shows today's wird count (sections completed out of total)", async () => {
+  const { page } = await openApp(b, { now: NOW });
+  const total = await page.evaluate(() => document.querySelectorAll(".ringbtn").length);
+  const t = await page.textContent("#secrings");
+  assert.ok(t.startsWith("وردك اليوم"), t);
+  assert.equal(await page.evaluate(() => document.querySelectorAll(".ringbtn.done").length), 0);
+  assert.ok(total >= 4);
+});

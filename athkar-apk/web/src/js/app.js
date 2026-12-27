@@ -254,6 +254,8 @@ function refreshHome(){
     b.querySelector(".fg").style.strokeDashoffset = (CIRC * (1 - f)).toFixed(1);
     b.querySelector(".rs").textContent = f >= 1 ? "تمّ ✓" : pr ? "متابعة" : AR(n) + " ذكرًا";
   });
+  const rb = document.querySelectorAll(".ringbtn"), rd = document.querySelectorAll(".ringbtn.done").length;
+  $("secrings").textContent = "وردك اليوم · " + AR(rd) + " من " + AR(rb.length);
 }
 $("d_t").textContent = DAILY.t;
 $("d_r").textContent = DAILY.r;

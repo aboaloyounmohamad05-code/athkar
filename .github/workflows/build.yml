@@ -1,7 +1,7 @@
 name: Build and test
 on:
   push:
-    branches: [main, master, product-redesign]
+    branches: [main, master, product-redesign, release/final]
   pull_request:
   workflow_dispatch:
 jobs:
@@ -53,3 +53,21 @@ jobs:
         with:
           name: athkar-apk
           path: athkar-apk/app/build/outputs/apk/debug/app-debug.apk
+  publish:
+    # رابط تنزيل مباشر للـ APK التجريبي على صفحة الإصدارات (فرع release/final فقط)
+    if: github.ref == 'refs/heads/release/final'
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: athkar-apk
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv app-debug.apk muslim-v3.4-debug.apk
+          gh release view v3.4-final -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create v3.4-final -R "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" --title "مسلم 3.4 (تجريبي)" --notes "APK تجريبي (debug) للتجربة على الجوال. غير موقّع للنشر."
+          gh release upload v3.4-final muslim-v3.4-debug.apk -R "$GITHUB_REPOSITORY" --clobber
