@@ -1019,46 +1019,111 @@ setTimeout(() => {
   setTimeout(() => sp.remove(), 900);
 }, 1500);
 
-/* ===================== البحث في الأذكار (عرض فقط؛ لا يغيّر البيانات) ===================== */
-const nz = s => s.replace(TK, "").replace(/\u0640/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
+/* ===================== البحث الذكي في الأذكار والقرآن ===================== */
+const nz = s => qNorm(s).replace(/[ة]/g,"ه").replace(/\s+/g," ").trim();
 function searchIndex(){
-  refreshDyn(); // sync the visible search index with edits made since the last visit to these lists.
-  const out = [];
-  const add = (m, items) => items.forEach((it, i) => {
-    const meta = DATA[m];
-    out.push({m, i, k: nz((it.tag || "") + " " + (it.t || "") + " " + (it.f || "") + " " + (it.r || "") + " " + (meta.title || ""))});
-  });
-  for(const m of ORDER.concat(EXTRA)) add(m, DATA[m].items);
-  // المفضلة والأذكار الخاصة جزء من البحث أيضاً، من دون نسخ أو تعديل بياناتها.
-  add("fav", FAV);
-  add("custom", CUSTOM.map(c => ({tag: "ذكر خاص", t: c.t, n: c.n})));
+  refreshDyn();
+  const out=[];
+  const add=(m,items)=>items.forEach((it,i)=>{const meta=DATA[m];out.push({m,i,k:nz((it.tag||"")+" "+(it.t||"")+" "+(it.f||"")+" "+(it.r||"")+" "+(meta.title||""))});});
+  for(const m of ORDER.concat(EXTRA))add(m,DATA[m].items);
+  add("fav",FAV);add("custom",CUSTOM.map(c=>({tag:"ذكر خاص",t:c.t,n:c.n})));
   return out;
 }
-function runSearch(q){
-  const box = $("searchres"), toks = nz(q).split(" ").filter(Boolean);
-  box.textContent = "";
-  $("searchhint").hidden = toks.length > 0;
-  if(!toks.length) return;
-  const hits = searchIndex().filter(r => toks.every(t => r.k.includes(t))).slice(0, 40);
-  if(!hits.length){ const e = document.createElement("div"); e.className = "sov-empty"; e.textContent = "لا نتائج لـ «" + q.trim() + "»"; box.appendChild(e); return; }
+function editDistanceWithin(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  let prev=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){
+    const cur=[i];let rowMin=i;
+    for(let j=1;j<=b.length;j++){const v=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));cur[j]=v;if(v<rowMin)rowMin=v;}
+    if(rowMin>max)return max+1;prev=cur;
+  }
+  return prev[b.length];
+}
+function appendSearchHeading(box,label){
+  const h=document.createElement("div");h.className="sov-section-title";h.textContent=label;box.appendChild(h);
+}
+function renderDhikrSearchHits(box,hits){
+  if(!hits.length)return;
+  appendSearchHeading(box,"نتائج الأذكار");
   for(const h of hits){
-    const it = DATA[h.m].items[h.i], b = document.createElement("button");
-    b.type = "button"; b.className = "sr";
-    const t = document.createElement("small"); t.textContent = DATA[h.m].title + " · " + AR(h.i + 1);
-    const p = document.createElement("span"); p.textContent = it.t.length > 130 ? it.t.slice(0, 130) + "…" : it.t;
-    b.append(t, p);
-    b.addEventListener("click", () => { closeSearch(); start(h.m, false, h.i); });
-    box.appendChild(b);
+    const it=DATA[h.m].items[h.i],b=document.createElement("button");b.type="button";b.className="sr";
+    const t=document.createElement("small");t.textContent=DATA[h.m].title+" · "+AR(h.i+1);
+    const p=document.createElement("span");p.textContent=it.t.length>150?it.t.slice(0,150)+"…":it.t;
+    b.append(t,p);b.addEventListener("click",()=>{closeSearch();start(h.m,false,h.i);});box.appendChild(b);
   }
 }
-function openSearch(){ const o = $("searchov"); o.hidden = false; $("searchin").value = ""; runSearch(""); setTimeout(() => $("searchin").focus(), 60); }
-function closeSearch(){ $("searchov").hidden = true; $("searchin").blur(); }
-let searchT = 0;
-$("searchopen").addEventListener("click", openSearch);
-$("searchx").addEventListener("click", closeSearch);
-$("searchin").addEventListener("input", e => { clearTimeout(searchT); searchT = setTimeout(() => runSearch(e.target.value), 120); });
-document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("searchov").hidden) closeSearch(); });
-
+function countTermOccurrences(text,term){
+  let count=0,at=0;while((at=text.indexOf(term,at))!==-1){count++;at+=Math.max(1,term.length);}return count;
+}
+function renderQuranFrequency(box,term,index){
+  const bySurah=new Map();let total=0;
+  for(const item of index){
+    const count=countTermOccurrences(nz(item.a.text),term);
+    if(!count)continue;
+    total+=count;
+    let group=bySurah.get(item.s.number);
+    if(!group){group={surah:item.s,count:0,first:item.a};bySurah.set(item.s.number,group);}
+    group.count+=count;
+  }
+  if(!total)return 0;
+  appendSearchHeading(box,"ورود الكلمة في القرآن الكريم");
+  const summary=document.createElement("div");summary.className="quran-frequency-summary";
+  summary.textContent="وردت «"+$("searchin").value.trim()+"» "+AR(total)+" مرة في القرآن الكريم، ضمن "+AR(bySurah.size)+" سورة.";
+  box.appendChild(summary);
+  const list=document.createElement("div");list.className="quran-frequency-list";
+  for(const group of bySurah.values()){
+    const b=document.createElement("button");b.type="button";b.className="quran-frequency-hit";
+    const name=document.createElement("strong");name.textContent="سورة "+group.surah.name;
+    const count=document.createElement("span");count.textContent=AR(group.count)+" مرة";
+    b.append(name,count);b.addEventListener("click",()=>{closeSearch();show("quran");loadQuran().then(()=>{openSurah(group.surah.number);renderMushafPage(group.first.page);});});
+    list.appendChild(b);
+  }
+  box.appendChild(list);return total;
+}
+function findSearchSuggestions(term,adhkarRows,quranIndex){
+  const words=new Set();
+  for(const row of adhkarRows)for(const word of row.k.split(/[^\u0621-\u064A]+/))if(word.length>=3)words.add(word);
+  for(const item of quranIndex)for(const word of nz(item.a.text).split(/[^\u0621-\u064A]+/))if(word.length>=3)words.add(word);
+  const max=term.length>=6?2:1,ranked=[];
+  for(const word of words){if(word===term||word.includes(term)||term.includes(word))continue;const d=editDistanceWithin(term,word,max);if(d<=max)ranked.push({word,d});}
+  return ranked.sort((a,b)=>a.d-b.d||Math.abs(a.word.length-term.length)-Math.abs(b.word.length-term.length)).slice(0,8).map(x=>x.word);
+}
+function renderSearchSuggestions(box,words){
+  if(!words.length)return;
+  appendSearchHeading(box,"هل تقصد إحدى هذه الكلمات؟");
+  const wrap=document.createElement("div");wrap.className="search-suggestions";
+  for(const word of words){const b=document.createElement("button");b.type="button";b.className="search-suggestion";b.textContent=word;b.addEventListener("click",()=>{$("searchin").value=word;runSearch(word);});wrap.appendChild(b);}
+  box.appendChild(wrap);
+}
+let searchT=0,searchSeq=0;
+async function runSearch(q){
+  const box=$("searchres"),term=nz(q),seq=++searchSeq;
+  box.textContent="";$("searchhint").hidden=!!term;
+  if(!term)return;
+  const rows=searchIndex(),hits=rows.filter(r=>term.split(" ").every(t=>r.k.includes(t))).slice(0,40);
+  renderDhikrSearchHits(box,hits);
+  const status=document.createElement("div");status.className="sov-search-status";status.textContent="جارٍ البحث في القرآن الكريم…";box.appendChild(status);
+  try{
+    await loadQuran();const index=await buildQuranSearchIndex();if(seq!==searchSeq)return;
+    status.remove();
+    const found=renderQuranFrequency(box,term,index);
+    if(!hits.length&&!found){const empty=document.createElement("div");empty.className="sov-empty";empty.textContent="لم نجد تطابقاً حرفياً. جرّب إحدى الكلمات المقترحة:";box.appendChild(empty);}
+    if(!found){const suggestions=findSearchSuggestions(term,rows,index);renderSearchSuggestions(box,suggestions);}
+    if(!hits.length&&!found&&!box.querySelector(".search-suggestions")){const empty=document.createElement("div");empty.className="sov-empty";empty.textContent="لم نعثر على نتائج قريبة. جرّب كتابة جزء أقصر من الكلمة.";box.appendChild(empty);}
+    if(hits.length&&found===0){const note=document.createElement("div");note.className="sov-search-status";note.textContent="لم ترد هذه العبارة في نص القرآن المطابق، لكن ظهرت في الأذكار أعلاه.";box.appendChild(note);}
+  }catch(error){
+    if(seq!==searchSeq)return;status.textContent="تعذر تحميل فهرس القرآن للبحث. نتائج الأذكار ما زالت متاحة.";
+    console.error("Unified search Quran lookup failed",error);
+  }
+}
+function openSearch(){const o=$("searchov");o.hidden=false;$("searchin").value="";runSearch("");setTimeout(()=>$("searchin").focus(),60);}
+function closeSearch(){$("searchov").hidden=true;$("searchin").blur();}
+$("searchopen").addEventListener("click",openSearch);
+$("searchx").addEventListener("click",closeSearch);
+$("searchgo").addEventListener("click",()=>runSearch($("searchin").value));
+$("searchin").addEventListener("input",e=>{clearTimeout(searchT);searchT=setTimeout(()=>runSearch(e.target.value),260);});
+$("searchin").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(searchT);runSearch(e.target.value);}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("searchov").hidden)closeSearch();});
 
 /* ---------- القرآن والسنة: تحميل النص الكامل من مصدر خارجي موثق ---------- */
 let qData=null,hData=null,qLoadPromise=null,hLoadPromise={},qPage=1,qSurah=1,selectedHadithSource="bukhari",selectedHadithSection="1",hadithPage=0;
