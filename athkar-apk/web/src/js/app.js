@@ -1134,7 +1134,7 @@ const HADITH_PAGE_SIZE=12;
 let qPageMap=null,qSearchIndex=null,hSearchIndexes={bukhari:null,muslim:null},hSectionsByBook={bukhari:null,muslim:null},qSearchTimer=null,hSearchTimer=null,qSearchSeq=0,hSearchSeq=0;
 const qcf4PageCache=new Map(),qcf4FontLoads=new Map();
 let qIndexBuilding=null,hIndexBuilding={};
-function qNorm(s){return String(s||"").normalize("NFD").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").toLowerCase();}
+function qNorm(s){return String(s||"").normalize("NFD").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").toLowerCase();}
 function qEsc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function readBundledJson(path){
   if(hasApp()&&typeof AthkarApp.readBundledAssetChunk==="function"){
