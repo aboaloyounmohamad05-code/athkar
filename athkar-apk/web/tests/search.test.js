@@ -15,8 +15,8 @@ test("search ignores tashkeel and alef variants, and finds Ayat al-Kursi", async
 });
 test("an empty result shows a message; clearing returns the hint", async () => {
   const { page } = await openApp(b, {});
-  await page.click("#searchopen"); await page.fill("#searchin", "zzzxxyy"); await page.waitForTimeout(300);
-  assert.equal(await page.locator(".sov-empty").count(), 1);
+  await page.click("#searchopen"); await page.fill("#searchin", "zzzxxyy"); await page.click("#searchgo");
+  await page.waitForFunction(() => document.querySelectorAll("#searchres .sov-empty").length === 1);
   await page.fill("#searchin", ""); await page.waitForTimeout(300);
   assert.equal(await page.locator("#searchhint").isHidden(), false);
 });
