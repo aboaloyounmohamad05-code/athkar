@@ -1085,7 +1085,7 @@ function findSearchSuggestions(term,adhkarRows,quranIndex){
   for(const row of adhkarRows)for(const word of row.k.split(/[^\u0621-\u064A]+/))if(word.length>=3)words.add(word);
   for(const item of quranIndex)for(const word of qNorm(item.a.text).split(/[^\u0621-\u064A]+/))if(word.length>=3)words.add(word);
   const max=term.length>=6?2:1,ranked=[];
-  for(const word of words){if(word===term||word.includes(term)||term.includes(word))continue;const d=editDistanceWithin(term,word,max);if(d<=max)ranked.push({word,d});}
+  for(const word of words){if(word===term)continue;const d=editDistanceWithin(term,word,max);if(d<=max)ranked.push({word,d});}
   return ranked.sort((a,b)=>a.d-b.d||Math.abs(a.word.length-term.length)-Math.abs(b.word.length-term.length)).slice(0,8).map(x=>x.word);
 }
 function renderSearchSuggestions(box,words){
