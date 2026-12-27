@@ -973,3 +973,12 @@ html[data-theme="dark"] .qcf4-word{color:#17271f}
 .qcf4-line{justify-content:center;gap:0}
 .qcf4-word{padding:0 1px;font-size:clamp(14px,4.6vw,20px)}
 .qcf4-word.type-surah_header,.qcf4-word.type-bismillah{flex:0 0 100%;display:block;text-align:center}
+
+
+/* Mushaf frame containment on narrow phones. */
+.quran-reader-view,.mushaf-stage,#quranResults{min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+#quranResults{padding:8px;overflow:visible}
+.qcf4-page{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0 auto;padding:clamp(14px,3.8vw,26px) clamp(8px,2.4vw,16px);border:4px double #b89a5c;overflow:visible}
+.qcf4-line{box-sizing:border-box;width:100%;max-width:100%;min-width:0;flex:0 0 auto;overflow:visible;transform-origin:center center}
+.qcf4-word{flex:0 0 auto;min-width:0}
+@media(max-width:390px){#quranResults{padding:5px}.qcf4-page{padding:12px 6px;border-width:3px}.qcf4-word{font-size:clamp(12px,4.1vw,16px)}}
