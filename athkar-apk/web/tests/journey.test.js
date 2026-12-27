@@ -105,32 +105,36 @@ test("time-appropriate dhikr tab selects the local-time section and opens its re
   assert.deepEqual(errors, []);
 });
 
-test("Quran reader separates basmala from verse one and loads the KFGQPC Mushaf font", async () => {
+test("Quran reader renders authentic QCF4 page glyphs with page-specific offline fonts", async () => {
   const { page, errors } = await openApp(b, {});
-  const q = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../app/src/main/assets/data/quran-uthmani.json"), "utf8")).data;
   await page.click("#tab_quran");
   await page.click("#openQuranLibrary");
   await page.waitForFunction(() => document.querySelectorAll("#surahGrid .surah-card").length === 114);
   await page.click('#surahGrid [data-surah="1"]');
-  await page.waitForSelector("#quranResults .mushaf-page");
-  const firstPage = await page.evaluate(() => ({
-    basmala: document.querySelectorAll("#quranResults .mushaf-basmala").length,
-    first: document.querySelector("#quranResults .mushaf-text")?.textContent
+  await page.waitForFunction(() => document.querySelectorAll("#quranResults .qcf4-page .qcf4-line").length >= 7);
+  const first = await page.evaluate(() => ({
+    page: document.querySelector(".qcf4-page")?.getAttribute("aria-label"),
+    lines: document.querySelectorAll(".qcf4-page .qcf4-line").length,
+    header: document.querySelector(".qcf4-word.type-surah_header")?.getAttribute("aria-label"),
+    font: document.querySelector(".qcf4-word")?.style.fontFamily,
+    loaded: document.fonts.check('20px "QCF4_Hafs_01"', "\\uF100") &&
+      document.fonts.check('20px "QCF4_QBSML"', "\\uF100")
   }));
-  assert.equal(firstPage.basmala, 0);
-  assert.equal(firstPage.first, "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ");
-  await page.evaluate(() => renderMushafPage(2));
-  await page.evaluate(() => document.fonts.load('20px "KFGQPC-Uthmanic-Hafs"', "الٓمٓ"));
-  const secondPage = await page.evaluate(() => ({
-    basmala: document.querySelectorAll("#quranResults .mushaf-basmala").length,
-    first: document.querySelector("#quranResults .mushaf-text")?.textContent,
-    family: getComputedStyle(document.querySelector("#quranResults .mushaf-text")).fontFamily,
-    loaded: document.fonts.check('20px "KFGQPC-Uthmanic-Hafs"', "الٓمٓ")
+  assert.match(first.page, /١/);
+  assert.ok(first.lines >= 7);
+  assert.ok(first.header.includes("الفاتحة"));
+  assert.match(first.font, /QCF4_Hafs_01/);
+  assert.equal(first.loaded, true);
+  await page.evaluate(() => renderMushafPage(16));
+  await page.waitForFunction(() => document.querySelector(".qcf4-page")?.getAttribute("aria-label")?.includes("١٦"));
+  const next = await page.evaluate(() => ({
+    font: document.querySelector(".qcf4-word")?.style.fontFamily,
+    loaded: document.fonts.check('20px "QCF4_Hafs_02"', "\\uF100"),
+    label: document.querySelector("#quranPageLabel")?.textContent
   }));
-  assert.equal(secondPage.basmala, 1);
-  assert.equal(secondPage.first, "الٓمٓ");
-  assert.match(secondPage.family, /KFGQPC-Uthmanic-Hafs/);
-  assert.equal(secondPage.loaded, true);
+  assert.match(next.font, /QCF4_Hafs_02/);
+  assert.equal(next.loaded, true);
+  assert.ok(next.label.includes("١٦"));
   assert.deepEqual(errors, []);
 });
 
@@ -166,14 +170,6 @@ test("light and dark themes keep visible contrast and focus indicators", async (
 
 test("Sunnah book navigation shows offline hadiths from both sources without requiring a search term", async () => {
   const { page, errors } = await openApp(b, {});
-  const dataDir = path.resolve(__dirname, "../../app/src/main/assets/data");
-  const assets = { "data/quran-uthmani.json": fs.readFileSync(path.join(dataDir, "quran-uthmani.json"), "utf8") };
-  for (const book of ["bukhari","muslim"]) {
-    assets["data/"+book+"-meta.json"] = fs.readFileSync(path.join(dataDir,book+"-meta.json"),"utf8");
-    assets["data/"+book+"-01.json"] = fs.readFileSync(path.join(dataDir,book+"-01.json"),"utf8");
-    for (let i=2;i<=7;i++) assets["data/"+book+"-"+String(i).padStart(2,"0")+".json"] = "[]";
-  }
-  await page.evaluate(map => { window.AthkarApp = { readBundledAsset: name => map[name] || null }; }, assets);
   await page.click("#tab_quran");
   await page.click("#openSunnahLibrary");
   await page.click('[data-hadith-source="bukhari"]');
