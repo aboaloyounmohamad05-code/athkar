@@ -1172,7 +1172,8 @@ function renderSurahGrid(filter=""){
   $("surahGrid").innerHTML=items.map(s=>'<button class="surah-card" type="button" data-surah="'+s.number+'"><span class="surah-medallion"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 39 12 51 9 52 22 61 32 52 42 51 55 39 52 32 61 25 52 13 55 12 42 3 32 12 22 13 9 25 12Z"/><path d="M32 10 38 18 47 16 47 25 54 32 47 39 47 48 38 46 32 54 26 46 17 48 17 39 10 32 17 25 17 16 26 18Z"/></svg><b>'+AR(s.number)+'</b></span><span class="surah-card-name">'+qEsc(s.name)+'</span><small>'+AR(s.numberOfAyahs)+' آية</small></button>').join("");
   $("surahGrid").querySelectorAll("[data-surah]").forEach(b=>b.addEventListener("click",()=>openSurah(+b.dataset.surah)));
 }
-function openSurah(number){const s=qData.surahs.find(x=>x.number===number);if(!s)return;qSurah=number;qPage=s.ayahs[0].page;setQuranView("quranReaderView");$("mushafTitle").textContent=s.name;$("mushafSearch").value="";renderMushafPage(qPage,"next");}
+let qHighlightVerse=null;
+function openSurah(number){const s=qData.surahs.find(x=>x.number===number);if(!s)return;qHighlightVerse=null;qSurah=number;qPage=s.ayahs[0].page;setQuranView("quranReaderView");$("mushafTitle").textContent=s.name;$("mushafSearch").value="";renderMushafPage(qPage,"next");}
 async function loadQcf4Page(page){
   if(qcf4PageCache.has(page))return qcf4PageCache.get(page);
   const padded=String(page).padStart(3,"0");
@@ -1196,10 +1197,13 @@ async function renderMushafPage(page,direction="next"){
     const fonts=new Set(["QCF4_QBSML",data.font]);
     for(const line of data.lines)for(const word of line.words||[])if(word.font)fonts.add(word.font);
     await Promise.all([...fonts].map(loadQcf4Font));if(requestedPage!==qPage)return;
+    const highlightedWords=new Set();let verseWords=[];
+    if(qHighlightVerse&&qHighlightVerse.page===requestedPage){for(const line of data.lines)for(const word of line.words||[]){verseWords.push(word);if(word.type==="end"&&word.verse_key){if(String(word.verse_key)===qHighlightVerse.key)verseWords.forEach(w=>highlightedWords.add(w));verseWords=[];}}}
     const lines=data.lines.map(line=>'<div class="qcf4-line" data-line="'+AR(line.line)+'">'+(line.words||[]).map(word=>{
       const font=/^QCF4_(?:Hafs_\d{2}|QBSML)$/.test(word.font||"")?word.font:data.font;
       const label=word.type==="end"?(word.verse_key?"نهاية الآية "+word.verse_key:"علامة نهاية آية"):String(word.text||"");
-      return '<span class="qcf4-word type-'+qEsc(word.type||"word")+'" style="font-family:\''+font+'\'" aria-label="'+qEsc(label)+'">'+qEsc(word.char||"")+'</span>';
+      const mark=highlightedWords.has(word)?" qcf4-search-highlight":"";
+      return '<span class="qcf4-word type-'+qEsc(word.type||"word")+mark+'" style="font-family:\''+font+'\'" aria-label="'+qEsc(label)+'">'+qEsc(word.char||"")+'</span>';
     }).join("")+'</div>').join("");
     const stage=$("mushafStage");stage.classList.remove("page-turn-next","page-turn-prev");void stage.offsetWidth;stage.classList.add(direction==="prev"?"page-turn-prev":"page-turn-next");
     $("quranResults").innerHTML='<div class="mushaf-page qcf4-page" dir="rtl" aria-label="صفحة المصحف '+AR(requestedPage)+'">'+lines+'</div>';
@@ -1211,8 +1215,8 @@ async function renderMushafPage(page,direction="next"){
   }catch(error){console.error("QCF4 page render failed",error);if(requestedPage===qPage)$("quranResults").innerHTML='<div class="empty">تعذر عرض صفحة المصحف. تحقق من ملفات QCF4 المضمّنة.</div>';}
 }
 function renderSurahSearchResults(hits){
-  $("quranSearchResults").innerHTML=hits.length?'<div class="qsearch-results">'+hits.slice(0,60).map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'" data-surah="'+s.number+'"><b>'+qEsc(s.name)+' · الآية '+AR(a.numberInSurah)+'</b><span>'+qEsc(quranDisplayText(s.number,a))+'</span></button>').join("")+'</div>':'<div class="empty">لا توجد نتائج مطابقة.</div>';
-  $("quranSearchResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{const p=+b.dataset.page;openSurah(+b.dataset.surah);renderMushafPage(p);}));
+  $("quranSearchResults").innerHTML=hits.length?'<div class="qsearch-results">'+hits.slice(0,60).map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'" data-surah="'+s.number+'" data-ayah="'+a.numberInSurah+'"><b>'+qEsc(s.name)+' · الآية '+AR(a.numberInSurah)+'</b><span>'+qEsc(quranDisplayText(s.number,a))+'</span></button>').join("")+'</div>':'<div class="empty">لا توجد نتائج مطابقة.</div>';
+  $("quranSearchResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{const p=+b.dataset.page,sn=+b.dataset.surah,an=+b.dataset.ayah;qHighlightVerse={page:p,key:sn+":"+an};openSurah(sn);renderMushafPage(p);}));
 }
 function buildQuranSearchIndex(){
   if(qSearchIndex)return Promise.resolve(qSearchIndex);if(qIndexBuilding)return qIndexBuilding;
@@ -1227,7 +1231,7 @@ function scheduleQuranSearch(value,target){
     if(target==="list")renderSurahSearchResults(hits);else renderMushafSearch(hits);
   },320);
 }
-function renderMushafSearch(hits){$("quranResults").innerHTML=hits.length?hits.map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'" data-surah="'+s.number+'"><b>'+qEsc(s.name)+' · الآية '+AR(a.numberInSurah)+'</b><span>'+qEsc(quranDisplayText(s.number,a))+'</span></button>').join(""):'<div class="empty">لا توجد نتائج مطابقة.</div>';$("quranResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{ $("mushafSearch").value="";renderMushafPage(+b.dataset.page);}));}
+function renderMushafSearch(hits){$("quranResults").innerHTML=hits.length?hits.map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'" data-surah="'+s.number+'"><b>'+qEsc(s.name)+' · الآية '+AR(a.numberInSurah)+'</b><span>'+qEsc(quranDisplayText(s.number,a))+'</span></button>').join(""):'<div class="empty">لا توجد نتائج مطابقة.</div>';$("quranResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{ $("mushafSearch").value="";const p=+b.dataset.page,sn=+b.dataset.surah,an=+b.dataset.ayah;qHighlightVerse={page:p,key:sn+":"+an};renderMushafPage(p);}));}
 const HADITH_SECTIONS_AR={
  bukhari:{
   0:"أحاديث غير مصنّفة",1:"بدء الوحي",2:"الإيمان",3:"العلم",4:"الوضوء",5:"الغسل",6:"الحيض",7:"التيمم",8:"الصلاة",9:"مواقيت الصلاة",10:"الأذان",11:"الجمعة",12:"صلاة الخوف",13:"العيدين",14:"الوتر",15:"الاستسقاء",16:"الكسوف",17:"سجود القرآن",18:"تقصير الصلاة",19:"التهجد",20:"فضل الصلاة في المسجد الحرام والمسجد النبوي",21:"العمل في الصلاة",22:"السهو",23:"الجنائز",24:"الزكاة",25:"الحج",26:"العمرة",27:"المحصر",28:"جزاء الصيد",29:"فضل المدينة",30:"الصوم",31:"صلاة التراويح",32:"فضل ليلة القدر",33:"الاعتكاف",34:"البيوع",35:"السلم",36:"الشفعة",37:"الإجارة",38:"الحوالات",39:"الكفالة",40:"الوكالة",41:"الحرث والمزارعة",42:"المساقاة",43:"القروض وأداء الديون والحجر والتفليس",44:"الخصومات",45:"اللقطة",46:"المظالم",47:"الشركة",48:"الرهن",49:"العتق",50:"المكاتب",51:"الهبة وفضلها",52:"الشهادات",53:"الصلح",54:"الشروط",55:"الوصايا",56:"الجهاد والسير",57:"فرض الخمس",58:"الجزية والموادعة",59:"بدء الخلق",60:"أحاديث الأنبياء",61:"المناقب",62:"فضائل أصحاب النبي ﷺ",63:"مناقب الأنصار",64:"المغازي",65:"التفسير",66:"فضائل القرآن",67:"النكاح",68:"الطلاق",69:"النفقات",70:"الأطعمة",71:"العقيقة",72:"الذبائح والصيد",73:"الأضاحي",74:"الأشربة",75:"المرضى",76:"الطب",77:"اللباس",78:"الأدب",79:"الاستئذان",80:"الدعوات",81:"الرقاق",82:"القدر",83:"الأيمان والنذور",84:"كفارات الأيمان",85:"الفرائض",86:"الحدود",87:"الديات",88:"استتابة المرتدين والمعاندين",89:"الإكراه",90:"الحيل",91:"تعبير الرؤيا",92:"الفتن",93:"الأحكام",94:"التمني",95:"أخبار الآحاد",96:"الاعتصام بالكتاب والسنة",97:"التوحيد"
