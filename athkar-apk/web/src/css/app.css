@@ -982,3 +982,22 @@ html[data-theme="dark"] .qcf4-word{color:#17271f}
 .qcf4-line{box-sizing:border-box;width:100%;max-width:100%;min-width:0;flex:0 0 auto;overflow:visible;transform-origin:center center}
 .qcf4-word{flex:0 0 auto;min-width:0}
 @media(max-width:390px){#quranResults{padding:5px}.qcf4-page{padding:12px 6px;border-width:3px}.qcf4-word{font-size:clamp(12px,4.1vw,16px)}}
+
+
+/* ---------- البحث الموحد: وضوح زر التنفيذ ونتائج القرآن ---------- */
+.sov-top{display:flex;align-items:center;gap:8px}
+.sov-top #searchin{min-width:0;flex:1}
+.sov-top .search-go{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:66px;min-height:44px;padding:0 12px;border:1px solid var(--gold-hi);border-radius:12px;background:linear-gradient(180deg,#f7e7b5,#d8b46a);color:#2a1d00;font:inherit;font-size:13px;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.sov-top .search-go svg{width:17px;height:17px;stroke:currentColor;fill:none}
+.sov-section-title{margin:16px 2px 8px;color:var(--gold-hi);font-size:14px;font-weight:900}
+.sov-search-status{padding:10px 12px;color:var(--muted);font-size:12px}
+.quran-frequency-summary{margin:8px 0 10px;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--ink);font-size:14px;font-weight:800;line-height:1.8}
+.quran-frequency-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.quran-frequency-hit{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:11px 9px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--ink);font:inherit;text-align:right}
+.quran-frequency-hit strong{font-size:12px}
+.quran-frequency-hit span{flex:none;color:var(--gold-hi);font-size:11px;font-weight:900}
+.search-suggestions{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 12px}
+.search-suggestion{padding:8px 13px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;font-weight:800}
+.tabbar .tab{font-size:12.5px}
+.tabbar .tab svg{width:23px;height:23px}
+@media(max-width:360px){.sov-top{gap:5px}.sov-top .search-go{min-width:54px;padding:0 8px}.sov-top #searchx{padding:7px}.quran-frequency-list{grid-template-columns:1fr}}
