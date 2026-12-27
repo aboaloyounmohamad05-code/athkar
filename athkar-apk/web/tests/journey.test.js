@@ -80,10 +80,11 @@ test("opening a newly added custom dhikr from search opens the matching reader i
   assert.equal(await page.locator("#text").textContent(), "دعاء خاص لاختبار فتح نتيجة البحث");
 });
 
-test("main navigation follows the requested six-section order and keeps secondary tools accessible", async () => {
+test("main navigation follows the requested five-section order after removing the timed-dhikr tab", async () => {
   const { page, errors } = await openApp(b, {});
   const ids = await page.locator("#tabbar .tab").evaluateAll(nodes => nodes.map(n => n.id));
-  assert.deepEqual(ids, ["tab_home","tab_prayer","tab_timedhikr","tab_alladhkar","tab_stats","tab_quran"]);
+  assert.deepEqual(ids, ["tab_home","tab_prayer","tab_alladhkar","tab_stats","tab_quran"]);
+  assert.equal(await page.locator("#tab_timedhikr").count(), 0);
   await page.click("#tab_alladhkar");
   assert.equal(await page.locator("#alladhkar").isVisible(), true);
   await page.click("#tasbihEntry");
@@ -94,14 +95,11 @@ test("main navigation follows the requested six-section order and keeps secondar
   assert.deepEqual(errors, []);
 });
 
-test("time-appropriate dhikr tab selects the local-time section and opens its reader offline", async () => {
+test("timed-dhikr navigation tab is removed while the offline suggestion view remains in the app", async () => {
   const { page, errors } = await openApp(b, { now: "2026-12-23T09:00:00" });
-  const expected = await page.evaluate(() => DATA[suggestMode()].title);
-  await page.click("#tab_timedhikr");
-  assert.equal(await page.locator("#timedhikr").isVisible(), true);
-  assert.equal((await page.locator("#timeTitle").textContent()).trim(), expected);
-  await page.click("#timeStart");
-  assert.equal(await page.locator("#reader").isVisible(), true);
+  assert.equal(await page.locator("#tab_timedhikr").count(), 0);
+  assert.equal(await page.locator("#timedhikr").count(), 1);
+  assert.equal(await page.locator("#timedhikr").isVisible(), false);
   assert.deepEqual(errors, []);
 });
 
