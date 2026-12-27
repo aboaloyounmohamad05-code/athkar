@@ -122,7 +122,7 @@ test("Quran reader renders authentic QCF4 page glyphs with page-specific offline
   }));
   assert.match(first.page, /١/);
   assert.ok(first.lines >= 7);
-  assert.ok(qNorm(first.header).includes("الفاتحة"));
+  assert.ok(String(first.header || "").normalize("NFD").replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, "").includes("الفاتحة"));
   assert.match(first.font, /QCF4_Hafs_01/);
   assert.equal(first.loaded, true);
   await page.evaluate(() => renderMushafPage(16));
@@ -184,7 +184,7 @@ test("Sunnah book navigation shows offline hadiths from both sources without req
   await page.click('[data-hadith-source="muslim"]');
   await page.waitForFunction(() => document.querySelectorAll("#hadithBooksGrid .hadith-book-card").length > 0);
   await page.locator("#hadithBooksGrid .hadith-book-card").first().click();
-  await page.waitForFunction(() => document.querySelector("#hadithResults .hadith-hit b")?.textContent.includes("صحيح مسلم"));
+  await page.waitForFunction(() => document.querySelector("#hadithResults .hadith-card-source")?.textContent.includes("صحيح مسلم"));
   assert.ok(await page.locator("#hadithResults .hadith-hit p").count() > 0);
   assert.deepEqual(errors, []);
 });
