@@ -1135,6 +1135,8 @@ async function renderMushafPage(page,direction="next"){
     }).join("")+'</div>').join("");
     const stage=$("mushafStage");stage.classList.remove("page-turn-next","page-turn-prev");void stage.offsetWidth;stage.classList.add(direction==="prev"?"page-turn-prev":"page-turn-next");
     $("quranResults").innerHTML='<div class="mushaf-page qcf4-page" dir="rtl" aria-label="صفحة المصحف '+AR(requestedPage)+'">'+lines+'</div>';
+    // Keep unusually long QCF4 lines within the visible page frame.
+    $("quranResults").querySelectorAll(".qcf4-line").forEach(line=>{line.style.transform="";const available=line.clientWidth,needed=line.scrollWidth;if(available>0&&needed>available){const scale=Math.max(.88,available/needed);line.style.transform="scaleX("+scale.toFixed(4)+")";}});
     const first=data.surahs&&data.surahs[0];if(first){const surah=qData.surahs.find(x=>x.number===first.id);if(surah){qSurah=surah.number;$("mushafTitle").textContent=surah.name;$("quranSurahLabel").textContent="سورة "+surah.name;}}
     $("quranPageLabel").textContent="الصفحة "+AR(requestedPage)+" / ٦٠٤";$("mushafPageCounter").textContent=AR(requestedPage)+" / ٦٠٤";
     $("quranPagePrev").disabled=requestedPage===1;$("quranPageNext").disabled=requestedPage===604;
