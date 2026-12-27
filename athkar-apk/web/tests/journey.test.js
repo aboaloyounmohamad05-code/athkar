@@ -95,28 +95,39 @@ test("main navigation places settings last and keeps all adhkar reachable from h
   assert.deepEqual(errors, []);
 });
 
-test("unified search reports Quran word frequency and surah distribution", async () => {
+test("home search is isolated to dhikr and never mixes Quran results", async () => {
   const { page, errors } = await openApp(b, {});
   await page.click("#searchopen");
   await page.fill("#searchin", "الله");
   await page.click("#searchgo");
-  await page.waitForFunction(() => document.querySelector("#searchres .quran-frequency-summary")?.textContent.includes("وردت"));
-  const summary = await page.locator("#searchres .quran-frequency-summary").textContent();
-  assert.match(summary, /مرة في القرآن الكريم/);
-  assert.ok(await page.locator("#searchres .quran-frequency-hit").count() > 0);
-  await page.locator("#searchres .quran-frequency-hit").first().click();
-  assert.equal(await page.locator("#quranReaderView").isVisible(), true);
+  await page.waitForFunction(() => document.querySelectorAll("#searchres .sr").length > 0);
+  assert.equal(await page.locator("#searchres .quran-frequency-summary").count(), 0);
+  assert.equal(await page.locator("#searchres .search-hit").count(), 0);
   assert.deepEqual(errors, []);
 });
 
-test("unified search suggests close Arabic spellings for Quran words", async () => {
+test("dhikr search suggests close Arabic spellings from dhikr only", async () => {
   const { page } = await openApp(b, {});
   await page.click("#searchopen");
-  await page.fill("#searchin", "الرحمنن");
+  await page.fill("#searchin", "اللهمم");
   await page.click("#searchgo");
   await page.waitForFunction(() => document.querySelectorAll("#searchres .search-suggestion").length > 0);
   const suggestions = await page.locator("#searchres .search-suggestion").allTextContents();
-  assert.ok(suggestions.includes("الرحمن"));
+  assert.ok(suggestions.includes("اللهم"));
+});
+
+test("Quran search is independent and highlights the selected ayah in the Mushaf", async () => {
+  const { page, errors } = await openApp(b, {});
+  await page.click("#tab_quran");
+  await page.click("#openQuranLibrary");
+  await page.click("#quranSearchToggle");
+  await page.fill("#quranSearch", "الحمد لله");
+  await page.waitForFunction(() => document.querySelectorAll("#quranSearchResults .search-hit").length > 0);
+  await page.locator("#quranSearchResults .search-hit").first().click();
+  await page.waitForFunction(() => document.querySelectorAll("#quranResults .qcf4-search-highlight").length > 0);
+  assert.equal(await page.locator("#quranReaderView").isVisible(), true);
+  assert.ok(await page.locator("#quranResults .qcf4-search-highlight").count() > 0);
+  assert.deepEqual(errors, []);
 });
 
 test("timed-dhikr navigation tab is removed while the offline suggestion view remains in the app", async () => {
