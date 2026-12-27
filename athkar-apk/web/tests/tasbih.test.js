@@ -45,10 +45,28 @@ test("changing the dhikr restarts the current counter but keeps the total", asyn
   const s = await ls(page, "athkar_tasbih_v1"); assert.deepEqual([s.d, s.cur, s.all], [2, 0, 7]);
   assert.equal(await page.textContent("#tsdh"), "اللَّهُ أَكْبَرُ");
 });
-test("reset zeroes the current round only (current behaviour: no confirmation)", async () => {
+test("reset needs a second tap, then zeroes the current round only", async () => {
   const { page } = await open();
   await tap(page, 10); await page.click("#tsreset");
-  const s = await ls(page, "athkar_tasbih_v1"); assert.deepEqual([s.cur, s.all, s.days[TODAY]], [0, 10, 10]);
+  let s = await ls(page, "athkar_tasbih_v1"); assert.equal(s.cur, 10, "first tap only arms");
+  assert.equal(await page.textContent("#tsreset"), "اضغط للتأكيد");
+  await page.click("#tsreset");
+  s = await ls(page, "athkar_tasbih_v1"); assert.deepEqual([s.cur, s.all, s.days[TODAY]], [0, 10, 10]);
+  assert.equal(await page.textContent("#tsreset"), "تصفير");
+});
+test("an armed reset disarms itself after about 3 seconds without losing the count", async () => {
+  const { page } = await open();
+  await tap(page, 4); await page.click("#tsreset"); await page.waitForTimeout(3300);
+  assert.equal(await page.textContent("#tsreset"), "تصفير");
+  await page.click("#tsreset");
+  assert.equal((await ls(page, "athkar_tasbih_v1")).cur, 4);
+});
+test("the bead ring lights beads in proportion to the goal (33 beads)", async () => {
+  const { page } = await open();
+  assert.equal(await page.locator("#tsbeads .bd").count(), 33);
+  await tap(page, 0); assert.equal(await page.locator("#tsbeads .bd.on").count(), 0);
+  await tap(page, 11); assert.equal(await page.locator("#tsbeads .bd.on").count(), 11);
+  await tap(page, 21); assert.equal(await page.locator("#tsbeads .bd.on").count(), 32);
 });
 test("state survives leaving and reopening the app", async () => {
   const { page } = await open();
