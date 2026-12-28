@@ -1178,7 +1178,7 @@ async function renderMushafPage(page,direction="next"){
 }
 // مشاركة آيات نتائج البحث مع اسم السورة ورقم الآية.
 function renderSurahSearchResults(hits){
-  $("quranSearchResults").innerHTML=hits.length?'<div class="qsearch-results">'+hits.slice(0,60).map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'" data-surah="'+s.number+'" data-ayah="'+a.numberInSurah+'"><b>'+qEsc(s.name)+' · الآية '+AR(a.numberInSurah)+'</b><span>'+qEsc(quranDisplayText(s.number,a))+'</span></button>').join("")+'</div>':'<div class="empty">لا توجد نتائج مطابقة.</div>';
+  $("quranSearchResults").innerHTML=hits.length?'<div class="qsearch-results">'+hits.slice(0,60).map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'" data-surah="'+s.number+'" data-ayah="'+a.numberInSurah+'"><b>'+qEsc(s.name)+' · الآية '+AR(a.numberInSurah)+'</b><span>'+qEsc(quranDisplayText(s.number,a))+'</span><em class="verse-share" data-share-verse="'+s.number+':'+a.numberInSurah+'">مشاركة الآية</em></button>').join("")+'</div>':'<div class="empty">لا توجد نتائج مطابقة.</div>';
   $("quranSearchResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",e=>{if(e.target.closest("[data-share-verse]"))return;const p=+b.dataset.page,sn=+b.dataset.surah,an=+b.dataset.ayah;openSurah(sn);qHighlightVerse={page:p,key:sn+":"+an};renderMushafPage(p);}));$("quranSearchResults").querySelectorAll("[data-share-verse]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const [sn,an]=b.dataset.shareVerse.split(":").map(Number),s=qData.surahs.find(x=>x.number===sn),a=s&&s.ayahs.find(x=>x.numberInSurah===an);if(s&&a)doShare(quranDisplayText(sn,a)+"\\n\\nسورة "+s.name+" · الآية "+AR(an)+"\\n\\n— تطبيق مسلم");}));
 }
 function buildQuranSearchIndex(){
