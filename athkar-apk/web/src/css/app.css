@@ -1146,3 +1146,15 @@ html[data-theme="dark"] .qcf4-word{color:#17271f}
 .hero.identity-hero .hero-txt{position:absolute!important;right:18px!important;left:auto!important;bottom:17px!important;top:auto!important;width:48%!important;max-width:360px;display:flex;flex-direction:column;align-items:flex-end!important;justify-content:flex-end;text-align:right!important;direction:rtl;z-index:2}
 .hero.identity-hero .greet,.hero.identity-hero .hdate{width:100%;text-align:right}
 @media(max-width:390px){.hero.identity-hero .hero-mosque-photo{width:52%!important}.hero.identity-hero .hero-txt{right:13px!important;width:48%!important}.section-hero{min-height:128px!important;padding:16px 14px!important}.section-hero-icon{width:48px;height:48px;flex-basis:48px;padding:10px}}
+
+
+/* Compact the new tasbih photo banner on short mobile screens so controls
+   remain fully above the persistent bottom navigation. */
+@media(max-height:680px) and (max-width:390px){
+  #tasbih .section-hero-tasbih{height:64px!important;min-height:64px!important;margin:0 0 8px!important;padding:8px 12px!important;align-items:center!important}
+  #tasbih .section-hero-tasbih p{display:none!important}
+  #tasbih .section-hero-tasbih h2{margin:0!important;font-size:18px!important}
+  #tasbih .section-hero-tasbih .section-hero-icon{width:38px!important;height:38px!important;flex-basis:38px!important;padding:7px!important}
+  #tasbih .pg{gap:8px!important}
+  #tasbih .tsmain{margin:0 auto 4px!important}
+}
