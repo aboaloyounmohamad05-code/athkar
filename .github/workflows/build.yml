@@ -107,6 +107,16 @@ jobs:
           grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" <<< "$SIGNATURE"
           "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -E "^(package:|sdkVersion:|targetSdkVersion:)"
           "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
+      - name: Install and launch APK on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            adb install -r athkar-apk/app/build/outputs/apk/debug/app-debug.apk
+            adb shell monkey -p com.athkar.app 1
+            adb shell pm path com.athkar.app
       - uses: actions/upload-artifact@v4
         with:
           name: athkar-apk
