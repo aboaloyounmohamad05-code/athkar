@@ -80,7 +80,23 @@ jobs:
           APK="app/build/outputs/apk/debug/app-debug.apk"
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           test -s "$APK"
-          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          # Re-sign explicitly with both legacy V1 (JAR) and modern V2 schemes.
+          # Some package installers reject APKs signed only with V2.
+          DEBUG_KEYSTORE="$HOME/.android/debug.keystore"
+          test -s "$DEBUG_KEYSTORE"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$DEBUG_KEYSTORE" \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --ks-key-alias androiddebugkey \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --out "$APK.v1v2" "$APK"
+          mv "$APK.v1v2" "$APK"
+          SIGNATURE="$("$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" 2>&1)"
+          printf '%s\\n' "$SIGNATURE"
+          grep -q "Verified using v1 scheme (JAR signing): true" <<< "$SIGNATURE"
+          grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" <<< "$SIGNATURE"
           "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -E "^(package:|sdkVersion:|targetSdkVersion:)"
           "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
       - uses: actions/upload-artifact@v4
