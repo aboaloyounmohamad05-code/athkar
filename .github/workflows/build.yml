@@ -82,7 +82,15 @@ jobs:
           test -s "$APK"
           # Re-sign explicitly with both legacy V1 (JAR) and modern V2 schemes.
           # Some package installers reject APKs signed only with V2.
-          DEBUG_KEYSTORE="$HOME/.android/debug.keystore"
+          DEBUG_KEYSTORE="$RUNNER_TEMP/athkar-debug.keystore"
+          # GitHub-hosted runners are ephemeral; do not assume AGP's user keystore exists.
+          keytool -genkeypair -noprompt \
+            -keystore "$DEBUG_KEYSTORE" \
+            -storepass android \
+            -keypass android \
+            -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
           test -s "$DEBUG_KEYSTORE"
           "$BUILD_TOOLS/apksigner" sign \
             --ks "$DEBUG_KEYSTORE" \
