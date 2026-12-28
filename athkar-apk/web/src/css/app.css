@@ -1127,3 +1127,22 @@ html[data-theme="dark"] .qcf4-word{color:#17271f}
 .hero.identity-hero .hero-mosque-photo{background-image:linear-gradient(270deg,rgba(4,24,18,.82) 0%,rgba(4,24,18,.56) 36%,rgba(4,24,18,.08) 76%),url("images/MasjidNabawi.jpg");background-position:center 48%}
 .hero.identity-hero .hero-txt{inset:auto 20px 17px auto;width:min(58%,360px);align-items:flex-start;text-align:right}
 @media(max-width:390px){.hero.identity-hero .hero-txt{width:62%;right:16px;left:auto}.hero.identity-hero .greet{font-size:19px}}
+
+
+/* Section headers: consistent photographic banner system */
+.section-hero{min-height:142px!important;margin:0 0 16px!important;padding:20px 18px!important;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;direction:rtl}
+.section-hero:before{background-image:linear-gradient(270deg,rgba(5,34,26,.94) 0%,rgba(5,34,26,.72) 42%,rgba(5,34,26,.20) 100%),url("images/MasjidNabawi.jpg");background-size:cover;background-position:center 48%}
+.section-hero:after{background:linear-gradient(0deg,rgba(5,34,26,.36),transparent 75%)}
+.section-hero>div{position:relative;z-index:1;min-width:0;text-align:right}
+.section-hero-icon{position:relative;z-index:1;flex:0 0 58px;width:58px;height:58px;padding:12px;border-radius:18px;color:#f2d89b;background:rgba(7,40,30,.52);border:1px solid rgba(242,216,155,.42);filter:drop-shadow(0 3px 8px rgba(0,0,0,.2))}
+.section-hero-time:before{background-position:center 24%}
+.section-hero-adhkar:before{background-position:center 55%;filter:saturate(.88)}
+.section-hero-calendar:before{background-position:center 68%;filter:hue-rotate(12deg) saturate(.82)}
+.section-hero-tasbih:before{background-position:center 42%;filter:hue-rotate(-12deg) saturate(.92)}
+.section-hero-settings:before{background-position:center 78%;filter:saturate(.72)}
+.section-hero h2,.section-hero p{position:relative;z-index:1}
+.hero.identity-hero{position:relative;overflow:hidden}
+.hero.identity-hero .hero-mosque-photo{position:absolute!important;left:0!important;right:auto!important;top:0;bottom:0;width:54%!important;height:100%!important;border-radius:0;background-image:linear-gradient(90deg,rgba(4,24,18,.02) 0%,rgba(4,24,18,.08) 58%,rgba(4,24,18,.96) 100%),url("images/MasjidNabawi.jpg")!important;background-size:cover!important;background-position:center 48%!important;z-index:0}
+.hero.identity-hero .hero-txt{position:absolute!important;right:18px!important;left:auto!important;bottom:17px!important;top:auto!important;width:48%!important;max-width:360px;display:flex;flex-direction:column;align-items:flex-end!important;justify-content:flex-end;text-align:right!important;direction:rtl;z-index:2}
+.hero.identity-hero .greet,.hero.identity-hero .hdate{width:100%;text-align:right}
+@media(max-width:390px){.hero.identity-hero .hero-mosque-photo{width:52%!important}.hero.identity-hero .hero-txt{right:13px!important;width:48%!important}.section-hero{min-height:128px!important;padding:16px 14px!important}.section-hero-icon{width:48px;height:48px;flex-basis:48px;padding:10px}}
