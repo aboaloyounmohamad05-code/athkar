@@ -1114,3 +1114,7 @@ html[data-theme="dark"] .qcf4-word{color:#17271f}
 #quran .qlibrary-head.section-hero{min-height:148px}
 #quran .qlibrary-head.section-hero p{color:#f1dfb5}
 @media(max-width:360px){#searchov.sov{padding:10px}#searchov .sov-top{grid-template-columns:minmax(0,1fr) auto auto;gap:5px}#searchov .sov-top .search-go{min-width:58px;padding:0 8px}#searchov .sov-top #searchx{min-width:48px;padding:0 7px}.tabbar .tab{font-size:10px;padding-inline:2px}}
+
+.hadith-share{display:inline-flex;align-items:center;justify-content:center;min-height:38px;margin-top:10px;padding:7px 14px;border:1px solid var(--line);border-radius:12px;background:var(--glow);color:var(--ink);font:inherit;font-size:13px;font-weight:800}
+.verse-share{display:inline-flex;align-items:center;margin:8px 0 2px;padding:5px 10px;border-radius:9px;background:rgba(216,180,106,.2);color:var(--gold-hi);font-size:12px;font-style:normal;font-weight:800}
+.search-hit{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:right}
