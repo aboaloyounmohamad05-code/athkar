@@ -1118,3 +1118,12 @@ html[data-theme="dark"] .qcf4-word{color:#17271f}
 .hadith-share{display:inline-flex;align-items:center;justify-content:center;min-height:38px;margin-top:10px;padding:7px 14px;border:1px solid var(--line);border-radius:12px;background:var(--glow);color:var(--ink);font:inherit;font-size:13px;font-weight:800}
 .verse-share{display:inline-flex;align-items:center;margin:8px 0 2px;padding:5px 10px;border-radius:9px;background:rgba(216,180,106,.2);color:var(--gold-hi);font-size:12px;font-style:normal;font-weight:800}
 .search-hit{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:right}
+
+/* Final contrast and home hero alignment corrections */
+.tabbar .tab.on{color:#fff!important;background:linear-gradient(135deg,#17634d 0%,#0b4636 100%)!important;box-shadow:0 4px 12px rgba(4,35,26,.28)}
+.tabbar .tab.on svg{color:#fff!important;stroke:currentColor;opacity:1}
+.tabbar .tab:not(.on){color:#344d43!important}
+.tabbar .tab:not(.on) svg{color:#344d43!important;opacity:1}
+.hero.identity-hero .hero-mosque-photo{background-image:linear-gradient(270deg,rgba(4,24,18,.82) 0%,rgba(4,24,18,.56) 36%,rgba(4,24,18,.08) 76%),url("images/MasjidNabawi.jpg");background-position:center 48%}
+.hero.identity-hero .hero-txt{inset:auto 20px 17px auto;width:min(58%,360px);align-items:flex-start;text-align:right}
+@media(max-width:390px){.hero.identity-hero .hero-txt{width:62%;right:16px;left:auto}.hero.identity-hero .greet{font-size:19px}}
