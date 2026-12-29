@@ -91,12 +91,6 @@
       </div>
       <span class="go"><svg class="ic" id="nc_go"><use href="#i-left"/></svg></span>
     </button>
-
-    <button class="wide-entry" id="openDailyWird" type="button">
-      <span class="wide-entry-icon"><svg class="ic"><use href="#i-book-open"/></svg></span>
-      <span><b>الورد اليومي</b><small>قرآن كريم وذكر وحديث نبوي في مكان واحد</small></span>
-      <span class="wide-entry-arrow">‹</span>
-    </button>
     <button class="wide-entry" id="openAllDhikr" type="button">
       <span class="wide-entry-icon"><svg class="ic"><use href="#i-star"/></svg></span>
       <span><b>كل الأذكار</b><small>تصفّح الأذكار والأدعية حسب الأقسام</small></span>
@@ -120,47 +114,6 @@
     <div class="section-intro">يُحدَّد الورد تلقائياً حسب الوقت المحلي، وتُحفظ بياناته داخل التطبيق ليعمل دون اتصال بالإنترنت.</div>
   </div>
 </section>
-
-<!-- ================= ALL ADHKAR ================= -->
-<section class="screen tabbed" id="dailywird">
-  <div class="pg">
-    <h2 class="pgt settings-title">الورد اليومي</h2>
-    <div class="section-intro">حدّد ما يناسب وقتك، وسنرتّب لك ورداً يومياً متوازناً من المصحف والأذكار والأحاديث الصحيحة.</div>
-    <div class="panel daily-wird-setup" id="dailyWirdSetup">
-      <h3>تخصيص وردك</h3>
-      <div class="snote">اختر مقداراً تستطيع المحافظة عليه يومياً. يمكنك تعديل اختياراتك لاحقاً.</div>
-      <label class="daily-wird-field">صفحات القرآن يومياً
-        <input id="dailyWirdPages" type="number" min="1" max="10" value="2" inputmode="numeric">
-      </label>
-      <label class="daily-wird-field">قسم الأذكار
-        <select id="dailyWirdDhikrSection">
-          <option value="morning">أذكار الصباح</option><option value="evening">أذكار المساء</option>
-          <option value="afterprayer">أذكار بعد الصلاة</option><option value="sleep">أذكار النوم</option><option value="wake">أذكار الاستيقاظ</option>
-        </select>
-      </label>
-      <label class="daily-wird-field">عدد الأذكار في الورد
-        <input id="dailyWirdDhikrCount" type="number" min="1" max="10" value="3" inputmode="numeric">
-      </label>
-      <label class="daily-wird-field">مصدر الحديث
-        <select id="dailyWirdHadithBook">
-          <option value="both">البخاري ومسلم</option><option value="bukhari">صحيح البخاري</option><option value="muslim">صحيح مسلم</option>
-        </select>
-      </label>
-      <label class="daily-wird-field">عدد الأحاديث يومياً
-        <input id="dailyWirdHadithCount" type="number" min="1" max="3" value="1" inputmode="numeric">
-      </label>
-      <button class="btn primary" id="dailyWirdGenerate" type="button">أنشئ وردي اليومي</button>
-    </div>
-    <div id="dailyWirdPlan" hidden>
-      <div class="daily-wird-plan-head panel">
-        <div><span class="block-eyebrow">وردك المحفوظ</span><h3 id="dailyWirdDate">ورد اليوم</h3><p id="dailyWirdSummary" class="snote"></p></div>
-        <button class="btn" id="dailyWirdEdit" type="button">تعديل الورد</button>
-      </div>
-      <div id="dailyWirdContent"></div>
-    </div>
-  </div>
-</section>
-
 <section class="screen tabbed" id="alladhkar">
   <div class="pg">
     <h2 class="pgt settings-title">كل الأذكار</h2>
@@ -460,7 +413,6 @@
 <!-- ================= TABBAR ================= -->
 <nav class="tabbar" id="tabbar">
   <button class="tab on" id="tab_home" data-to="home"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</button>
-  <button class="tab" id="tab_dailywird" data-to="dailywird"><svg class="ic"><use href="#i-daily"/></svg>الورد اليومي</button>
   <button class="tab" id="tab_prayer" data-to="prayer"><svg class="ic"><use href="#i-mosque"/></svg>الصلاة</button>
   <button class="tab" id="tab_stats" data-to="stats"><svg class="ic"><use href="#i-daily"/></svg>التقويم</button>
   <button class="tab" id="tab_quran" data-to="quran"><svg class="ic"><use href="#i-book-open"/></svg>القرآن والسنة</button>
