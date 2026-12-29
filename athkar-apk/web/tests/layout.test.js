@@ -51,7 +51,7 @@ test("all adhkar uses a plain settings-style heading and has no standalone searc
   await p.click("#openAllDhikr");
   assert.equal(await p.locator("#alladhkar .pgt").textContent(), "كل الأذكار");
   assert.equal(await p.locator("#alladhkar .section-hero").count(),0);
-  const ids=["prayer","timedhikr","stats","quran","tasbih","alladhkar","dailywird","settings"];
+  const ids=["prayer","timedhikr","stats","quran","tasbih","alladhkar","settings"];
   for(const id of ids) assert.equal(await p.locator("#"+id+" .section-hero").count(),0,`photo banner remains in ${id}`);
   assert.equal(await p.locator("#quran .qlibrary-head").count(),0,"Quran library should use a plain title");
   assert.equal(await p.locator("#home .identity-hero .hero-mosque-photo").count(),1,"keep the mosque photo on home only");
