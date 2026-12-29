@@ -72,7 +72,7 @@ test("home dhikr search exists only inside all adhkar, and section banners are d
   const ids=["prayer","timedhikr","alladhkar","stats","quran","tasbih"];
   const backgrounds=await p.evaluate(ids=>ids.map(id=>{
     const h=document.querySelector("#"+id+" .section-hero");
-    return {id,exists:!!h,bg:h?getComputedStyle(h).backgroundColor:""};
+    return {id,exists:!!h,bg:h?getComputedStyle(h).backgroundImage:""};
   }),ids);
   for(const x of backgrounds) assert.ok(x.exists,`missing header in ${x.id}`);
   assert.equal(new Set(backgrounds.map(x=>x.bg)).size,ids.length,"each section needs its own background treatment");
