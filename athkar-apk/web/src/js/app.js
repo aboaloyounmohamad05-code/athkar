@@ -104,7 +104,21 @@ const screens = {home: $("home"), timedhikr: $("timedhikr"), alladhkar: $("allad
 let mode = "morning", idx = 0, counts = [];
 const hourNow = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
 const timeMode = () => { const h = hourNow(); return (h >= 4.5 && h < 15.5) ? "morning" : "evening"; };
-const suggestMode = () => { const h = hourNow(); return (h >= 4.5 && h < 15.5) ? "morning" : (h >= 15.5 && h < 21) ? "evening" : "sleep"; };
+const suggestMode = () => {
+  const now = new Date(), h = hourNow();
+  // أذكار ما بعد الصلاة تُقترح من الدقيقة 20 إلى الدقيقة 50 بعد الصلاة.
+  // نعتمد مواقيت الصلاة المحسوبة محلياً؛ لا حاجة إلى اتصال بالإنترنت.
+  if (typeof PRAY5 !== "undefined" && typeof dayTimes === "function") {
+    const times = dayTimes(now);
+    for (const prayer of PRAY5) {
+      const at = times[prayer];
+      if (!at) continue;
+      const elapsed = now.getTime() - at.getTime();
+      if (elapsed >= 20 * 60000 && elapsed < 50 * 60000) return "afterprayer";
+    }
+  }
+  return (h >= 4.5 && h < 15.5) ? "morning" : (h >= 15.5 && h < 21) ? "evening" : "sleep";
+};
 
 function show(name){
   for(const k in screens) screens[k].classList.toggle("on", k === name);
