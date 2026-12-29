@@ -1158,3 +1158,33 @@ html[data-theme="dark"] .qcf4-word{color:#17271f}
   #tasbih .pg{gap:8px!important}
   #tasbih .tsmain{margin:0 auto 4px!important}
 }
+
+
+/* Distinct visual identity per section; no repeated mosque photograph on every tab. */
+.section-hero:before{background-image:none!important}
+.section-hero:after{opacity:.22}
+.section-hero-time{background:linear-gradient(120deg,#172554 0%,#312e81 58%,#4338a5 100%)!important}
+.section-hero-adhkar{background:linear-gradient(120deg,#123b30 0%,#17634d 58%,#397b60 100%)!important}
+.section-hero-calendar{background:linear-gradient(120deg,#563b20 0%,#89652e 58%,#b28b49 100%)!important}
+.section-hero-prayer{background:linear-gradient(120deg,#123c47 0%,#176477 58%,#338b91 100%)!important}
+.section-hero-quran{background:linear-gradient(120deg,#35244f 0%,#554079 58%,#80669d 100%)!important}
+.section-hero-tasbih{background:linear-gradient(120deg,#3b3021 0%,#75603a 58%,#a38a58 100%)!important}
+.section-hero-settings{background:transparent!important;box-shadow:none!important;color:var(--ink)}
+.settings-title{margin:8px 0 16px}
+#settings .section-hero{display:none!important}
+#settings .pg{padding-top:18px}
+#home .searchbar{display:none!important}
+
+#alladhkar .section-hero{display:none!important}
+#alladhkar .pg{padding-top:18px}
+
+
+/* Keep the tasbih controls clear of the compact five-item bottom navigation. */
+@media(max-height:680px) and (max-width:390px){
+  #tasbih .pg{gap:7px!important}
+  #tasbih .tsmain{padding:0!important;margin:0 auto!important}
+  #tasbih .statrow>div{padding:5px 3px!important}
+  #tasbih .statrow b{font-size:24px!important;line-height:1.05!important}
+  #tasbih .statrow span{font-size:11px!important}
+  #tasbih .srow2{margin-top:4px!important}
+}

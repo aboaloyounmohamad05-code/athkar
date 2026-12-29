@@ -17,11 +17,12 @@ public class PrayerReceiver extends BroadcastReceiver {
             String k = intent.getStringExtra("k");
             String p = intent.getStringExtra("p");
             long t = intent.getLongExtra("t", 0);
-            // نجدول الحدث التالي أولًا
             Prayers.scheduleNext(c);
-            // لا نعرض تنبيهًا قديمًا (مثلًا بعد أن كان الجهاز مطفأً)
             if (k == null || p == null || System.currentTimeMillis() - t > 10 * 60 * 1000L) return;
             show(c, k, p);
+            if ("adhan".equals(k) && Prayers.isAdhanEnabled(c)) {
+                try { AdhanService.start(c); } catch (Exception ignored) { }
+            }
         } catch (Exception ignored) { }
     }
 
@@ -47,9 +48,8 @@ public class PrayerReceiver extends BroadcastReceiver {
 
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) {
-            try {
-                nm.notify(adhan ? 201 : 202, b.build());
-            } catch (SecurityException ignored) { }
+            try { nm.notify(adhan ? 201 : 202, b.build()); }
+            catch (SecurityException ignored) { }
         }
     }
 }

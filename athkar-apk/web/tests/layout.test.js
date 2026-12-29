@@ -32,25 +32,6 @@ for (const [w, h] of VP) {
 }
 
 
-for (const [w, h] of VP) {
-  test(`search overlay at ${w}x${h}: controls remain inside the dialog without overlap`, async () => {
-    const p = await page(w, h);
-    await p.click("#searchopen");
-    const m = await p.evaluate(() => {
-      const root = document.querySelector("#searchov").getBoundingClientRect();
-      const ids = ["searchin", "searchgo", "searchx"];
-      const boxes = ids.map(id => { const r = document.getElementById(id).getBoundingClientRect(); return {id,left:r.left,right:r.right,width:r.width}; });
-      return {root:{left:root.left,right:root.right,width:root.width},boxes,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth};
-    });
-    assert.ok(m.root.width <= w + 1, `dialog width ${m.root.width} exceeds viewport ${w}`);
-    assert.ok(m.boxes.every(x => x.width > 0 && x.left >= m.root.left - 1 && x.right <= m.root.right + 1), JSON.stringify(m.boxes));
-    for (let i=0;i<m.boxes.length;i++) for(let j=i+1;j<m.boxes.length;j++)
-      assert.ok(m.boxes[i].right <= m.boxes[j].left || m.boxes[j].right <= m.boxes[i].left, `overlap: ${m.boxes[i].id} / ${m.boxes[j].id}`);
-    assert.equal(m.overflow,false,"search dialog must not create horizontal page overflow");
-    await p.context().close();
-  });
-}
-
 test("home hero places mosque image left and greeting right", async () => {
   const p = await page(390, 844);
   const m = await p.evaluate(() => {
@@ -63,15 +44,24 @@ test("home hero places mosque image left and greeting right", async () => {
   await p.context().close();
 });
 
-test("all primary sections have a photographic header", async () => {
+test("all adhkar uses a plain settings-style heading and has no standalone search", async () => {
   const p = await page(390, 844);
-  const ids=["prayer","timedhikr","alladhkar","stats","quran","tasbih","settings"];
-  const m=await p.evaluate(ids=>ids.map(id=>{
-    const h=document.querySelector("#"+id+" .section-hero");
-    return {id,exists:!!h,image:h?getComputedStyle(h,"::before").backgroundImage:""};
-  }),ids);
-  for(const x of m){assert.ok(x.exists,`missing header in ${x.id}`);assert.match(x.image,/MasjidNabawi\.jpg/,`missing bundled image in ${x.id}`);}
+  assert.equal(await p.locator("#searchopen").count(),0);
+  assert.equal(await p.locator("#searchov").count(),0);
+  await p.click("#openAllDhikr");
+  assert.equal(await p.locator("#alladhkar .pgt").textContent(), "كل الأذكار");
+  assert.equal(await p.locator("#alladhkar .section-hero").count(),0);
+  const ids=["prayer","timedhikr","stats","quran","tasbih","alladhkar","settings"];
+  for(const id of ids) assert.equal(await p.locator("#"+id+" .section-hero").count(),0,`photo banner remains in ${id}`);
+  assert.equal(await p.locator("#quran .qlibrary-head").count(),0,"Quran library should use a plain title");
+  assert.equal(await p.locator("#home .identity-hero .hero-mosque-photo").count(),1,"keep the mosque photo on home only");
   await p.context().close();
+});
+
+test("after-prayer dhikr is included in the offline time-selection logic", () => {
+  const js=fs.readFileSync(path.resolve(__dirname,"../src/js/app.js"),"utf8");
+  assert.match(js,/elapsed >= 20 \* 60000 && elapsed < 50 \* 60000/);
+  assert.match(js,/return "afterprayer"/);
 });
 
 test("Quran verse and hadith sharing actions include source references", () => {
@@ -81,4 +71,11 @@ test("Quran verse and hadith sharing actions include source references", () => {
   assert.match(html,/سورة /);
   assert.match(html,/صحيح البخاري/);
   assert.match(html,/صحيح مسلم/);
+});
+
+test("Quran and hadith share controls open the image-capable share sheet", () => {
+  const js=fs.readFileSync(path.resolve(__dirname,"../src/js/app.js"),"utf8");
+  assert.match(js,/if\(s&&a\)openShare\(\{tag:"القرآن الكريم"/);
+  assert.match(js,/if\(body\)openShare\(\{tag:/);
+  assert.match(js,/AthkarApp\.shareImage\(url\.split/);
 });

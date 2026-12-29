@@ -104,7 +104,21 @@ const screens = {home: $("home"), timedhikr: $("timedhikr"), alladhkar: $("allad
 let mode = "morning", idx = 0, counts = [];
 const hourNow = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
 const timeMode = () => { const h = hourNow(); return (h >= 4.5 && h < 15.5) ? "morning" : "evening"; };
-const suggestMode = () => { const h = hourNow(); return (h >= 4.5 && h < 15.5) ? "morning" : (h >= 15.5 && h < 21) ? "evening" : "sleep"; };
+const suggestMode = () => {
+  const now = new Date(), h = hourNow();
+  // أذكار ما بعد الصلاة تُقترح من الدقيقة 20 إلى الدقيقة 50 بعد الصلاة.
+  // نعتمد مواقيت الصلاة المحسوبة محلياً؛ لا حاجة إلى اتصال بالإنترنت.
+  if (typeof PRAY5 !== "undefined" && typeof dayTimes === "function") {
+    const times = dayTimes(now);
+    for (const prayer of PRAY5) {
+      const at = times[prayer];
+      if (!at) continue;
+      const elapsed = now.getTime() - at.getTime();
+      if (elapsed >= 20 * 60000 && elapsed < 50 * 60000) return "afterprayer";
+    }
+  }
+  return (h >= 4.5 && h < 15.5) ? "morning" : (h >= 15.5 && h < 21) ? "evening" : "sleep";
+};
 
 function show(name){
   for(const k in screens) screens[k].classList.toggle("on", k === name);
@@ -817,7 +831,8 @@ function renderPrayer(){
   $("p_method").innerHTML = Object.keys(METHODS).map(k => `<option value="${k}">${METHODS[k].n}</option>`).join("");
   $("p_method").value = PR.method; $("p_asr").value = String(PR.asr);
   $("p_adhan").checked = !!PR.adhan; $("p_after").checked = !!PR.after;
-  $("p_nnote").textContent = hasApp() ? "تصلك التنبيهات حتى لو كان التطبيق مغلقًا. افتح التطبيق مرة كل أسبوع على الأقل لتتجدّد." : "التنبيهات تعمل داخل تطبيق أندرويد فقط.";
+  if(hasApp()){try{AthkarApp.setAdhanEnabled(!!PR.adhan);}catch(e){}}
+  $("p_nnote").textContent = hasApp() ? "يمكنك تجربة الصوت وإيقافه من الأزرار هنا. يعمل الأذان عند دخول الوقت ما دام الخيار مفعّلاً." : "تجربة الأذان والتنبيهات الصوتية متاحة داخل تطبيق أندرويد فقط.";
   // الأوقات
   const now = new Date(), tm = dayTimes(now), n = nextPrayer();
   $("plist").innerHTML = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"].map(k => {
@@ -839,10 +854,13 @@ $("p_asr").addEventListener("change", e => { PR.asr = +e.target.value; savePr();
 for(const [id, key] of [["p_adhan", "adhan"], ["p_after", "after"]]){
   $(id).addEventListener("change", e => {
     PR[key] = e.target.checked; savePr();
+    if(key === "adhan" && hasApp()){try{AthkarApp.setAdhanEnabled(PR.adhan);}catch(err){}}
     if(PR[key] && hasApp()){ try{ AthkarApp.askNotifPermission(); }catch(err){} }
     syncPrayerAlarms();
   });
 }
+$("adhanTest").addEventListener("click",()=>{if(!hasApp()||typeof AthkarApp.playAdhanTest!=="function"){$("p_nnote").textContent="تجربة الأذان متاحة داخل تطبيق أندرويد فقط.";return;}try{AthkarApp.playAdhanTest();$("p_nnote").textContent="بدأ تشغيل الأذان التجريبي. أوقفه من الزر المجاور.";}catch(e){$("p_nnote").textContent="تعذّر تشغيل الأذان التجريبي.";}});
+$("adhanStop").addEventListener("click",()=>{if(hasApp()&&typeof AthkarApp.stopAdhan==="function"){try{AthkarApp.stopAdhan();$("p_nnote").textContent="تم إيقاف صوت الأذان الحالي.";}catch(e){}}});
 $("p_loc").addEventListener("click", () => {
   if(!hasApp() || typeof AthkarApp.requestLocation !== "function"){ $("p_locnote").textContent = "تحديد الموقع يعمل داخل تطبيق أندرويد فقط، اختر مدينتك من القائمة."; return; }
   $("p_locnote").textContent = "جارٍ تحديد موقعك…";
@@ -1011,6 +1029,7 @@ document.body.classList.add("has-tabs");
 document.body.dataset.mode = timeMode();
 refreshDyn();
 refreshHome();
+if(hasApp()){try{AthkarApp.setAdhanEnabled(!!PR.adhan);}catch(e){}}
 syncPrayerAlarms();
 setInterval(() => { if(screens.home.classList.contains("on")){ updateSky(); updateNextPrayer(); } if(screens.prayer.classList.contains("on")) renderPrayer(); if(screens.timedhikr.classList.contains("on"))renderTimeDhikr(); }, 60000);
 document.addEventListener("visibilitychange", () => { if(!document.hidden && screens.home.classList.contains("on")) refreshHome(); });
@@ -1018,76 +1037,6 @@ setTimeout(() => {
   const sp = $("splash"); sp.classList.add("out");
   setTimeout(() => sp.remove(), 900);
 }, 1500);
-
-/* ===================== البحث المستقل في الأذكار فقط ===================== */
-const nz = s => qNorm(s).replace(/[ة]/g,"ه").replace(/\s+/g," ").trim();
-function searchIndex(){
-  refreshDyn();
-  const out=[];
-  const add=(m,items)=>items.forEach((it,i)=>{const meta=DATA[m];out.push({m,i,k:nz((it.tag||"")+" "+(it.t||"")+" "+(it.f||"")+" "+(it.r||"")+" "+(meta.title||""))});});
-  for(const m of ORDER.concat(EXTRA))add(m,DATA[m].items);
-  add("fav",FAV);add("custom",CUSTOM.map(c=>({tag:"ذكر خاص",t:c.t,n:c.n})));
-  return out;
-}
-function editDistanceWithin(a,b,max){
-  if(Math.abs(a.length-b.length)>max)return max+1;
-  let prev=Array.from({length:b.length+1},(_,i)=>i);
-  for(let i=1;i<=a.length;i++){
-    const cur=[i];let rowMin=i;
-    for(let j=1;j<=b.length;j++){const v=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));cur[j]=v;if(v<rowMin)rowMin=v;}
-    if(rowMin>max)return max+1;prev=cur;
-  }
-  return prev[b.length];
-}
-function appendSearchHeading(box,label){
-  const h=document.createElement("div");h.className="sov-section-title";h.textContent=label;box.appendChild(h);
-}
-function renderDhikrSearchHits(box,hits){
-  if(!hits.length)return;
-  appendSearchHeading(box,"نتائج الأذكار");
-  for(const h of hits){
-    const it=DATA[h.m].items[h.i],b=document.createElement("button");b.type="button";b.className="sr";
-    const t=document.createElement("small");t.textContent=DATA[h.m].title+" · "+AR(h.i+1);
-    const p=document.createElement("span");p.textContent=it.t.length>150?it.t.slice(0,150)+"…":it.t;
-    b.append(t,p);b.addEventListener("click",()=>{closeSearch();start(h.m,false,h.i);});box.appendChild(b);
-  }
-}
-function findSearchSuggestions(term,adhkarRows){
-  const words=new Set();
-  for(const row of adhkarRows)for(const word of row.k.split(/[^\u0621-\u064A]+/))if(word.length>=3)words.add(word);
-  const max=term.length>=6?2:1,ranked=[];
-  for(const word of words){if(word===term)continue;const d=editDistanceWithin(term,word,max);if(d<=max)ranked.push({word,d});}
-  return ranked.sort((a,b)=>a.d-b.d||Math.abs(a.word.length-term.length)-Math.abs(b.word.length-term.length)).slice(0,8).map(x=>x.word);
-}
-function renderSearchSuggestions(box,words){
-  if(!words.length)return;
-  appendSearchHeading(box,"هل تقصد إحدى هذه الكلمات؟");
-  const wrap=document.createElement("div");wrap.className="search-suggestions";
-  for(const word of words){const b=document.createElement("button");b.type="button";b.className="search-suggestion";b.textContent=word;b.addEventListener("click",()=>{$("searchin").value=word;runSearch(word);});wrap.appendChild(b);}
-  box.appendChild(wrap);
-}
-let searchT=0;
-function runSearch(q){
-  const box=$("searchres"),term=nz(q);
-  box.textContent="";$("searchhint").hidden=!!term;
-  if(!term)return;
-  const rows=searchIndex(),hits=rows.filter(r=>term.split(" ").every(t=>r.k.includes(t))).slice(0,60);
-  renderDhikrSearchHits(box,hits);
-  if(!hits.length){
-    const suggestions=findSearchSuggestions(term,rows);
-    const empty=document.createElement("div");empty.className="sov-empty";
-    empty.textContent=suggestions.length?"لم نجد تطابقاً في الأذكار. جرّب إحدى الكلمات المقترحة:":"لم نعثر على نتائج في الأذكار. جرّب كتابة جزء أقصر من الكلمة.";
-    box.appendChild(empty);renderSearchSuggestions(box,suggestions);
-  }
-}
-function openSearch(){const o=$("searchov");o.hidden=false;$("searchin").value="";runSearch("");setTimeout(()=>$("searchin").focus(),60);}
-function closeSearch(){$("searchov").hidden=true;$("searchin").blur();}
-$("searchopen").addEventListener("click",openSearch);
-$("searchx").addEventListener("click",closeSearch);
-$("searchgo").addEventListener("click",()=>runSearch($("searchin").value));
-$("searchin").addEventListener("input",e=>{clearTimeout(searchT);searchT=setTimeout(()=>runSearch(e.target.value),180);});
-$("searchin").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(searchT);runSearch(e.target.value);}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("searchov").hidden)closeSearch();});
 
 /* ---------- القرآن والسنة: تحميل النص الكامل من مصدر خارجي موثق ---------- */
 let qData=null,hData=null,qLoadPromise=null,hLoadPromise={},qPage=1,qSurah=1,selectedHadithSource="bukhari",selectedHadithSection="1",hadithPage=0;
@@ -1174,12 +1123,13 @@ async function renderMushafPage(page,direction="next"){
     const first=data.surahs&&data.surahs[0];if(first){const surah=qData.surahs.find(x=>x.number===first.id);if(surah){qSurah=surah.number;$("mushafTitle").textContent=surah.name;$("quranSurahLabel").textContent="سورة "+surah.name;}}
     $("quranPageLabel").textContent="الصفحة "+AR(requestedPage)+" / ٦٠٤";$("mushafPageCounter").textContent=AR(requestedPage)+" / ٦٠٤";
     $("quranPagePrev").disabled=requestedPage===1;$("quranPageNext").disabled=requestedPage===604;
+    store.set("quran_last_page",requestedPage);
   }catch(error){console.error("QCF4 page render failed",error);if(requestedPage===qPage)$("quranResults").innerHTML='<div class="empty">تعذر عرض صفحة المصحف. تحقق من ملفات QCF4 المضمّنة.</div>';}
 }
 // مشاركة آيات نتائج البحث مع اسم السورة ورقم الآية.
 function renderSurahSearchResults(hits){
   $("quranSearchResults").innerHTML=hits.length?'<div class="qsearch-results">'+hits.slice(0,60).map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'" data-surah="'+s.number+'" data-ayah="'+a.numberInSurah+'"><b>'+qEsc(s.name)+' · الآية '+AR(a.numberInSurah)+'</b><span>'+qEsc(quranDisplayText(s.number,a))+'</span><em class="verse-share" data-share-verse="'+s.number+':'+a.numberInSurah+'">مشاركة الآية</em></button>').join("")+'</div>':'<div class="empty">لا توجد نتائج مطابقة.</div>';
-  $("quranSearchResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",e=>{if(e.target.closest("[data-share-verse]"))return;const p=+b.dataset.page,sn=+b.dataset.surah,an=+b.dataset.ayah;openSurah(sn);qHighlightVerse={page:p,key:sn+":"+an};renderMushafPage(p);}));$("quranSearchResults").querySelectorAll("[data-share-verse]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const [sn,an]=b.dataset.shareVerse.split(":").map(Number),s=qData.surahs.find(x=>x.number===sn),a=s&&s.ayahs.find(x=>x.numberInSurah===an);if(s&&a)doShare(quranDisplayText(sn,a)+"\n\nسورة "+s.name+" · الآية "+AR(an)+"\n\n— تطبيق مسلم");}));
+  $("quranSearchResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",e=>{if(e.target.closest("[data-share-verse]"))return;const p=+b.dataset.page,sn=+b.dataset.surah,an=+b.dataset.ayah;openSurah(sn);qHighlightVerse={page:p,key:sn+":"+an};renderMushafPage(p);}));$("quranSearchResults").querySelectorAll("[data-share-verse]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const [sn,an]=b.dataset.shareVerse.split(":").map(Number),s=qData.surahs.find(x=>x.number===sn),a=s&&s.ayahs.find(x=>x.numberInSurah===an);if(s&&a)openShare({tag:"القرآن الكريم",t:quranDisplayText(sn,a),r:"سورة "+s.name+" · الآية "+AR(an)});}));
 }
 function buildQuranSearchIndex(){
   if(qSearchIndex)return Promise.resolve(qSearchIndex);if(qIndexBuilding)return qIndexBuilding;
@@ -1222,7 +1172,7 @@ function hadithCardMarkup(h){
   return '<article class="hadith-hit"><header class="hadith-card-head"><span class="hadith-card-source">'+source+'</span><span class="hadith-number">الحديث '+AR(number)+'</span></header><p class="hadith-card-text">'+qEsc(text)+'</p><footer class="hadith-card-foot"><span>ضمن: <strong>'+qEsc(section)+'</strong></span>'+(refNumber==null?'':'<span>رقمه في الكتاب: <strong>'+AR(refNumber)+'</strong></span>')+'</footer><button type="button" class="btn hadith-share" data-share-hadith="'+qEsc(String(number))+'">مشاركة الحديث </button></article>';
 }
 // مشاركة الحديث من البطاقة مع نصه ومصدره ورقمه.
-$("hadithResults").addEventListener("click",e=>{const b=e.target.closest("[data-share-hadith]");if(!b)return;const card=b.closest(".hadith-hit");const body=card&&card.querySelector(".hadith-card-text");const head=card&&card.querySelector(".hadith-card-head");const foot=card&&card.querySelector(".hadith-card-foot");if(body)doShare(body.textContent+"\n\n"+(head?head.textContent:"")+(foot?"\n"+foot.textContent:"")+"\n\n— تطبيق مسلم");});
+$("hadithResults").addEventListener("click",e=>{const b=e.target.closest("[data-share-hadith]");if(!b)return;const card=b.closest(".hadith-hit");const body=card&&card.querySelector(".hadith-card-text");const head=card&&card.querySelector(".hadith-card-head");const foot=card&&card.querySelector(".hadith-card-foot");if(body)openShare({tag:head?head.textContent.trim():"الحديث النبوي",t:body.textContent,r:(foot?foot.textContent:"")});});
 function renderHadithPage(){
   const items=hadithItemsForSection(selectedHadithSource,selectedHadithSection),pages=Math.max(1,Math.ceil(items.length/HADITH_PAGE_SIZE));hadithPage=Math.max(0,Math.min(hadithPage,pages-1));
   const shown=items.slice(hadithPage*HADITH_PAGE_SIZE,(hadithPage+1)*HADITH_PAGE_SIZE);
