@@ -32,26 +32,6 @@ for (const [w, h] of VP) {
 }
 
 
-for (const [w, h] of VP) {
-  test(`search overlay at ${w}x${h}: controls remain inside the dialog without overlap`, async () => {
-    const p = await page(w, h);
-    await p.click("#openAllDhikr");
-    await p.click("#searchopen");
-    const m = await p.evaluate(() => {
-      const root = document.querySelector("#searchov").getBoundingClientRect();
-      const ids = ["searchin", "searchgo", "searchx"];
-      const boxes = ids.map(id => { const r = document.getElementById(id).getBoundingClientRect(); return {id,left:r.left,right:r.right,width:r.width}; });
-      return {root:{left:root.left,right:root.right,width:root.width},boxes,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth};
-    });
-    assert.ok(m.root.width <= w + 1, `dialog width ${m.root.width} exceeds viewport ${w}`);
-    assert.ok(m.boxes.every(x => x.width > 0 && x.left >= m.root.left - 1 && x.right <= m.root.right + 1), JSON.stringify(m.boxes));
-    for (let i=0;i<m.boxes.length;i++) for(let j=i+1;j<m.boxes.length;j++)
-      assert.ok(m.boxes[i].right <= m.boxes[j].left || m.boxes[j].right <= m.boxes[i].left, `overlap: ${m.boxes[i].id} / ${m.boxes[j].id}`);
-    assert.equal(m.overflow,false,"search dialog must not create horizontal page overflow");
-    await p.context().close();
-  });
-}
-
 test("home hero places mosque image left and greeting right", async () => {
   const p = await page(390, 844);
   const m = await p.evaluate(() => {
@@ -64,11 +44,13 @@ test("home hero places mosque image left and greeting right", async () => {
   await p.context().close();
 });
 
-test("home dhikr search exists only inside all adhkar, and section banners are distinct", async () => {
+test("all adhkar uses a plain settings-style heading and has no standalone search", async () => {
   const p = await page(390, 844);
-  assert.equal(await p.locator("#home #searchopen").count(),0);
+  assert.equal(await p.locator("#searchopen").count(),0);
+  assert.equal(await p.locator("#searchov").count(),0);
   await p.click("#openAllDhikr");
-  assert.equal(await p.locator("#alladhkar #searchopen").count(),1);
+  assert.equal(await p.locator("#alladhkar .pgt").textContent(), "كل الأذكار");
+  assert.equal(await p.locator("#alladhkar .section-hero").count(),0);
   const ids=["prayer","timedhikr","alladhkar","stats","quran","tasbih"];
   const backgrounds=await p.evaluate(ids=>ids.map(id=>{
     const h=document.querySelector("#"+id+" .section-hero");
