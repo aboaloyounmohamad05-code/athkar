@@ -221,8 +221,20 @@ $("openAllDhikr").addEventListener("click", () => { buzz(8); show("alladhkar"); 
 $("openDailyWird").addEventListener("click",()=>{buzz(8);show("dailywird");});
 const DAILY_WIRD_CONFIG="daily_wird_config_v1", DAILY_WIRD_PROGRESS="daily_wird_progress_v1";
 function dailyWirdConfig(){return store.get(DAILY_WIRD_CONFIG,null);}
-function dailyWirdProgress(){const saved=store.get(DAILY_WIRD_PROGRESS,{});return saved&&saved.date===dkey()?saved.done||{}:{date:dkey(),done:{}};}
-function dailyWirdMark(id){const p=dailyWirdProgress();p.done[id]=!p.done[id];store.set(DAILY_WIRD_PROGRESS,p);renderDailyWird();}
+function dailyWirdProgress(){
+  const saved=store.get(DAILY_WIRD_PROGRESS,{});
+  if(!saved||saved.date!==dkey())return {date:dkey(),done:{}};
+  // Keep the progress container shape consistent when reading and writing.
+  // Older builds stored both item flags and a nested "done" object.
+  const done=saved.done&&typeof saved.done==="object"?saved.done:Object.fromEntries(Object.entries(saved).filter(([k,v])=>k!=="date"&&typeof v==="boolean"));
+  return {date:dkey(),done};
+}
+function dailyWirdMark(id){
+  const progress=dailyWirdProgress();
+  progress.done[id]=!progress.done[id];
+  store.set(DAILY_WIRD_PROGRESS,progress);
+  renderDailyWird();
+}
 function dailyWirdClamp(id,min,max,fallback){const n=Number($(id).value);return Number.isFinite(n)?Math.max(min,Math.min(max,Math.floor(n))):fallback;}
 function dailyWirdOrdinal(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,1))/86400000);}
 function dailyWirdEsc(s){return qEsc(String(s??""));}
