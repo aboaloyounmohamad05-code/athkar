@@ -75,6 +75,10 @@ test("daily wird creates a saved personal plan with selected Quran pages, dhikr 
   assert.ok((await page.locator("#dailyWirdContent .daily-wird-hadith").first().textContent()).includes("صحيح"));
   await page.locator("#dailyWirdContent [data-wird-done]").first().click();
   assert.ok((await page.locator("#dailyWirdContent .daily-wird-progress").textContent()).includes("١"));
+  await page.click("#tab_home");
+  await page.click("#tab_dailywird");
+  assert.equal(await page.locator("#dailywird").isVisible(), true);
+  assert.equal(await page.locator("#dailyWirdPlan").isVisible(), true);
   await page.click("#dailyWirdEdit");
   assert.equal(await page.locator("#dailyWirdSetup").isVisible(), true);
   await page.click("#dailyWirdGenerate");
