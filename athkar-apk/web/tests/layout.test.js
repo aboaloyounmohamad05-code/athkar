@@ -51,14 +51,10 @@ test("all adhkar uses a plain settings-style heading and has no standalone searc
   await p.click("#openAllDhikr");
   assert.equal(await p.locator("#alladhkar .pgt").textContent(), "كل الأذكار");
   assert.equal(await p.locator("#alladhkar .section-hero").count(),0);
-  const ids=["prayer","timedhikr","stats","quran","tasbih"];
-  const backgrounds=await p.evaluate(ids=>ids.map(id=>{
-    const h=document.querySelector("#"+id+" .section-hero");
-    return {id,exists:!!h,bg:h?getComputedStyle(h).backgroundImage:""};
-  }),ids);
-  for(const x of backgrounds) assert.ok(x.exists,`missing header in ${x.id}`);
-  assert.equal(new Set(backgrounds.map(x=>x.bg)).size,ids.length,"each section needs its own background treatment");
-  assert.equal(await p.locator("#settings .section-hero").count(),0,"settings should not keep the large section banner");
+  const ids=["prayer","timedhikr","stats","quran","tasbih","alladhkar","dailywird","settings"];
+  for(const id of ids) assert.equal(await p.locator("#"+id+" .section-hero").count(),0,`photo banner remains in ${id}`);
+  assert.equal(await p.locator("#quran .qlibrary-head").count(),0,"Quran library should use a plain title");
+  assert.equal(await p.locator("#home .identity-hero .hero-mosque-photo").count(),1,"keep the mosque photo on home only");
   await p.context().close();
 });
 
