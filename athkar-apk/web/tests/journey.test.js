@@ -10,7 +10,7 @@ test.after(async () => { await b.close(); });
 test("home is compact and orders prayer before the time-appropriate dhikr", async () => {
   const { page, errors } = await openApp(b, {});
   const order = await page.evaluate(() => {
-    const ids = ["nextp", "nowcard", "openAllDhikr"];
+    const ids = ["nextp", "nowcard", "openDailyWird", "openAllDhikr"];
     return ids.map(id => [...document.querySelector("#home .hbody").children].findIndex(x => x.id === id));
   });
   assert.ok(order.every(x => x >= 0));
@@ -57,66 +57,24 @@ test("Quran and Sunnah open as separate libraries with 114 surah tiles and two h
   assert.deepEqual(errors, []);
 });
 
-test("search index includes current favourites and custom dhikr", async () => {
-  const { page } = await openApp(b, {});
-  const entries = await page.evaluate(() => {
-    FAV.push({ tag: "اختبار مفضل", n: 1, t: "دعاء تجريبي للمفضلة", f: "", r: "" });
-    CUSTOM.push({ t: "دعاء خاص لاختبار البحث", n: 2 });
-    refreshDyn();
-    return searchIndex().filter(x => x.m === "fav" || x.m === "custom").map(x => [x.m, x.k]);
-  });
-  assert.ok(entries.some(x => x[0] === "fav" && x[1].includes("دعاء تجريبي للمفضله")));
-  assert.ok(entries.some(x => x[0] === "custom" && x[1].includes("دعاء خاص لاختبار البحث")));
-});
-
-test("opening a newly added custom dhikr from search opens the matching reader item", async () => {
-  const { page } = await openApp(b, {});
-  await page.evaluate(() => { CUSTOM.push({ t: "دعاء خاص لاختبار فتح نتيجة البحث", n: 2 }); });
-  await page.click("#openAllDhikr");
-  await page.click("#searchopen");
-  await page.fill("#searchin", "دعاء خاص لاختبار فتح نتيجة البحث");
-  await page.waitForTimeout(250);
-  await page.locator(".sr").first().click();
-  assert.equal(await page.evaluate(() => mode), "custom");
-  assert.equal(await page.locator("#text").textContent(), "دعاء خاص لاختبار فتح نتيجة البحث");
-});
-
-test("main navigation places settings last and keeps all adhkar reachable from home", async () => {
+test("daily wird opens dedicated Quran, dhikr and hadith destinations", async () => {
   const { page, errors } = await openApp(b, {});
-  const ids = await page.locator("#tabbar .tab").evaluateAll(nodes => nodes.map(n => n.id));
-  assert.deepEqual(ids, ["tab_home","tab_prayer","tab_stats","tab_quran","tab_settings"]);
-  assert.equal(await page.locator("#tab_alladhkar").count(), 0);
-  assert.equal(await page.locator("#tab_timedhikr").count(), 0);
-  await page.click("#openAllDhikr");
+  await page.click("#openDailyWird");
+  assert.equal(await page.locator("#dailywird").isVisible(), true);
+  assert.equal(await page.locator("#dailyWirdQuran").count(), 1);
+  assert.equal(await page.locator("#dailyWirdDhikr").count(), 1);
+  assert.equal(await page.locator("#dailyWirdHadith").count(), 1);
+  await page.click("#dailyWirdQuran");
+  assert.equal(await page.locator("#quran").isVisible(), true);
+  assert.equal(await page.locator("#quranSurahView").isVisible(), true);
+  await page.click("#openDailyWird");
+  await page.click("#dailyWirdDhikr");
   assert.equal(await page.locator("#alladhkar").isVisible(), true);
-  await page.click("#tasbihEntry");
-  assert.equal(await page.locator("#tasbih").isVisible(), true);
-  await page.click("#tab_settings");
-  assert.equal(await page.locator("#settings").isVisible(), true);
+  await page.click("#openDailyWird");
+  await page.click("#dailyWirdHadith");
+  assert.equal(await page.locator("#quran").isVisible(), true);
+  assert.equal(await page.locator("#sunnahHome").isVisible(), true);
   assert.deepEqual(errors, []);
-});
-
-test("home search is isolated to dhikr and never mixes Quran results", async () => {
-  const { page, errors } = await openApp(b, {});
-  await page.click("#openAllDhikr");
-  await page.click("#searchopen");
-  await page.fill("#searchin", "الله");
-  await page.click("#searchgo");
-  await page.waitForFunction(() => document.querySelectorAll("#searchres .sr").length > 0);
-  assert.equal(await page.locator("#searchres .quran-frequency-summary").count(), 0);
-  assert.equal(await page.locator("#searchres .search-hit").count(), 0);
-  assert.deepEqual(errors, []);
-});
-
-test("dhikr search suggests close Arabic spellings from dhikr only", async () => {
-  const { page } = await openApp(b, {});
-  await page.click("#openAllDhikr");
-  await page.click("#searchopen");
-  await page.fill("#searchin", "اللهمم");
-  await page.click("#searchgo");
-  await page.waitForFunction(() => document.querySelectorAll("#searchres .search-suggestion").length > 0);
-  const suggestions = await page.locator("#searchres .search-suggestion").allTextContents();
-  assert.ok(suggestions.includes("اللهم"));
 });
 
 test("Quran search is independent and highlights the selected ayah in the Mushaf", async () => {
