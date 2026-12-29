@@ -73,6 +73,7 @@ test("opening a newly added custom dhikr from search opens the matching reader i
   const { page } = await openApp(b, {});
   await page.evaluate(() => { CUSTOM.push({ t: "دعاء خاص لاختبار فتح نتيجة البحث", n: 2 }); });
   await page.click("#openAllDhikr");
+  await page.click("#openAllDhikr");
   await page.click("#searchopen");
   await page.fill("#searchin", "دعاء خاص لاختبار فتح نتيجة البحث");
   await page.waitForTimeout(250);
@@ -98,6 +99,7 @@ test("main navigation places settings last and keeps all adhkar reachable from h
 
 test("home search is isolated to dhikr and never mixes Quran results", async () => {
   const { page, errors } = await openApp(b, {});
+  await page.click("#openAllDhikr");
   await page.click("#searchopen");
   await page.fill("#searchin", "الله");
   await page.click("#searchgo");
@@ -109,6 +111,7 @@ test("home search is isolated to dhikr and never mixes Quran results", async () 
 
 test("dhikr search suggests close Arabic spellings from dhikr only", async () => {
   const { page } = await openApp(b, {});
+  await page.click("#openAllDhikr");
   await page.click("#searchopen");
   await page.fill("#searchin", "اللهمم");
   await page.click("#searchgo");
