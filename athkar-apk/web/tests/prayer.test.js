@@ -82,3 +82,15 @@ test("distance to the Kaaba from Damascus is ~1,389 km (haversine, computed inde
   const { page } = await openApp(b);
   const km = await page.evaluate(() => kaabaKm(33.5138, 36.2765)); assert.ok(Math.abs(km - 1389) <= 10, String(km));
 });
+
+test("adhan playback service has wake-lock permission and a packaged M4A source", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  const manifest = fs.readFileSync(path.resolve(__dirname, "../../app/src/main/AndroidManifest.xml"), "utf8");
+  const service = fs.readFileSync(path.resolve(__dirname, "../../app/src/main/java/com/athkar/app/AdhanService.java"), "utf8");
+  const audio = path.resolve(__dirname, "../../app/src/main/res/raw/adhan.m4a");
+  assert.match(manifest, /android\.permission\.WAKE_LOCK/);
+  assert.match(manifest, /android:name="\.AdhanService"/);
+  assert.match(service, /setWakeMode/);
+  assert.match(service, /MediaPlayer\.create\(this, R\.raw\.adhan\)/);
+  assert.ok(fs.existsSync(audio) && fs.statSync(audio).size > 100000, "adhan recording must be packaged");
+});
