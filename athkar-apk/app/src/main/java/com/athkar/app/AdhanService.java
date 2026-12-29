@@ -8,6 +8,7 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.content.res.AssetFileDescriptor;
 import android.media.AudioAttributes;
 import android.media.MediaPlayer;
 import android.os.Build;
@@ -37,20 +38,38 @@ public class AdhanService extends Service {
         } else {
             startForeground(NOTIFICATION_ID, notification);
         }
+        startPlayback();
+    }
+
+    private void startPlayback() {
         try {
-            player = MediaPlayer.create(this, R.raw.adhan);
-            if (player == null) { stopSelf(); return; }
+            player = new MediaPlayer();
             player.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build());
             player.setWakeMode(getApplicationContext(), android.os.PowerManager.PARTIAL_WAKE_LOCK);
             player.setVolume(1.0f, 1.0f);
+            player.setOnPreparedListener(mp -> {
+                try { mp.start(); }
+                catch (RuntimeException e) {
+                    android.util.Log.e("AdhanService", "Adhan playback start failed", e);
+                    stopSelf();
+                }
+            });
             player.setOnCompletionListener(mp -> stopSelf());
-            player.setOnErrorListener((mp, what, extra) -> { stopSelf(); return true; });
-            player.start();
+            player.setOnErrorListener((mp, what, extra) -> {
+                android.util.Log.e("AdhanService", "Adhan decoder error: " + what + ", " + extra);
+                stopSelf();
+                return true;
+            });
+            try (AssetFileDescriptor afd = getResources().openRawResourceFd(R.raw.adhan)) {
+                if (afd == null) throw new IllegalStateException("Bundled adhan audio is missing");
+                player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+            }
+            player.prepareAsync();
         } catch (Exception e) {
-            android.util.Log.e("AdhanService", "Unable to start adhan playback", e);
+            android.util.Log.e("AdhanService", "Unable to prepare adhan playback", e);
             stopSelf();
         }
     }
@@ -92,7 +111,8 @@ public class AdhanService extends Service {
 
     @Override public void onDestroy() {
         if (player != null) {
-            try { if (player.isPlaying()) player.stop(); } catch (Exception ignored) { }
+            try { player.setOnPreparedListener(null); player.setOnCompletionListener(null); player.setOnErrorListener(null); } catch (Exception ignored) { }
+            try { player.stop(); } catch (Exception ignored) { }
             try { player.release(); } catch (Exception ignored) { }
             player = null;
         }
