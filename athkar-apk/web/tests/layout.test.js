@@ -82,7 +82,7 @@ test("home dhikr search exists only inside all adhkar, and section banners are d
 
 test("after-prayer dhikr is included in the offline time-selection logic", () => {
   const js=fs.readFileSync(path.resolve(__dirname,"../src/js/app.js"),"utf8");
-  assert.match(js,/elapsed >= 20 \\* 60000 && elapsed < 50 \\* 60000/);
+  assert.match(js,/elapsed >= 20 \* 60000 && elapsed < 50 \* 60000/);
   assert.match(js,/return "afterprayer"/);
 });
 
