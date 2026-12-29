@@ -1174,3 +1174,11 @@ html[data-theme="dark"] .qcf4-word{color:#17271f}
 #settings .section-hero{display:none!important}
 #settings .pg{padding-top:18px}
 #home .searchbar{display:none!important}
+
+/* البحث داخل شاشة كل الأذكار فقط، ضمن تدفق الصفحة وليس كنافذة عائمة. */
+#alladhkar #searchov.sov{position:static!important;inset:auto!important;z-index:auto!important;display:block;width:100%;max-width:100%;height:auto;max-height:none;min-height:0;margin:10px 0 16px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:none;overflow:visible;transform:none;backdrop-filter:none}
+#alladhkar #searchov.sov[hidden]{display:none!important}
+#alladhkar #searchov .sov-top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px}
+#alladhkar #searchov .sov-hint{margin:8px 0;font-size:12px}
+.adhan-controls{display:flex;gap:8px;flex-wrap:wrap}
+.adhan-controls .btn{flex:1;min-width:120px}
