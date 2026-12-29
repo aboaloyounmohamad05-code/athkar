@@ -92,6 +92,11 @@
       <span class="go"><svg class="ic" id="nc_go"><use href="#i-left"/></svg></span>
     </button>
 
+    <button class="wide-entry" id="openDailyWird" type="button">
+      <span class="wide-entry-icon"><svg class="ic"><use href="#i-book-open"/></svg></span>
+      <span><b>الورد اليومي</b><small>قرآن كريم وذكر وحديث نبوي في مكان واحد</small></span>
+      <span class="wide-entry-arrow">‹</span>
+    </button>
     <button class="wide-entry" id="openAllDhikr" type="button">
       <span class="wide-entry-icon"><svg class="ic"><use href="#i-star"/></svg></span>
       <span><b>كل الأذكار</b><small>تصفّح الأذكار والأدعية حسب الأقسام</small></span>
@@ -117,21 +122,20 @@
 </section>
 
 <!-- ================= ALL ADHKAR ================= -->
+<section class="screen tabbed" id="dailywird">
+  <div class="pg">
+    <h2 class="pgt settings-title">الورد اليومي</h2>
+    <div class="section-intro">اجعل لك ورداً يومياً يجمع تلاوة القرآن والذكر والحديث النبوي.</div>
+    <button class="qlibrary-card daily-wird-card" id="dailyWirdQuran" type="button"><span class="qlibrary-art"><svg class="ic"><use href="#i-book-open"/></svg></span><span class="qlibrary-card-copy"><b>القرآن الكريم</b><small>تابع تلاوتك من المصحف الشريف</small></span><span class="qlibrary-chevron">‹</span></button>
+    <button class="qlibrary-card daily-wird-card" id="dailyWirdDhikr" type="button"><span class="qlibrary-art"><svg class="ic"><use href="#i-prayer-beads"/></svg></span><span class="qlibrary-card-copy"><b>الذكر</b><small>أذكار اليوم والأدعية المأثورة</small></span><span class="qlibrary-chevron">‹</span></button>
+    <button class="qlibrary-card daily-wird-card" id="dailyWirdHadith" type="button"><span class="qlibrary-art"><svg class="ic"><use href="#i-book-open"/></svg></span><span class="qlibrary-card-copy"><b>الحديث النبوي</b><small>من صحيح البخاري وصحيح مسلم</small></span><span class="qlibrary-chevron">‹</span></button>
+  </div>
+</section>
+
 <section class="screen tabbed" id="alladhkar">
   <div class="pg">
-    <div class="section-hero section-hero-adhkar"><div><h2>كل الأذكار</h2><p>الأذكار اليومية والأدعية حسب المناسبة</p></div><svg class="section-hero-icon"><use href="#i-book-open"/></svg></div>
+    <h2 class="pgt settings-title">كل الأذكار</h2>
     <div class="section-intro">اختر القسم الذي تريد قراءته، وتابع وردك من حيث توقفت.</div>
-    <button class="searchbar" id="searchopen" type="button" aria-label="بحث في الأذكار"><svg class="ic"><use href="#i-search"/></svg><span>ابحث في الأذكار والأدعية</span></button>
-    <div id="searchov" class="sov" role="dialog" aria-label="البحث في الأذكار فقط" hidden>
-  <div class="sov-top">
-    <svg class="ic"><use href="#i-search"/></svg>
-    <input id="searchin" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث في الأذكار والأدعية فقط…">
-    <button id="searchgo" class="search-go" type="button"><svg class="ic"><use href="#i-search"/></svg><span>بحث</span></button>
-    <button id="searchx" type="button" aria-label="إغلاق">إغلاق</button>
-  </div>
-  <div class="sov-hint" id="searchhint">هذا البحث مخصص للأذكار والأدعية فقط. القرآن والسنة لكل منهما بحث مستقل داخل قسمه.</div>
-  <div class="sov-list" id="searchres"></div>
-</div>
     <button class="wide-entry tasbih-entry" id="tasbihEntry" type="button"><span class="wide-entry-icon"><svg class="ic"><use href="#i-prayer-beads"/></svg></span><span><b>السبحة الإلكترونية</b><small>تسبيح مع عدّاد وتراجع وحفظ التقدم</small></span><span class="wide-entry-arrow">‹</span></button>
     <section class="home-block" aria-labelledby="dailySectionsTitle">
       <div class="block-heading"><div><span class="block-eyebrow">الأقسام الرئيسية</span><h2 id="dailySectionsTitle">الأذكار اليومية</h2></div></div>
