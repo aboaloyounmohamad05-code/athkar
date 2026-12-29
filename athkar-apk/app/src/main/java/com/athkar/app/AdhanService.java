@@ -24,6 +24,10 @@ public class AdhanService extends Service {
         else context.startService(intent);
     }
 
+    public static void stop(Context context) {
+        context.stopService(new Intent(context, AdhanService.class));
+    }
+
     @Override public void onCreate() {
         super.onCreate();
         createChannel();
