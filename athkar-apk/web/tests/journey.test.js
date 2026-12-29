@@ -67,9 +67,11 @@ test("daily wird opens dedicated Quran, dhikr and hadith destinations", async ()
   await page.click("#dailyWirdQuran");
   assert.equal(await page.locator("#quran").isVisible(), true);
   assert.equal(await page.locator("#quranSurahView").isVisible(), true);
+  await page.click("#tab_home");
   await page.click("#openDailyWird");
   await page.click("#dailyWirdDhikr");
   assert.equal(await page.locator("#alladhkar").isVisible(), true);
+  await page.click("#tab_home");
   await page.click("#openDailyWird");
   await page.click("#dailyWirdHadith");
   assert.equal(await page.locator("#quran").isVisible(), true);
