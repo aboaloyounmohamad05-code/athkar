@@ -22,6 +22,14 @@ public class Prayers {
         return c.getSharedPreferences("prayers", Context.MODE_PRIVATE);
     }
 
+    static void setAdhanEnabled(Context c, boolean enabled) {
+        sp(c).edit().putBoolean("adhan_enabled", enabled).apply();
+    }
+
+    static boolean isAdhanEnabled(Context c) {
+        return sp(c).getBoolean("adhan_enabled", false);
+    }
+
     static void setEvents(Context c, String json) {
         sp(c).edit().putString("events", json == null ? "[]" : json).apply();
         scheduleNext(c);
