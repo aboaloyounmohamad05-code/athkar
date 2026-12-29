@@ -79,10 +79,7 @@ jobs:
           APK="app/build/outputs/apk/debug/app-debug.apk"
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           test -s "$APK"
-          # Re-sign explicitly with both legacy V1 (JAR) and modern V2 schemes.
-          # Some package installers reject APKs signed only with V2.
           DEBUG_KEYSTORE="$RUNNER_TEMP/athkar-debug.keystore"
-          # GitHub-hosted runners are ephemeral; do not assume AGP's user keystore exists.
           keytool -genkeypair -noprompt \
             -keystore "$DEBUG_KEYSTORE" \
             -storepass android \
@@ -109,6 +106,8 @@ jobs:
           "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
       - name: Install and launch APK on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 34
           arch: x86_64
