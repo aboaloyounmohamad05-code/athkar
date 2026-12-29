@@ -10,7 +10,7 @@ test.after(async () => { await b.close(); });
 test("home is compact and orders prayer before the time-appropriate dhikr", async () => {
   const { page, errors } = await openApp(b, {});
   const order = await page.evaluate(() => {
-    const ids = ["nextp", "nowcard", "searchopen", "openAllDhikr"];
+    const ids = ["nextp", "nowcard", "openAllDhikr"];
     return ids.map(id => [...document.querySelector("#home .hbody").children].findIndex(x => x.id === id));
   });
   assert.ok(order.every(x => x >= 0));
@@ -72,6 +72,7 @@ test("search index includes current favourites and custom dhikr", async () => {
 test("opening a newly added custom dhikr from search opens the matching reader item", async () => {
   const { page } = await openApp(b, {});
   await page.evaluate(() => { CUSTOM.push({ t: "دعاء خاص لاختبار فتح نتيجة البحث", n: 2 }); });
+  await page.click("#openAllDhikr");
   await page.click("#searchopen");
   await page.fill("#searchin", "دعاء خاص لاختبار فتح نتيجة البحث");
   await page.waitForTimeout(250);
