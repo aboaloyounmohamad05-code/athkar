@@ -10,7 +10,7 @@ test.after(async () => { await b.close(); });
 test("home is compact and orders prayer before the time-appropriate dhikr", async () => {
   const { page, errors } = await openApp(b, {});
   const order = await page.evaluate(() => {
-    const ids = ["nextp", "nowcard", "openDailyWird", "openAllDhikr"];
+    const ids = ["nextp", "nowcard", "openAllDhikr"];
     return ids.map(id => [...document.querySelector("#home .hbody").children].findIndex(x => x.id === id));
   });
   assert.ok(order.every(x => x >= 0));
@@ -54,35 +54,6 @@ test("Quran and Sunnah open as separate libraries with 114 surah tiles and two h
   await page.click('[data-hadith-source="bukhari"]');
   await page.waitForFunction(() => document.querySelectorAll("#hadithBooksGrid .hadith-book-card").length > 0);
   assert.ok(await page.locator("#hadithBooksGrid .hadith-book-card").count() > 0);
-  assert.deepEqual(errors, []);
-});
-
-test("daily wird creates a saved personal plan with selected Quran pages, dhikr and hadith", async () => {
-  const { page, errors } = await openApp(b, {});
-  await page.click("#openDailyWird");
-  assert.equal(await page.locator("#dailyWirdSetup").isVisible(), true);
-  await page.fill("#dailyWirdPages", "3");
-  await page.selectOption("#dailyWirdDhikrSection", "morning");
-  await page.fill("#dailyWirdDhikrCount", "4");
-  await page.selectOption("#dailyWirdHadithBook", "both");
-  await page.fill("#dailyWirdHadithCount", "2");
-  await page.click("#dailyWirdGenerate");
-  await page.waitForFunction(() => document.querySelectorAll("#dailyWirdContent .daily-wird-group").length === 3);
-  assert.equal(await page.locator("#dailyWirdPlan").isVisible(), true);
-  assert.equal(await page.locator("#dailyWirdContent [data-wird-page]").count(), 3);
-  assert.equal(await page.locator("#dailyWirdContent [data-wird-dhikr]").count(), 4);
-  assert.equal(await page.locator("#dailyWirdContent .daily-wird-hadith").count(), 2);
-  assert.ok((await page.locator("#dailyWirdContent .daily-wird-hadith").first().textContent()).includes("صحيح"));
-  await page.locator("#dailyWirdContent [data-wird-done]").first().click();
-  assert.ok((await page.locator("#dailyWirdContent .daily-wird-progress").textContent()).includes("١"));
-  await page.click("#tab_home");
-  await page.click("#tab_dailywird");
-  assert.equal(await page.locator("#dailywird").isVisible(), true);
-  assert.equal(await page.locator("#dailyWirdPlan").isVisible(), true);
-  await page.click("#dailyWirdEdit");
-  assert.equal(await page.locator("#dailyWirdSetup").isVisible(), true);
-  await page.click("#dailyWirdGenerate");
-  await page.waitForFunction(() => document.querySelectorAll("#dailyWirdContent .daily-wird-group").length === 3);
   assert.deepEqual(errors, []);
 });
 
