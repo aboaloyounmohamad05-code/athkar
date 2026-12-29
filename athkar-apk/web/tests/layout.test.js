@@ -35,6 +35,7 @@ for (const [w, h] of VP) {
 for (const [w, h] of VP) {
   test(`search overlay at ${w}x${h}: controls remain inside the dialog without overlap`, async () => {
     const p = await page(w, h);
+    await p.click("#openAllDhikr");
     await p.click("#searchopen");
     const m = await p.evaluate(() => {
       const root = document.querySelector("#searchov").getBoundingClientRect();
@@ -63,15 +64,26 @@ test("home hero places mosque image left and greeting right", async () => {
   await p.context().close();
 });
 
-test("all primary sections have a photographic header", async () => {
+test("home dhikr search exists only inside all adhkar, and section banners are distinct", async () => {
   const p = await page(390, 844);
-  const ids=["prayer","timedhikr","alladhkar","stats","quran","tasbih","settings"];
-  const m=await p.evaluate(ids=>ids.map(id=>{
+  assert.equal(await p.locator("#home #searchopen").count(),0);
+  await p.click("#openAllDhikr");
+  assert.equal(await p.locator("#alladhkar #searchopen").count(),1);
+  const ids=["prayer","timedhikr","alladhkar","stats","quran","tasbih"];
+  const backgrounds=await p.evaluate(ids=>ids.map(id=>{
     const h=document.querySelector("#"+id+" .section-hero");
-    return {id,exists:!!h,image:h?getComputedStyle(h,"::before").backgroundImage:""};
+    return {id,exists:!!h,bg:h?getComputedStyle(h).backgroundColor:""};
   }),ids);
-  for(const x of m){assert.ok(x.exists,`missing header in ${x.id}`);assert.match(x.image,/MasjidNabawi\.jpg/,`missing bundled image in ${x.id}`);}
+  for(const x of backgrounds) assert.ok(x.exists,`missing header in ${x.id}`);
+  assert.equal(new Set(backgrounds.map(x=>x.bg)).size,ids.length,"each section needs its own background treatment");
+  assert.equal(await p.locator("#settings .section-hero").count(),0,"settings should not keep the large section banner");
   await p.context().close();
+});
+
+test("after-prayer dhikr is included in the offline time-selection logic", () => {
+  const js=fs.readFileSync(path.resolve(__dirname,"../src/js/app.js"),"utf8");
+  assert.match(js,/elapsed >= 20 \\* 60000 && elapsed < 50 \\* 60000/);
+  assert.match(js,/return "afterprayer"/);
 });
 
 test("Quran verse and hadith sharing actions include source references", () => {
