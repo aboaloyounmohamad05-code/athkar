@@ -100,7 +100,7 @@ function fracOf(m){
 }
 
 /* ---------- التنقّل بين الشاشات ---------- */
-const screens = {home: $("home"), dailywird: $("dailywird"), timedhikr: $("timedhikr"), alladhkar: $("alladhkar"), quran: $("quran"), stats: $("stats"), reader: $("reader"), finish: $("finish"), settings: $("settings"), tasbih: $("tasbih"), custom: $("customscr"), prayer: $("prayer")};
+const screens = {home: $("home"), timedhikr: $("timedhikr"), alladhkar: $("alladhkar"), quran: $("quran"), stats: $("stats"), reader: $("reader"), finish: $("finish"), settings: $("settings"), tasbih: $("tasbih"), custom: $("customscr"), prayer: $("prayer")};
 let mode = "morning", idx = 0, counts = [];
 const hourNow = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
 const timeMode = () => { const h = hourNow(); return (h >= 4.5 && h < 15.5) ? "morning" : "evening"; };
@@ -122,13 +122,12 @@ const suggestMode = () => {
 
 function show(name){
   for(const k in screens) screens[k].classList.toggle("on", k === name);
-  const tabbed = ["home","dailywird","timedhikr","alladhkar","quran","stats","settings","tasbih","prayer"].includes(name);
+  const tabbed = ["home","timedhikr","alladhkar","quran","stats","settings","tasbih","prayer"].includes(name);
   document.body.classList.toggle("has-tabs", tabbed);
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.to === name));
   if(name === "home"){ document.body.dataset.mode = timeMode(); refreshDyn(); refreshHome(); }
   if(name === "timedhikr"){ refreshHome(); renderTimeDhikr(); }
   if(name === "alladhkar"){ refreshDyn(); renderCats(); refreshHome(); }
-  if(name === "dailywird") renderDailyWird();
   if(name === "quran") initQuran();
   if(name === "tasbih") renderTasbih();
   if(name !== "prayer") stopCompass();
@@ -218,66 +217,6 @@ function renderCats(){
 function go(m){ buzz(10); if(m === "custom"){ openCustom(); return; } start(m); }
 document.querySelectorAll("#rings [data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
 $("openAllDhikr").addEventListener("click", () => { buzz(8); show("alladhkar"); });
-$("openDailyWird").addEventListener("click",()=>{buzz(8);show("dailywird");});
-const DAILY_WIRD_CONFIG="daily_wird_config_v1", DAILY_WIRD_PROGRESS="daily_wird_progress_v1";
-function dailyWirdConfig(){return store.get(DAILY_WIRD_CONFIG,null);}
-function dailyWirdProgress(){
-  const saved=store.get(DAILY_WIRD_PROGRESS,{});
-  if(!saved||saved.date!==dkey())return {date:dkey(),done:{}};
-  // Keep the progress container shape consistent when reading and writing.
-  // Older builds stored both item flags and a nested "done" object.
-  const done=saved.done&&typeof saved.done==="object"?saved.done:Object.fromEntries(Object.entries(saved).filter(([k,v])=>k!=="date"&&typeof v==="boolean"));
-  return {date:dkey(),done};
-}
-function dailyWirdMark(id){
-  const progress=dailyWirdProgress();
-  progress.done[id]=!progress.done[id];
-  store.set(DAILY_WIRD_PROGRESS,progress);
-  renderDailyWird();
-}
-function dailyWirdClamp(id,min,max,fallback){const n=Number($(id).value);return Number.isFinite(n)?Math.max(min,Math.min(max,Math.floor(n))):fallback;}
-function dailyWirdOrdinal(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,1))/86400000);}
-function dailyWirdEsc(s){return qEsc(String(s??""));}
-function renderDailyWird(){
-  const cfg=dailyWirdConfig(),setup=$("dailyWirdSetup"),plan=$("dailyWirdPlan");
-  if(!cfg){setup.hidden=false;plan.hidden=true;return;}
-  $("dailyWirdPages").value=cfg.pages;$("dailyWirdDhikrSection").value=cfg.dhikrSection;
-  $("dailyWirdDhikrCount").value=cfg.dhikrCount;$("dailyWirdHadithBook").value=cfg.hadithBook;
-  $("dailyWirdHadithCount").value=cfg.hadithCount;
-  setup.hidden=true;plan.hidden=false;
-  $("dailyWirdDate").textContent=new Intl.DateTimeFormat("ar",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
-  $("dailyWirdSummary").textContent=cfg.pages+" صفحات قرآن · "+cfg.dhikrCount+" أذكار · "+cfg.hadithCount+" أحاديث";
-  $("dailyWirdContent").innerHTML='<div class="daily-wird-loading">جارٍ إعداد وردك من المحتوى المحفوظ داخل التطبيق…</div>';
-  Promise.all([loadQuran(),loadHadith()]).then(()=>{
-    const progress=dailyWirdProgress(),done=progress.done||{},ordinal=dailyWirdOrdinal();
-    const firstPage=Math.max(1,Math.min(604,Number(store.get("quran_last_page",1))||1));
-    const pages=Array.from({length:cfg.pages},(_,i)=>((firstPage+i-1)%604)+1);
-    const section=DATA[cfg.dhikrSection],items=section&&section.items||[];
-    const dhikrCount=Math.min(cfg.dhikrCount,items.length);
-    const dhikrStart=items.length?ordinal%items.length:0;
-    const dhikr=Array.from({length:dhikrCount},(_,i)=>({index:(dhikrStart+i)%items.length,item:items[(dhikrStart+i)%items.length]}));
-    let books=cfg.hadithBook==="both"?["bukhari","muslim"]:[cfg.hadithBook];
-    let hadithPool=books.flatMap(book=>(hData[book]?.hadiths||[]).filter(h=>String(h.text||h.arabic||h.hadith||"").trim()).map(h=>({book,h})));
-    const hStart=hadithPool.length?(ordinal*cfg.hadithCount)%hadithPool.length:0;
-    const hadiths=Array.from({length:Math.min(cfg.hadithCount,hadithPool.length)},(_,i)=>hadithPool[(hStart+i)%hadithPool.length]);
-    const qHtml=pages.map(p=>{const id="q:"+p;return '<article class="daily-wird-item"><div><b>صفحة '+AR(p)+' من المصحف</b><small>تابع تلاوتك بالرسم العثماني</small></div><div class="daily-wird-actions"><button type="button" class="btn primary" data-wird-page="'+p+'">افتح الصفحة</button><button type="button" class="wird-done '+(done[id]?"is-done":"")+'" data-wird-done="'+id+'">'+(done[id]?"تمت القراءة ✓":"تم الإنجاز")+'</button></div></article>';}).join("");
-    const dHtml=dhikr.map(({index,item})=>{const id="d:"+cfg.dhikrSection+":"+index;return '<article class="daily-wird-item"><div><b>'+dailyWirdEsc(item.tag||"ذكر")+'</b><small>التكرار: '+AR(item.n||1)+' · '+dailyWirdEsc(item.t)+'</small></div><div class="daily-wird-actions"><button type="button" class="btn primary" data-wird-dhikr="'+index+'" data-wird-mode="'+cfg.dhikrSection+'">اقرأ الذكر</button><button type="button" class="wird-done '+(done[id]?"is-done":"")+'" data-wird-done="'+id+'">'+(done[id]?"تم ✓":"تم الإنجاز")+'</button></div></article>';}).join("");
-    const hHtml=hadiths.map(({book,h})=>{const num=h.arabicnumber??h.hadithnumber??"—",id="h:"+book+":"+num,txt=h.text||h.arabic||h.hadith||"";return '<article class="daily-wird-item daily-wird-hadith"><div><b>'+(book==="bukhari"?"صحيح البخاري":"صحيح مسلم")+' · الحديث '+AR(num)+'</b><p>'+dailyWirdEsc(txt)+'</p></div><button type="button" class="wird-done '+(done[id]?"is-done":"")+'" data-wird-done="'+id+'">'+(done[id]?"تمت القراءة ✓":"تم الإنجاز")+'</button></article>';}).join("");
-    const total=pages.length+dhikr.length+hadiths.length,completed=Object.values(done).filter(Boolean).length;
-    $("dailyWirdContent").innerHTML='<div class="daily-wird-progress"><b>إنجاز ورد اليوم</b><span>'+AR(Math.min(completed,total))+' / '+AR(total)+'</span><div class="daily-wird-progress-track"><i style="width:'+(total?Math.min(100,completed/total*100):0)+'%"></i></div></div><section class="daily-wird-group"><h3>القرآن الكريم</h3>'+qHtml+'</section><section class="daily-wird-group"><h3>الأذكار · '+dailyWirdEsc(section.title)+'</h3>'+dHtml+'</section><section class="daily-wird-group"><h3>الحديث النبوي</h3>'+hHtml+'</section>';
-  }).catch(error=>{console.error("Daily wird generation failed",error);$("dailyWirdContent").innerHTML='<div class="empty">تعذر تجهيز الورد حالياً. تحقق من ملفات القرآن والحديث المضمّنة ثم أعد المحاولة.</div>';});
-}
-$("dailyWirdGenerate").addEventListener("click",()=>{
-  const cfg={pages:dailyWirdClamp("dailyWirdPages",1,10,2),dhikrSection:$("dailyWirdDhikrSection").value,dhikrCount:dailyWirdClamp("dailyWirdDhikrCount",1,10,3),hadithBook:$("dailyWirdHadithBook").value,hadithCount:dailyWirdClamp("dailyWirdHadithCount",1,3,1)};
-  store.set(DAILY_WIRD_CONFIG,cfg);store.set(DAILY_WIRD_PROGRESS,{date:dkey(),done:{}});renderDailyWird();buzz(10);
-});
-$("dailyWirdEdit").addEventListener("click",()=>{$("dailyWirdPlan").hidden=true;$("dailyWirdSetup").hidden=false;});
-$("dailyWirdContent").addEventListener("click",async e=>{
-  const done=e.target.closest("[data-wird-done]");if(done){dailyWirdMark(done.dataset.wirdDone);return;}
-  const dhikr=e.target.closest("[data-wird-dhikr]");if(dhikr){start(dhikr.dataset.wirdMode,false,Number(dhikr.dataset.wirdDhikr));return;}
-  const page=e.target.closest("[data-wird-page]");if(page){const target=Number(page.dataset.wirdPage);show("quran");await loadQuran();setQuranView("quranReaderView");qPage=target;renderMushafPage(target);return;}
-});
-
 
 function renderTimeDhikr(){
   const m=suggestMode(),p=loadProg(m),done=doneToday(m)&&!p;
