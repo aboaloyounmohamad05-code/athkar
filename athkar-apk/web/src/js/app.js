@@ -121,7 +121,6 @@ const suggestMode = () => {
 };
 
 function show(name){
-  closeSearch();
   for(const k in screens) screens[k].classList.toggle("on", k === name);
   const tabbed = ["home","dailywird","timedhikr","alladhkar","quran","stats","settings","tasbih","prayer"].includes(name);
   document.body.classList.toggle("has-tabs", tabbed);
