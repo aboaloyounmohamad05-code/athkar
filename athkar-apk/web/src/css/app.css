@@ -1177,3 +1177,14 @@ html[data-theme="dark"] .qcf4-word{color:#17271f}
 
 #alladhkar .section-hero{display:none!important}
 #alladhkar .pg{padding-top:18px}
+
+
+/* Keep the tasbih controls clear of the compact five-item bottom navigation. */
+@media(max-height:680px) and (max-width:390px){
+  #tasbih .pg{gap:7px!important}
+  #tasbih .tsmain{padding:0!important;margin:0 auto!important}
+  #tasbih .statrow>div{padding:5px 3px!important}
+  #tasbih .statrow b{font-size:24px!important;line-height:1.05!important}
+  #tasbih .statrow span{font-size:11px!important}
+  #tasbih .srow2{margin-top:4px!important}
+}
