@@ -5,6 +5,7 @@ let b; test.before(async () => { b = await launch(); }); test.after(async () => 
 
 test("legacy standalone dhikr search has been removed from the interface", async () => {
   const { page, errors } = await openApp(b, {});
+  await page.click("#openAllDhikr");
   for (const id of ["searchopen","searchov","searchin","searchgo","searchx","searchres","searchhint"]) {
     assert.equal(await page.locator("#"+id).count(), 0, id+" should not exist");
   }
