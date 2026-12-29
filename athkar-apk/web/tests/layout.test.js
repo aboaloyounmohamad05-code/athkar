@@ -94,3 +94,10 @@ test("Quran verse and hadith sharing actions include source references", () => {
   assert.match(html,/صحيح البخاري/);
   assert.match(html,/صحيح مسلم/);
 });
+
+test("Quran and hadith share controls open the image-capable share sheet", () => {
+  const js=fs.readFileSync(path.resolve(__dirname,"../src/js/app.js"),"utf8");
+  assert.match(js,/if\(s&&a\)openShare\(\{tag:"القرآن الكريم"/);
+  assert.match(js,/if\(body\)openShare\(\{tag:/);
+  assert.match(js,/AthkarApp\.shareImage\(url\.split/);
+});
