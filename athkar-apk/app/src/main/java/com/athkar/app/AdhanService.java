@@ -45,10 +45,12 @@ public class AdhanService extends Service {
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build());
             player.setWakeMode(getApplicationContext(), android.os.PowerManager.PARTIAL_WAKE_LOCK);
+            player.setVolume(1.0f, 1.0f);
             player.setOnCompletionListener(mp -> stopSelf());
             player.setOnErrorListener((mp, what, extra) -> { stopSelf(); return true; });
             player.start();
         } catch (Exception e) {
+            android.util.Log.e("AdhanService", "Unable to start adhan playback", e);
             stopSelf();
         }
     }
