@@ -115,6 +115,21 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setAdhanEnabled(boolean enabled) {
+            Prayers.setAdhanEnabled(MainActivity.this, enabled);
+        }
+
+        @JavascriptInterface
+        public void playAdhanTest() {
+            try { AdhanService.start(MainActivity.this); } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public void stopAdhan() {
+            try { AdhanService.stop(MainActivity.this); } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
         public void setPrayerAlarms(String json) {
             try { Prayers.setEvents(MainActivity.this, json); } catch (Exception ignored) { }
         }
