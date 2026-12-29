@@ -107,8 +107,8 @@
 
 <!-- ================= TIME-APPROPRIATE DHIKR ================= -->
 <section class="screen tabbed" id="timedhikr">
-  <div class="pg">
-    <div class="section-hero section-hero-time"><div><h2>الوقت المناسب للذكر</h2><p>ورد يناسب وقتك الحالي</p></div><svg class="section-hero-icon"><use href="#i-clock"/></svg></div>
+  <div class="pg"><h2 class="pgt settings-title">الوقت المناسب للذكر</h2><div class="section-intro">ورد يناسب وقتك الحالي</div>
+    
     <div class="panel time-suggestion">
       <div class="time-suggestion-icon" id="timeIcon"><svg class="ic"><use href="#i-sunrise"/></svg></div>
       <span class="time-tag" id="timeTag">الورد المناسب حسب الوقت</span>
@@ -125,10 +125,39 @@
 <section class="screen tabbed" id="dailywird">
   <div class="pg">
     <h2 class="pgt settings-title">الورد اليومي</h2>
-    <div class="section-intro">اجعل لك ورداً يومياً يجمع تلاوة القرآن والذكر والحديث النبوي.</div>
-    <button class="qlibrary-card daily-wird-card" id="dailyWirdQuran" type="button"><span class="qlibrary-art"><svg class="ic"><use href="#i-book-open"/></svg></span><span class="qlibrary-card-copy"><b>القرآن الكريم</b><small>تابع تلاوتك من المصحف الشريف</small></span><span class="qlibrary-chevron">‹</span></button>
-    <button class="qlibrary-card daily-wird-card" id="dailyWirdDhikr" type="button"><span class="qlibrary-art"><svg class="ic"><use href="#i-prayer-beads"/></svg></span><span class="qlibrary-card-copy"><b>الذكر</b><small>أذكار اليوم والأدعية المأثورة</small></span><span class="qlibrary-chevron">‹</span></button>
-    <button class="qlibrary-card daily-wird-card" id="dailyWirdHadith" type="button"><span class="qlibrary-art"><svg class="ic"><use href="#i-book-open"/></svg></span><span class="qlibrary-card-copy"><b>الحديث النبوي</b><small>من صحيح البخاري وصحيح مسلم</small></span><span class="qlibrary-chevron">‹</span></button>
+    <div class="section-intro">حدّد ما يناسب وقتك، وسنرتّب لك ورداً يومياً متوازناً من المصحف والأذكار والأحاديث الصحيحة.</div>
+    <div class="panel daily-wird-setup" id="dailyWirdSetup">
+      <h3>تخصيص وردك</h3>
+      <div class="snote">اختر مقداراً تستطيع المحافظة عليه يومياً. يمكنك تعديل اختياراتك لاحقاً.</div>
+      <label class="daily-wird-field">صفحات القرآن يومياً
+        <input id="dailyWirdPages" type="number" min="1" max="10" value="2" inputmode="numeric">
+      </label>
+      <label class="daily-wird-field">قسم الأذكار
+        <select id="dailyWirdDhikrSection">
+          <option value="morning">أذكار الصباح</option><option value="evening">أذكار المساء</option>
+          <option value="afterprayer">أذكار بعد الصلاة</option><option value="sleep">أذكار النوم</option><option value="wake">أذكار الاستيقاظ</option>
+        </select>
+      </label>
+      <label class="daily-wird-field">عدد الأذكار في الورد
+        <input id="dailyWirdDhikrCount" type="number" min="1" max="10" value="3" inputmode="numeric">
+      </label>
+      <label class="daily-wird-field">مصدر الحديث
+        <select id="dailyWirdHadithBook">
+          <option value="both">البخاري ومسلم</option><option value="bukhari">صحيح البخاري</option><option value="muslim">صحيح مسلم</option>
+        </select>
+      </label>
+      <label class="daily-wird-field">عدد الأحاديث يومياً
+        <input id="dailyWirdHadithCount" type="number" min="1" max="3" value="1" inputmode="numeric">
+      </label>
+      <button class="btn primary" id="dailyWirdGenerate" type="button">أنشئ وردي اليومي</button>
+    </div>
+    <div id="dailyWirdPlan" hidden>
+      <div class="daily-wird-plan-head panel">
+        <div><span class="block-eyebrow">وردك المحفوظ</span><h3 id="dailyWirdDate">ورد اليوم</h3><p id="dailyWirdSummary" class="snote"></p></div>
+        <button class="btn" id="dailyWirdEdit" type="button">تعديل الورد</button>
+      </div>
+      <div id="dailyWirdContent"></div>
+    </div>
   </div>
 </section>
 
@@ -150,8 +179,8 @@
 
 <!-- ================= STATS ================= -->
 <section class="screen tabbed" id="stats">
-  <div class="pg">
-    <div class="section-hero section-hero-calendar"><div><h2 class="pgt">التقويم</h2><p>تابع أيامك بالتاريخين الهجري والميلادي</p></div><svg class="section-hero-icon"><use href="#i-daily"/></svg></div>
+  <div class="pg"><h2 class="pgt settings-title">التقويم</h2><div class="section-intro">تابع أيامك بالتاريخين الهجري والميلادي</div>
+    
     <div class="calendar-dual panel"><div><small>التاريخ الهجري</small><b id="hijriToday">—</b></div><div><small>التاريخ الميلادي</small><b id="gregToday">—</b></div></div>
     <div class="bigstreak">
       <svg class="ic fl"><use href="#i-flame"/></svg>
@@ -218,8 +247,8 @@
 
 <!-- ================= PRAYER ================= -->
 <section class="screen tabbed" id="prayer">
-  <div class="section-hero section-hero-prayer"><div><h2>الصلاة</h2><p>مواقيت الصلاة والقبلة والتنبيهات</p></div><svg class="section-hero-icon"><use href="#i-mosque"/></svg></div>
-  <div class="pg">
+  
+  <div class="pg"><h2 class="pgt settings-title">الصلاة</h2><div class="section-intro">مواقيت الصلاة والقبلة والتنبيهات</div>
     <div class="panel pnext">
       <div class="pn-l">الصلاة القادمة</div>
       <div class="pn-n gold" id="pn_name"></div>
@@ -262,8 +291,8 @@
 
 <!-- ================= QURAN AND SUNNAH LIBRARY ================= -->
 <section class="screen tabbed" id="quran">
-  <div class="pg qlibrary">
-    <div class="qlibrary-head section-hero section-hero-quran"><div><h2>القرآن والسنة النبوية</h2><p>مكتبة قرآنية وحديثية متكاملة، تعمل دون إنترنت.</p></div><svg class="section-hero-icon"><use href="#i-book-open"/></svg></div>
+  <div class="pg qlibrary"><h2 class="pgt settings-title">القرآن والسنة النبوية</h2><div class="section-intro">مكتبة قرآنية وحديثية متكاملة، تعمل دون إنترنت.</div>
+    
 
     <div id="quranHome" class="qlibrary-view">
       <button class="qlibrary-card quran-main-card" id="openQuranLibrary" type="button">
@@ -316,8 +345,8 @@
 
 <!-- ================= TASBIH ================= -->
 <section class="screen tabbed" id="tasbih">
-  <div class="pg">
-    <div class="section-hero section-hero-tasbih"><div><h2>السبحة</h2><p>تسبيحك ووردك في مكان واحد</p></div><svg class="section-hero-icon"><use href="#i-prayer-beads"/></svg></div>
+  <div class="pg"><h2 class="pgt settings-title">السبحة</h2><div class="section-intro">تسبيحك ووردك في مكان واحد</div>
+    
     <div class="chips wrap" id="tsd"></div>
     <div class="tsmain">
       <button class="tsbtn" id="tsbtn" aria-label="سبّح">
