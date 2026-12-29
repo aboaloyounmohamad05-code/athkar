@@ -1224,11 +1224,11 @@ html[data-theme="dark"] .qcf4-word{color:#17271f}
   #tasbih .pg{gap:6px!important}
   #tasbih .section-intro{display:none!important}
   #tasbih .tsd{gap:5px!important}
-  #tasbih #tsd button,#tasbih #tst button{min-height:36px!important;padding:5px 8px!important;font-size:12px!important}
+  #tasbih #tsd button,#tasbih #tst button{min-height:44px!important;padding:6px 8px!important;font-size:12px!important}
   #tasbih .tsmain{margin:0 auto!important;padding:0!important}
-  #tasbih .tsbtn{width:170px!important;height:170px!important;min-width:170px!important;min-height:170px!important;max-width:170px!important;max-height:170px!important}
+  #tasbih .tsbtn{width:200px!important;height:200px!important;min-width:200px!important;min-height:200px!important;max-width:200px!important;max-height:200px!important}
   #tasbih .srow2{margin-top:0!important;gap:7px!important}
-  #tasbih .srow2 .btn{min-height:44px!important;padding:7px 8px!important}
+  #tasbih .srow2 .btn{min-height:44px!important;height:44px!important;padding:7px 8px!important}
   #tasbih .statrow{gap:6px!important}
   #tasbih .statrow>div{padding:6px 3px!important}
   #tasbih .statrow b{font-size:23px!important}
