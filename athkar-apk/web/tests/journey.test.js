@@ -73,7 +73,6 @@ test("opening a newly added custom dhikr from search opens the matching reader i
   const { page } = await openApp(b, {});
   await page.evaluate(() => { CUSTOM.push({ t: "دعاء خاص لاختبار فتح نتيجة البحث", n: 2 }); });
   await page.click("#openAllDhikr");
-  await page.click("#openAllDhikr");
   await page.click("#searchopen");
   await page.fill("#searchin", "دعاء خاص لاختبار فتح نتيجة البحث");
   await page.waitForTimeout(250);
