@@ -1085,3 +1085,76 @@ html[data-theme="dark"] .qcf4-word{color:#17271f}
  .hero.identity-hero .greet{font-size:18px!important}
  .hero.identity-hero .hdate{font-size:11px!important}
 }
+
+
+/* ===== UX repair: search overlay, selected tabs and section headers ===== */
+#searchov.sov{box-sizing:border-box;width:min(100%,720px);max-width:100%;padding:clamp(12px,3vw,20px);overflow-x:hidden}
+#searchov.sov *{box-sizing:border-box}
+#searchov .sov-top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;width:100%;min-width:0}
+#searchov .sov-top>svg.ic{display:none}
+#searchov .sov-top #searchin{display:block;width:100%;min-width:0;max-width:100%;height:52px;margin:0;padding:0 14px;border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px}
+#searchov .sov-top #searchin:focus{outline:2px solid var(--gold-hi);outline-offset:1px}
+#searchov .sov-top .search-go{width:auto;min-width:76px;height:48px;min-height:48px;padding:0 14px;white-space:nowrap}
+#searchov .sov-top .search-go .ic{display:block;width:18px!important;height:18px!important;max-width:18px;flex:0 0 18px}
+#searchov .sov-top #searchx{height:44px;min-width:54px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;white-space:nowrap}
+#searchov .sov-hint{margin:14px 0 10px;line-height:1.8;text-align:right;overflow-wrap:anywhere}
+#searchov .sov-list{width:100%;min-width:0;overflow-x:hidden}
+.tabbar .tab{color:var(--ink);opacity:1}
+.tabbar .tab.on{color:#173c30!important;background:linear-gradient(180deg,#f7e7b5 0%,#d8b46a 100%)!important;box-shadow:0 3px 10px rgba(18,48,37,.2);opacity:1}
+.tabbar .tab.on svg{color:#173c30!important;opacity:1}
+.tabbar .tab:not(.on){background:transparent!important;color:var(--ink)!important}
+.tabbar .tab:not(.on) svg{color:var(--ink)!important;opacity:.9}
+.tabbar{isolation:isolate}
+.section-hero{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:148px;margin:0 0 14px;padding:20px 18px;border-radius:0 0 22px 22px;overflow:hidden;background:#0b3025;color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.14)}
+.section-hero:before{content:"";position:absolute;inset:0;z-index:-2;background-image:linear-gradient(90deg,rgba(4,28,21,.88),rgba(4,28,21,.18)),url("images/MasjidNabawi.jpg");background-size:cover;background-position:center 48%}
+.section-hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(9,51,39,.82),rgba(9,51,39,.06) 78%);pointer-events:none}
+.section-hero h2{margin:0;color:#fff!important;font-size:clamp(25px,6vw,34px);font-weight:900;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+.section-hero p{margin:5px 0 0;color:#f1dfb5;font-size:13px}
+#prayer .section-hero:before{background-position:center 45%}
+#quran .qlibrary-head.section-hero{min-height:148px}
+#quran .qlibrary-head.section-hero p{color:#f1dfb5}
+@media(max-width:360px){#searchov.sov{padding:10px}#searchov .sov-top{grid-template-columns:minmax(0,1fr) auto auto;gap:5px}#searchov .sov-top .search-go{min-width:58px;padding:0 8px}#searchov .sov-top #searchx{min-width:48px;padding:0 7px}.tabbar .tab{font-size:10px;padding-inline:2px}}
+
+.hadith-share{display:inline-flex;align-items:center;justify-content:center;min-height:38px;margin-top:10px;padding:7px 14px;border:1px solid var(--line);border-radius:12px;background:var(--glow);color:var(--ink);font:inherit;font-size:13px;font-weight:800}
+.verse-share{display:inline-flex;align-items:center;margin:8px 0 2px;padding:5px 10px;border-radius:9px;background:rgba(216,180,106,.2);color:var(--gold-hi);font-size:12px;font-style:normal;font-weight:800}
+.search-hit{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:right}
+
+/* Final contrast and home hero alignment corrections */
+.tabbar .tab.on{color:#fff!important;background:linear-gradient(135deg,#17634d 0%,#0b4636 100%)!important;box-shadow:0 4px 12px rgba(4,35,26,.28)}
+.tabbar .tab.on svg{color:#fff!important;stroke:currentColor;opacity:1}
+.tabbar .tab:not(.on){color:#344d43!important}
+.tabbar .tab:not(.on) svg{color:#344d43!important;opacity:1}
+.hero.identity-hero .hero-mosque-photo{background-image:linear-gradient(270deg,rgba(4,24,18,.82) 0%,rgba(4,24,18,.56) 36%,rgba(4,24,18,.08) 76%),url("images/MasjidNabawi.jpg");background-position:center 48%}
+.hero.identity-hero .hero-txt{inset:auto 20px 17px auto;width:min(58%,360px);align-items:flex-start;text-align:right}
+@media(max-width:390px){.hero.identity-hero .hero-txt{width:62%;right:16px;left:auto}.hero.identity-hero .greet{font-size:19px}}
+
+
+/* Section headers: consistent photographic banner system */
+.section-hero{min-height:142px!important;margin:0 0 16px!important;padding:20px 18px!important;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;direction:rtl}
+.section-hero:before{background-image:linear-gradient(270deg,rgba(5,34,26,.94) 0%,rgba(5,34,26,.72) 42%,rgba(5,34,26,.20) 100%),url("images/MasjidNabawi.jpg");background-size:cover;background-position:center 48%}
+.section-hero:after{background:linear-gradient(0deg,rgba(5,34,26,.36),transparent 75%)}
+.section-hero>div{position:relative;z-index:1;min-width:0;text-align:right}
+.section-hero-icon{position:relative;z-index:1;flex:0 0 58px;width:58px;height:58px;padding:12px;border-radius:18px;color:#f2d89b;background:rgba(7,40,30,.52);border:1px solid rgba(242,216,155,.42);filter:drop-shadow(0 3px 8px rgba(0,0,0,.2))}
+.section-hero-time:before{background-position:center 24%}
+.section-hero-adhkar:before{background-position:center 55%;filter:saturate(.88)}
+.section-hero-calendar:before{background-position:center 68%;filter:hue-rotate(12deg) saturate(.82)}
+.section-hero-tasbih:before{background-position:center 42%;filter:hue-rotate(-12deg) saturate(.92)}
+.section-hero-settings:before{background-position:center 78%;filter:saturate(.72)}
+.section-hero h2,.section-hero p{position:relative;z-index:1}
+.hero.identity-hero{position:relative;overflow:hidden}
+.hero.identity-hero .hero-mosque-photo{position:absolute!important;left:0!important;right:auto!important;top:0;bottom:0;width:54%!important;height:100%!important;border-radius:0;background-image:linear-gradient(90deg,rgba(4,24,18,.02) 0%,rgba(4,24,18,.08) 58%,rgba(4,24,18,.96) 100%),url("images/MasjidNabawi.jpg")!important;background-size:cover!important;background-position:center 48%!important;z-index:0}
+.hero.identity-hero .hero-txt{position:absolute!important;right:18px!important;left:auto!important;bottom:17px!important;top:auto!important;width:48%!important;max-width:360px;display:flex;flex-direction:column;align-items:flex-end!important;justify-content:flex-end;text-align:right!important;direction:rtl;z-index:2}
+.hero.identity-hero .greet,.hero.identity-hero .hdate{width:100%;text-align:right}
+@media(max-width:390px){.hero.identity-hero .hero-mosque-photo{width:52%!important}.hero.identity-hero .hero-txt{right:13px!important;width:48%!important}.section-hero{min-height:128px!important;padding:16px 14px!important}.section-hero-icon{width:48px;height:48px;flex-basis:48px;padding:10px}}
+
+
+/* Compact the new tasbih photo banner on short mobile screens so controls
+   remain fully above the persistent bottom navigation. */
+@media(max-height:680px) and (max-width:390px){
+  #tasbih .section-hero-tasbih{height:64px!important;min-height:64px!important;margin:0 0 8px!important;padding:8px 12px!important;align-items:center!important}
+  #tasbih .section-hero-tasbih p{display:none!important}
+  #tasbih .section-hero-tasbih h2{margin:0!important;font-size:18px!important}
+  #tasbih .section-hero-tasbih .section-hero-icon{width:38px!important;height:38px!important;flex-basis:38px!important;padding:7px!important}
+  #tasbih .pg{gap:8px!important}
+  #tasbih .tsmain{margin:0 auto 4px!important}
+}

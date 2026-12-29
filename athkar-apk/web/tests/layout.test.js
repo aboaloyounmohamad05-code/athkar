@@ -30,3 +30,55 @@ for (const [w, h] of VP) {
     assert.ok(after === before - 1 || m.cy + m.w / 2 + 15 > h, "tap just outside the circle should count");
   });
 }
+
+
+for (const [w, h] of VP) {
+  test(`search overlay at ${w}x${h}: controls remain inside the dialog without overlap`, async () => {
+    const p = await page(w, h);
+    await p.click("#searchopen");
+    const m = await p.evaluate(() => {
+      const root = document.querySelector("#searchov").getBoundingClientRect();
+      const ids = ["searchin", "searchgo", "searchx"];
+      const boxes = ids.map(id => { const r = document.getElementById(id).getBoundingClientRect(); return {id,left:r.left,right:r.right,width:r.width}; });
+      return {root:{left:root.left,right:root.right,width:root.width},boxes,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth};
+    });
+    assert.ok(m.root.width <= w + 1, `dialog width ${m.root.width} exceeds viewport ${w}`);
+    assert.ok(m.boxes.every(x => x.width > 0 && x.left >= m.root.left - 1 && x.right <= m.root.right + 1), JSON.stringify(m.boxes));
+    for (let i=0;i<m.boxes.length;i++) for(let j=i+1;j<m.boxes.length;j++)
+      assert.ok(m.boxes[i].right <= m.boxes[j].left || m.boxes[j].right <= m.boxes[i].left, `overlap: ${m.boxes[i].id} / ${m.boxes[j].id}`);
+    assert.equal(m.overflow,false,"search dialog must not create horizontal page overflow");
+    await p.context().close();
+  });
+}
+
+test("home hero places mosque image left and greeting right", async () => {
+  const p = await page(390, 844);
+  const m = await p.evaluate(() => {
+    const hero=document.querySelector(".identity-hero"), photo=hero.querySelector(".hero-mosque-photo").getBoundingClientRect(), txt=hero.querySelector(".hero-txt").getBoundingClientRect();
+    return {photoLeft:photo.left,photoRight:photo.right,textLeft:txt.left,textRight:txt.right,heroRight:hero.getBoundingClientRect().right};
+  });
+  assert.ok(m.photoLeft <= 1, `mosque image should touch the left edge: ${m.photoLeft}`);
+  assert.ok(m.textRight >= m.heroRight - 24, "greeting should stay on the far right");
+  assert.ok(m.photoRight < m.textRight, "photo and greeting should occupy opposite sides");
+  await p.context().close();
+});
+
+test("all primary sections have a photographic header", async () => {
+  const p = await page(390, 844);
+  const ids=["prayer","timedhikr","alladhkar","stats","quran","tasbih","settings"];
+  const m=await p.evaluate(ids=>ids.map(id=>{
+    const h=document.querySelector("#"+id+" .section-hero");
+    return {id,exists:!!h,image:h?getComputedStyle(h,"::before").backgroundImage:""};
+  }),ids);
+  for(const x of m){assert.ok(x.exists,`missing header in ${x.id}`);assert.match(x.image,/MasjidNabawi\.jpg/,`missing bundled image in ${x.id}`);}
+  await p.context().close();
+});
+
+test("Quran verse and hadith sharing actions include source references", () => {
+  const html=fs.readFileSync(path.resolve(__dirname,"../../app/src/main/assets/index.html"),"utf8");
+  assert.match(html,/data-share-verse/);
+  assert.match(html,/data-share-hadith/);
+  assert.match(html,/سورة /);
+  assert.match(html,/صحيح البخاري/);
+  assert.match(html,/صحيح مسلم/);
+});

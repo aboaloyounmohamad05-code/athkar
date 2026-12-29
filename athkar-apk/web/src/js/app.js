@@ -1176,9 +1176,10 @@ async function renderMushafPage(page,direction="next"){
     $("quranPagePrev").disabled=requestedPage===1;$("quranPageNext").disabled=requestedPage===604;
   }catch(error){console.error("QCF4 page render failed",error);if(requestedPage===qPage)$("quranResults").innerHTML='<div class="empty">تعذر عرض صفحة المصحف. تحقق من ملفات QCF4 المضمّنة.</div>';}
 }
+// مشاركة آيات نتائج البحث مع اسم السورة ورقم الآية.
 function renderSurahSearchResults(hits){
-  $("quranSearchResults").innerHTML=hits.length?'<div class="qsearch-results">'+hits.slice(0,60).map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'" data-surah="'+s.number+'" data-ayah="'+a.numberInSurah+'"><b>'+qEsc(s.name)+' · الآية '+AR(a.numberInSurah)+'</b><span>'+qEsc(quranDisplayText(s.number,a))+'</span></button>').join("")+'</div>':'<div class="empty">لا توجد نتائج مطابقة.</div>';
-  $("quranSearchResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{const p=+b.dataset.page,sn=+b.dataset.surah,an=+b.dataset.ayah;openSurah(sn);qHighlightVerse={page:p,key:sn+":"+an};renderMushafPage(p);}));
+  $("quranSearchResults").innerHTML=hits.length?'<div class="qsearch-results">'+hits.slice(0,60).map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'" data-surah="'+s.number+'" data-ayah="'+a.numberInSurah+'"><b>'+qEsc(s.name)+' · الآية '+AR(a.numberInSurah)+'</b><span>'+qEsc(quranDisplayText(s.number,a))+'</span><em class="verse-share" data-share-verse="'+s.number+':'+a.numberInSurah+'">مشاركة الآية</em></button>').join("")+'</div>':'<div class="empty">لا توجد نتائج مطابقة.</div>';
+  $("quranSearchResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",e=>{if(e.target.closest("[data-share-verse]"))return;const p=+b.dataset.page,sn=+b.dataset.surah,an=+b.dataset.ayah;openSurah(sn);qHighlightVerse={page:p,key:sn+":"+an};renderMushafPage(p);}));$("quranSearchResults").querySelectorAll("[data-share-verse]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const [sn,an]=b.dataset.shareVerse.split(":").map(Number),s=qData.surahs.find(x=>x.number===sn),a=s&&s.ayahs.find(x=>x.numberInSurah===an);if(s&&a)doShare(quranDisplayText(sn,a)+"\n\nسورة "+s.name+" · الآية "+AR(an)+"\n\n— تطبيق مسلم");}));
 }
 function buildQuranSearchIndex(){
   if(qSearchIndex)return Promise.resolve(qSearchIndex);if(qIndexBuilding)return qIndexBuilding;
@@ -1218,8 +1219,10 @@ function hadithCardMarkup(h){
   const refNumber=h.reference&&h.reference.hadith!=null?h.reference.hadith:null;
   const section=hadithSectionName(selectedHadithSource,h.reference&&h.reference.book!=null?h.reference.book:selectedHadithSection);
   const text=String(h.text||h.arabic||h.hadith||"");
-  return '<article class="hadith-hit"><header class="hadith-card-head"><span class="hadith-card-source">'+source+'</span><span class="hadith-number">الحديث '+AR(number)+'</span></header><p class="hadith-card-text">'+qEsc(text)+'</p><footer class="hadith-card-foot"><span>ضمن: <strong>'+qEsc(section)+'</strong></span>'+(refNumber==null?'':'<span>رقمه في الكتاب: <strong>'+AR(refNumber)+'</strong></span>')+'</footer></article>';
+  return '<article class="hadith-hit"><header class="hadith-card-head"><span class="hadith-card-source">'+source+'</span><span class="hadith-number">الحديث '+AR(number)+'</span></header><p class="hadith-card-text">'+qEsc(text)+'</p><footer class="hadith-card-foot"><span>ضمن: <strong>'+qEsc(section)+'</strong></span>'+(refNumber==null?'':'<span>رقمه في الكتاب: <strong>'+AR(refNumber)+'</strong></span>')+'</footer><button type="button" class="btn hadith-share" data-share-hadith="'+qEsc(String(number))+'">مشاركة الحديث </button></article>';
 }
+// مشاركة الحديث من البطاقة مع نصه ومصدره ورقمه.
+$("hadithResults").addEventListener("click",e=>{const b=e.target.closest("[data-share-hadith]");if(!b)return;const card=b.closest(".hadith-hit");const body=card&&card.querySelector(".hadith-card-text");const head=card&&card.querySelector(".hadith-card-head");const foot=card&&card.querySelector(".hadith-card-foot");if(body)doShare(body.textContent+"\n\n"+(head?head.textContent:"")+(foot?"\n"+foot.textContent:"")+"\n\n— تطبيق مسلم");});
 function renderHadithPage(){
   const items=hadithItemsForSection(selectedHadithSource,selectedHadithSection),pages=Math.max(1,Math.ceil(items.length/HADITH_PAGE_SIZE));hadithPage=Math.max(0,Math.min(hadithPage,pages-1));
   const shown=items.slice(hadithPage*HADITH_PAGE_SIZE,(hadithPage+1)*HADITH_PAGE_SIZE);
