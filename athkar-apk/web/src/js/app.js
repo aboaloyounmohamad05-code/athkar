@@ -1030,6 +1030,7 @@ document.body.classList.add("has-tabs");
 document.body.dataset.mode = timeMode();
 refreshDyn();
 refreshHome();
+if(hasApp()){try{AthkarApp.setAdhanEnabled(!!PR.adhan);}catch(e){}}
 syncPrayerAlarms();
 setInterval(() => { if(screens.home.classList.contains("on")){ updateSky(); updateNextPrayer(); } if(screens.prayer.classList.contains("on")) renderPrayer(); if(screens.timedhikr.classList.contains("on"))renderTimeDhikr(); }, 60000);
 document.addEventListener("visibilitychange", () => { if(!document.hidden && screens.home.classList.contains("on")) refreshHome(); });
