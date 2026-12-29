@@ -1210,3 +1210,9 @@ html[data-theme="dark"] .qcf4-word{color:#17271f}
 .wird-done.is-done{border-color:#2d7658;background:rgba(45,118,88,.12);color:#236747}
 .daily-wird-loading{padding:20px;text-align:center;color:var(--muted)}
 @media(max-width:360px){.daily-wird-plan-head{align-items:flex-start;flex-direction:column}.daily-wird-item{padding:11px}}
+
+@media(max-width:390px){
+  .tabbar{gap:2px;padding:5px;width:calc(100% - 20px)}
+  .tab{min-width:0;padding:7px 1px 6px;font-size:11.5px;line-height:1.25}
+  .tab svg{width:22px;height:22px}
+}
