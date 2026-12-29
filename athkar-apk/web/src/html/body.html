@@ -42,7 +42,7 @@
     <symbol id="i-hand-heart" viewBox="0 0 24 24"><path d="M3 13h4l3 3h4l6-5a2 2 0 0 0-3-2l-4 2h-3M3 13v7h14l4-7"/><path d="M12 3c-2-2-5 1-2 4l2 2 2-2c3-3 0-6-2-4z"/></symbol>
     <symbol id="i-prayer-beads" viewBox="0 0 24 24"><path d="M12 3a8 8 0 1 0 8 8 8 8 0 0 0-8-8z"/><circle cx="12" cy="3" r="1"/><circle cx="20" cy="11" r="1"/><circle cx="12" cy="19" r="1"/><circle cx="4" cy="11" r="1"/><path d="M12 19v3"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 20 5v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
-    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.1h-2.6v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-1.8-1.8.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6v-2.6h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1L9 6.6l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.1h2.6v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1V14h-.1a1.7 1.7 0 0 0-1.1 1z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.6 2.8h4.8l.6 2.3 1.6.9 2.2-.8 2.4 4.1-1.7 1.7v1.9l1.7 1.7-2.4 4.1-2.2-.8-1.6.9-.6 2.3H9.6L9 18.8l-1.6-.9-2.2.8-2.4-4.1 1.7-1.7V11L2.8 9.3l2.4-4.1 2.2.8L9 5.1z"/><circle cx="12" cy="12" r="3.2"/></symbol>
     <symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 6C9 3 5 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 2zM12 6v15"/></symbol>
     <symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M3 18h18M5 14a7 7 0 0 1 14 0M12 2v3M4 6l2 2M20 6l-2 2M2 12h3M19 12h3"/></symbol>
     <symbol id="i-moon-stars" viewBox="0 0 24 24"><path d="M19 14A8 8 0 0 1 10 4a8 8 0 1 0 9 10zM17 3v4M15 5h4M21 9v3M19.5 10.5h3"/></symbol>
@@ -102,8 +102,6 @@
       <span class="go"><svg class="ic" id="nc_go"><use href="#i-left"/></svg></span>
     </button>
 
-    <button class="searchbar" id="searchopen" type="button" aria-label="بحث في الأذكار"><svg class="ic"><use href="#i-search"/></svg><span>ابحث في الأذكار والأدعية</span></button>
-
     <button class="wide-entry" id="openAllDhikr" type="button">
       <span class="wide-entry-icon"><svg class="ic"><use href="#i-star"/></svg></span>
       <span><b>كل الأذكار</b><small>تصفّح الأذكار والأدعية حسب الأقسام</small></span>
@@ -133,6 +131,7 @@
   <div class="pg">
     <div class="section-hero section-hero-adhkar"><div><h2>كل الأذكار</h2><p>الأذكار اليومية والأدعية حسب المناسبة</p></div><svg class="section-hero-icon"><use href="#i-book-open"/></svg></div>
     <div class="section-intro">اختر القسم الذي تريد قراءته، وتابع وردك من حيث توقفت.</div>
+    <button class="searchbar" id="searchopen" type="button" aria-label="بحث في الأذكار"><svg class="ic"><use href="#i-search"/></svg><span>ابحث في الأذكار والأدعية</span></button>
     <button class="wide-entry tasbih-entry" id="tasbihEntry" type="button"><span class="wide-entry-icon"><svg class="ic"><use href="#i-prayer-beads"/></svg></span><span><b>السبحة الإلكترونية</b><small>تسبيح مع عدّاد وتراجع وحفظ التقدم</small></span><span class="wide-entry-arrow">‹</span></button>
     <section class="home-block" aria-labelledby="dailySectionsTitle">
       <div class="block-heading"><div><span class="block-eyebrow">الأقسام الرئيسية</span><h2 id="dailySectionsTitle">الأذكار اليومية</h2></div></div>
@@ -215,7 +214,7 @@
 
 <!-- ================= PRAYER ================= -->
 <section class="screen tabbed" id="prayer">
-  <div class="section-hero"><div><h2>الصلاة</h2><p>مواقيت الصلاة والقبلة والتنبيهات</p></div></div>
+  <div class="section-hero section-hero-prayer"><div><h2>الصلاة</h2><p>مواقيت الصلاة والقبلة والتنبيهات</p></div><svg class="section-hero-icon"><use href="#i-mosque"/></svg></div>
   <div class="pg">
     <div class="panel pnext">
       <div class="pn-l">الصلاة القادمة</div>
@@ -259,7 +258,7 @@
 <!-- ================= QURAN AND SUNNAH LIBRARY ================= -->
 <section class="screen tabbed" id="quran">
   <div class="pg qlibrary">
-    <div class="qlibrary-head section-hero"><div><h2>القرآن والسنة النبوية</h2><p>مكتبة قرآنية وحديثية متكاملة، تعمل دون إنترنت.</p></div></div>
+    <div class="qlibrary-head section-hero section-hero-quran"><div><h2>القرآن والسنة النبوية</h2><p>مكتبة قرآنية وحديثية متكاملة، تعمل دون إنترنت.</p></div><svg class="section-hero-icon"><use href="#i-book-open"/></svg></div>
 
     <div id="quranHome" class="qlibrary-view">
       <button class="qlibrary-card quran-main-card" id="openQuranLibrary" type="button">
@@ -375,7 +374,7 @@
 <!-- ================= SETTINGS ================= -->
 <section class="screen tabbed" id="settings">
   <div class="pg">
-    <div class="section-hero section-hero-settings"><div><h2>الإعدادات</h2><p>خصص تجربة التطبيق كما تحب</p></div><svg class="section-hero-icon"><use href="#i-settings"/></svg></div>
+    <h2 class="pgt gold settings-title">الإعدادات</h2>
     <div class="panel">
       <h3>التنبيهات اليومية</h3>
       <div class="snote">يصلك تنبيه يوميًا في الوقت الذي تختاره، وتفتح عليه الأذكار مباشرة.</div>
