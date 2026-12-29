@@ -121,6 +121,7 @@ const suggestMode = () => {
 };
 
 function show(name){
+  closeSearch();
   for(const k in screens) screens[k].classList.toggle("on", k === name);
   const tabbed = ["home","timedhikr","alladhkar","quran","stats","settings","tasbih","prayer"].includes(name);
   document.body.classList.toggle("has-tabs", tabbed);
@@ -831,7 +832,8 @@ function renderPrayer(){
   $("p_method").innerHTML = Object.keys(METHODS).map(k => `<option value="${k}">${METHODS[k].n}</option>`).join("");
   $("p_method").value = PR.method; $("p_asr").value = String(PR.asr);
   $("p_adhan").checked = !!PR.adhan; $("p_after").checked = !!PR.after;
-  $("p_nnote").textContent = hasApp() ? "تصلك التنبيهات حتى لو كان التطبيق مغلقًا. افتح التطبيق مرة كل أسبوع على الأقل لتتجدّد." : "التنبيهات تعمل داخل تطبيق أندرويد فقط.";
+  if(hasApp()){try{AthkarApp.setAdhanEnabled(!!PR.adhan);}catch(e){}}
+  $("p_nnote").textContent = hasApp() ? "يمكنك تجربة الصوت وإيقافه من الأزرار هنا. يعمل الأذان عند دخول الوقت ما دام الخيار مفعّلاً." : "تجربة الأذان والتنبيهات الصوتية متاحة داخل تطبيق أندرويد فقط.";
   // الأوقات
   const now = new Date(), tm = dayTimes(now), n = nextPrayer();
   $("plist").innerHTML = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"].map(k => {
@@ -853,10 +855,13 @@ $("p_asr").addEventListener("change", e => { PR.asr = +e.target.value; savePr();
 for(const [id, key] of [["p_adhan", "adhan"], ["p_after", "after"]]){
   $(id).addEventListener("change", e => {
     PR[key] = e.target.checked; savePr();
+    if(key === "adhan" && hasApp()){try{AthkarApp.setAdhanEnabled(PR.adhan);}catch(err){}}
     if(PR[key] && hasApp()){ try{ AthkarApp.askNotifPermission(); }catch(err){} }
     syncPrayerAlarms();
   });
 }
+$("adhanTest").addEventListener("click",()=>{if(!hasApp()||typeof AthkarApp.playAdhanTest!=="function"){$("p_nnote").textContent="تجربة الأذان متاحة داخل تطبيق أندرويد فقط.";return;}try{AthkarApp.playAdhanTest();$("p_nnote").textContent="بدأ تشغيل الأذان التجريبي. أوقفه من الزر المجاور.";}catch(e){$("p_nnote").textContent="تعذّر تشغيل الأذان التجريبي.";}});
+$("adhanStop").addEventListener("click",()=>{if(hasApp()&&typeof AthkarApp.stopAdhan==="function"){try{AthkarApp.stopAdhan();$("p_nnote").textContent="تم إيقاف صوت الأذان الحالي.";}catch(e){}}});
 $("p_loc").addEventListener("click", () => {
   if(!hasApp() || typeof AthkarApp.requestLocation !== "function"){ $("p_locnote").textContent = "تحديد الموقع يعمل داخل تطبيق أندرويد فقط، اختر مدينتك من القائمة."; return; }
   $("p_locnote").textContent = "جارٍ تحديد موقعك…";
@@ -1094,8 +1099,8 @@ function runSearch(q){
     box.appendChild(empty);renderSearchSuggestions(box,suggestions);
   }
 }
-function openSearch(){const o=$("searchov");o.hidden=false;$("searchin").value="";runSearch("");setTimeout(()=>$("searchin").focus(),60);}
-function closeSearch(){$("searchov").hidden=true;$("searchin").blur();}
+function openSearch(){if(!screens.alladhkar.classList.contains("on"))show("alladhkar");const o=$("searchov");o.hidden=false;$("searchin").value="";runSearch("");setTimeout(()=>$("searchin").focus(),60);}
+function closeSearch(){const o=$("searchov");if(!o)return;o.hidden=true;$("searchin").blur();$("searchin").value="";$("searchres").textContent="";$("searchhint").hidden=false;}
 $("searchopen").addEventListener("click",openSearch);
 $("searchx").addEventListener("click",closeSearch);
 $("searchgo").addEventListener("click",()=>runSearch($("searchin").value));
