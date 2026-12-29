@@ -49,7 +49,7 @@ jobs:
             athkar-apk/app/src/main/assets/images/
   apk:
     needs: web-tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -113,6 +113,9 @@ jobs:
           api-level: 34
           arch: x86_64
           profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          emulator-boot-timeout: 600
           script: |
             adb install -r athkar-apk/app/build/outputs/apk/debug/app-debug.apk
             adb shell monkey -p com.athkar.app 1
