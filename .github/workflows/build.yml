@@ -79,31 +79,20 @@ jobs:
           APK="app/build/outputs/apk/debug/app-debug.apk"
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           test -s "$APK"
-          DEBUG_KEYSTORE="$RUNNER_TEMP/athkar-debug.keystore"
-          keytool -genkeypair -noprompt \
-            -keystore "$DEBUG_KEYSTORE" \
-            -storepass android \
-            -keypass android \
-            -alias androiddebugkey \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
-          test -s "$DEBUG_KEYSTORE"
-          "$BUILD_TOOLS/apksigner" sign \
-            --ks "$DEBUG_KEYSTORE" \
-            --ks-pass pass:android \
-            --key-pass pass:android \
-            --ks-key-alias androiddebugkey \
-            --min-sdk-version 23 \
-            --v1-signing-enabled true \
-            --v2-signing-enabled true \
-            --out "$APK.v1v2" "$APK"
-          mv "$APK.v1v2" "$APK"
-          SIGNATURE="$("$BUILD_TOOLS/apksigner" verify --min-sdk-version 23 --verbose --print-certs "$APK" 2>&1)"
+          # Keep the APK signature produced by Android Gradle Plugin.
+          # Re-signing with a newly generated key on every CI run changes the
+          # delivered package signature and can break OEM package installers.
+          SIGNATURE="$("$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" 2>&1)"
           printf '%s\\n' "$SIGNATURE"
           grep -q "Verified using v1 scheme (JAR signing): true" <<< "$SIGNATURE"
           grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" <<< "$SIGNATURE"
           "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -E "^(package:|sdkVersion:|targetSdkVersion:)"
           "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
+      - name: Upload verified APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: athkar-apk
+          path: athkar-apk/app/build/outputs/apk/debug/app-debug.apk
       - name: Install and launch APK on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -119,7 +108,3 @@ jobs:
             adb install -r athkar-apk/app/build/outputs/apk/debug/app-debug.apk
             adb shell monkey -p com.athkar.app 1
             adb shell pm path com.athkar.app
-      - uses: actions/upload-artifact@v4
-        with:
-          name: athkar-apk
-          path: athkar-apk/app/build/outputs/apk/debug/app-debug.apk
