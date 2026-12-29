@@ -91,6 +91,7 @@ test("adhan playback service has wake-lock permission and a packaged M4A source"
   assert.match(manifest, /android\.permission\.WAKE_LOCK/);
   assert.match(manifest, /android:name="\.AdhanService"/);
   assert.match(service, /setWakeMode/);
-  assert.match(service, /MediaPlayer\.create\(this, R\.raw\.adhan\)/);
+  assert.match(service, /openRawResourceFd\(R\.raw\.adhan\)/);
+  assert.match(service, /prepareAsync\(\)/);
   assert.ok(fs.existsSync(audio) && fs.statSync(audio).size > 100000, "adhan recording must be packaged");
 });
