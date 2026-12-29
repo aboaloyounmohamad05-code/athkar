@@ -50,16 +50,6 @@
 </svg>
 
 <!-- ================= شاشة البداية ================= -->
-<div id="searchov" class="sov" role="dialog" aria-label="البحث في الأذكار فقط" hidden>
-  <div class="sov-top">
-    <svg class="ic"><use href="#i-search"/></svg>
-    <input id="searchin" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث في الأذكار والأدعية فقط…">
-    <button id="searchgo" class="search-go" type="button"><svg class="ic"><use href="#i-search"/></svg><span>بحث</span></button>
-    <button id="searchx" type="button" aria-label="إغلاق">إغلاق</button>
-  </div>
-  <div class="sov-hint" id="searchhint">هذا البحث مخصص للأذكار والأدعية فقط. القرآن والسنة لكل منهما بحث مستقل داخل قسمه.</div>
-  <div class="sov-list" id="searchres"></div>
-</div>
 <div id="splash" aria-hidden="true">
   <svg viewBox="0 0 120 120">
     <defs><mask id="spm"><rect width="120" height="120" fill="#fff"/><circle cx="72" cy="50" r="25" fill="#000"/></mask></defs>
@@ -132,6 +122,16 @@
     <div class="section-hero section-hero-adhkar"><div><h2>كل الأذكار</h2><p>الأذكار اليومية والأدعية حسب المناسبة</p></div><svg class="section-hero-icon"><use href="#i-book-open"/></svg></div>
     <div class="section-intro">اختر القسم الذي تريد قراءته، وتابع وردك من حيث توقفت.</div>
     <button class="searchbar" id="searchopen" type="button" aria-label="بحث في الأذكار"><svg class="ic"><use href="#i-search"/></svg><span>ابحث في الأذكار والأدعية</span></button>
+    <div id="searchov" class="sov" role="dialog" aria-label="البحث في الأذكار فقط" hidden>
+  <div class="sov-top">
+    <svg class="ic"><use href="#i-search"/></svg>
+    <input id="searchin" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث في الأذكار والأدعية فقط…">
+    <button id="searchgo" class="search-go" type="button"><svg class="ic"><use href="#i-search"/></svg><span>بحث</span></button>
+    <button id="searchx" type="button" aria-label="إغلاق">إغلاق</button>
+  </div>
+  <div class="sov-hint" id="searchhint">هذا البحث مخصص للأذكار والأدعية فقط. القرآن والسنة لكل منهما بحث مستقل داخل قسمه.</div>
+  <div class="sov-list" id="searchres"></div>
+</div>
     <button class="wide-entry tasbih-entry" id="tasbihEntry" type="button"><span class="wide-entry-icon"><svg class="ic"><use href="#i-prayer-beads"/></svg></span><span><b>السبحة الإلكترونية</b><small>تسبيح مع عدّاد وتراجع وحفظ التقدم</small></span><span class="wide-entry-arrow">‹</span></button>
     <section class="home-block" aria-labelledby="dailySectionsTitle">
       <div class="block-heading"><div><span class="block-eyebrow">الأقسام الرئيسية</span><h2 id="dailySectionsTitle">الأذكار اليومية</h2></div></div>
@@ -249,6 +249,7 @@
     <div class="panel">
       <h3>تنبيهات الصلاة</h3>
       <div class="srow"><label><input type="checkbox" id="p_adhan"> تشغيل الأذان الصوتي عند دخول الوقت</label></div>
+      <div class="srow adhan-controls"><button class="btn secondary" id="adhanTest" type="button">تجربة الأذان</button><button class="btn secondary" id="adhanStop" type="button">إيقاف الصوت</button></div>
       <div class="srow"><label><input type="checkbox" id="p_after"> تذكير بأذكار بعد الصلاة (بعد ٢٠ دقيقة)</label></div>
       <div class="snote" id="p_nnote"></div>
     </div>
