@@ -1188,3 +1188,140 @@ html[data-theme="dark"] .qcf4-word{color:#17271f}
   #tasbih .statrow span{font-size:11px!important}
   #tasbih .srow2{margin-top:4px!important}
 }
+
+
+/* ================================================================
+   PREMIUM REDESIGN V1 — unified visual system
+   Preserve Qomra, Quran font assets, original ornament and palette.
+   ================================================================ */
+:root{
+  --premium-deep:#061b14;
+  --premium-green:#0b3024;
+  --premium-green-2:#124735;
+  --premium-green-3:#1a5b43;
+  --premium-gold:#d8b46a;
+  --premium-gold-soft:#f0dca8;
+  --premium-shadow:0 18px 42px rgba(0,0,0,.28);
+  --premium-inset:inset 0 1px 0 rgba(255,255,255,.07);
+}
+html:not([data-theme="light"]) body{
+  --bg1:#103d2e;
+  --bg2:#04170f;
+  --ink:#f7f0df;
+  --muted:#c0cdbf;
+  --panel:linear-gradient(145deg,rgba(24,70,53,.86),rgba(7,31,23,.94));
+  --line:rgba(216,180,106,.62);
+  --glow:rgba(216,180,106,.17);
+  --chipbg:rgba(6,27,20,.94);
+  --tabbg:rgba(4,23,16,.94);
+}
+html[data-theme="light"] body{
+  --bg1:#f4eedf;
+  --bg2:#e7ddc5;
+  --ink:#26392f;
+  --muted:#657568;
+  --panel:linear-gradient(145deg,rgba(255,255,255,.97),rgba(247,241,226,.96));
+  --line:rgba(151,115,49,.46);
+  --glow:rgba(177,139,65,.14);
+  --chipbg:rgba(255,252,242,.96);
+  --tabbg:rgba(255,252,244,.96);
+}
+body{background-image:radial-gradient(ellipse at 50% -8%,rgba(33,103,75,.22),transparent 52%),radial-gradient(ellipse at 100% 100%,rgba(216,180,106,.07),transparent 42%),linear-gradient(155deg,var(--bg1),var(--bg2));}
+body::before{opacity:.17;background-size:196px 188px;mask-image:radial-gradient(ellipse at center,#000 36%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse at center,#000 36%,transparent 100%)}
+.screen{animation:premiumPageIn .42s cubic-bezier(.2,.75,.25,1) both}
+@keyframes premiumPageIn{from{opacity:.72;transform:translateY(9px)}to{opacity:1;transform:none}}
+.pg{gap:18px;padding-inline:2px}
+.pgt{font-size:clamp(29px,7.2vw,40px);letter-spacing:-.35px;text-shadow:0 3px 18px rgba(0,0,0,.12)}
+.section-intro{font-size:14px;line-height:1.9;color:var(--muted);text-align:center;margin-top:-9px}
+.panel,.card,.frame,.daily,.rings,.calendar-dual,.home-block{
+  border-radius:23px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  box-shadow:var(--premium-shadow),var(--premium-inset);
+}
+.panel{padding:18px}
+.panel h3{font-size:20px;letter-spacing:-.2px}
+.btn,.pill,.chips button,.qback,.qsearch-toggle,.hadith-share,.verse-share{
+  transition:transform .2s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease;
+}
+.btn:active,.pill:active,.chips button:active,.qback:active,.qsearch-toggle:active{transform:scale(.97)}
+.btn{border-radius:15px;min-height:46px;font-weight:800;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.btn.primary{box-shadow:0 7px 18px rgba(216,180,106,.18)}
+.hero.identity-hero{
+  border-bottom:1px solid rgba(216,180,106,.62);
+  border-radius:0 0 28px 28px;
+  box-shadow:0 15px 34px rgba(0,0,0,.28);
+}
+.hero.identity-hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(4,23,16,.08),rgba(4,23,16,.35))}
+.hero.identity-hero .identity-pattern{opacity:.2!important;mix-blend-mode:screen}
+.hero.identity-hero .hbtn{
+  width:44px;height:44px;border:1px solid rgba(240,220,168,.62);
+  background:rgba(4,23,16,.58);box-shadow:0 5px 16px rgba(0,0,0,.24);
+  backdrop-filter:blur(12px)
+}
+#home .hbody{gap:15px;padding-top:16px;padding-bottom:24px}
+#home .nextp,.nowcard,.wide-entry{
+  border-radius:22px;
+  box-shadow:0 14px 30px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08);
+  transition:transform .22s ease,box-shadow .22s ease;
+}
+#home .nextp:active,#home .nowcard:active,#home .wide-entry:active{transform:translateY(1px) scale(.988)}
+#home .nextp{border:1px solid var(--line);min-height:78px}
+#home .nowcard{min-height:142px;padding:18px}
+#home .nowcard .art{width:66px;height:66px}
+#home .wide-entry{
+  min-height:76px;border:1px solid var(--line);
+  background:linear-gradient(120deg,rgba(21,83,60,.95),rgba(7,37,27,.98));
+}
+html[data-theme="light"] #home .wide-entry{background:linear-gradient(120deg,#fffdf5,#e8efdf)}
+.rings{gap:8px;padding:15px 10px}
+.rb{width:min(66px,100%)}
+.rl{font-size:14px}
+.rs{font-size:11px}
+.cats{gap:12px}
+.cat{border-radius:20px!important;border:1px solid var(--line)!important;box-shadow:0 10px 24px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.06);transition:transform .22s,box-shadow .22s}
+.cat:active{transform:scale(.975)}
+.tabbar{
+  width:min(440px,calc(100% - 24px));
+  bottom:max(10px,env(safe-area-inset-bottom));
+  padding:7px;gap:5px;border-radius:25px;
+  border:1px solid rgba(216,180,106,.72);
+  background:var(--tabbg);
+  box-shadow:0 16px 38px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.1);
+  backdrop-filter:blur(22px) saturate(1.3);
+}
+.tabbar .tab{
+  min-width:0;min-height:58px;gap:4px;padding:7px 2px 6px;
+  border-radius:19px;font-size:12px;font-weight:800;
+  white-space:nowrap;overflow:hidden;
+}
+.tabbar .tab svg{width:23px;height:23px;flex:none;transition:transform .24s}
+.tabbar .tab.on{transform:translateY(-3px);border:1px solid rgba(240,220,168,.58);box-shadow:0 7px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.22)}
+.tabbar .tab.on svg{transform:scale(1.08)}
+html:not([data-theme="light"]) .tabbar .tab:not(.on){color:#e4e9dc!important}
+html[data-theme="light"] .tabbar .tab:not(.on){color:#45594c!important}
+.tabbar .tab:not(.on) svg{opacity:.94}
+#toast{border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.3);backdrop-filter:blur(12px)}
+#reader .card{padding:22px 18px;border-radius:25px}
+#reader .body{line-height:2.05}
+.counter{box-shadow:0 8px 22px rgba(0,0,0,.2),inset 0 0 0 5px rgba(216,180,106,.09)}
+.qlibrary-toolbar,.mushaf-meta,.mushaf-navigation,.hadith-pagination{
+  border-radius:17px;border:1px solid var(--line);background:var(--panel);
+  box-shadow:0 8px 20px rgba(0,0,0,.12);padding:10px 12px
+}
+.qlibrary-view .quran-view,.mushaf-stage{border-radius:20px}
+.mushaf-stage{box-shadow:var(--premium-shadow);border:1px solid var(--line)}
+#prayer .panel,#stats .panel,#settings .panel{border-radius:22px}
+#settings .srow{padding:15px 2px}
+#settings .srow label{font-size:19px}
+#settings .srow input[type=checkbox]{width:24px;height:24px}
+#settings .chips button{border-radius:13px;min-height:46px}
+@media(max-width:370px){
+  .tabbar{width:calc(100% - 16px);gap:2px;padding:5px}
+  .tabbar .tab{font-size:10.5px;min-height:55px;padding-inline:1px}
+  .tabbar .tab svg{width:21px;height:21px}
+  #home .hbody{padding-inline:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
