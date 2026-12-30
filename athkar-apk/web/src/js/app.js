@@ -23,7 +23,7 @@ const META = {
 
 /* ---------- الإعدادات والمظهر ---------- */
 const SAVED_SET = store.get("athkar_set_v1", {});
-const SET = Object.assign({theme: "light", haptics: true, fs: 1, auto: false, showFadl: true, showRef: true, tashkeel: true}, SAVED_SET);
+const SET = Object.assign({theme: "light", haptics: true, sound: false, fs: 1, auto: false, showFadl: true, showRef: true, tashkeel: true}, SAVED_SET);
 const saveSet = () => store.set("athkar_set_v1", SET);
 // لا نستبدل اختيار المظهر السابق عند التحديث؛ نضيف الافتراضي فقط للمستخدم الجديد.
 if(!SET.v4){ SET.v4 = 1; if(!SAVED_SET.theme) SET.theme = "light"; }
@@ -42,6 +42,25 @@ function buzz(ms){
   try{
     if(hasApp() && typeof AthkarApp.vibrate === "function") AthkarApp.vibrate(ms);
     else if(navigator.vibrate) navigator.vibrate(ms);
+  }catch(e){}
+}
+let uiAudioContext=null;
+function playCompletionTone(){
+  if(!SET.sound || screens.quran.classList.contains("on") || screens.prayer.classList.contains("on")) return;
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    uiAudioContext=uiAudioContext||new Ctx();
+    if(uiAudioContext.state==="suspended")uiAudioContext.resume();
+    const now=uiAudioContext.currentTime;
+    [659.25,880].forEach((hz,i)=>{
+      const osc=uiAudioContext.createOscillator(),gain=uiAudioContext.createGain();
+      osc.type="sine";osc.frequency.setValueAtTime(hz,now+i*.11);
+      gain.gain.setValueAtTime(.0001,now+i*.11);
+      gain.gain.exponentialRampToValueAtTime(.055,now+i*.11+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+i*.11+.22);
+      osc.connect(gain);gain.connect(uiAudioContext.destination);
+      osc.start(now+i*.11);osc.stop(now+i*.11+.24);
+    });
   }catch(e){}
 }
 let toastT;
@@ -396,7 +415,7 @@ $("counter").addEventListener("click", () => {
     pulse($("counter"));
     if(counts[idx] === 0){
       doneAt = performance.now();
-      buzz(45); burst();
+      buzz(45); playCompletionTone(); burst();
       if(SET.auto){ const mi = idx, mm = mode; setTimeout(() => { if(screens.reader.classList.contains("on") && idx === mi && mode === mm && counts[idx] === 0) next(); }, 750); }
     } else buzz(12);
     drawCounter();
@@ -521,10 +540,12 @@ function fillSettings(){
   $("crashp").style.display = crash ? "" : "none";
   $("crashtxt").value = crash;
   $("sstatus").textContent = "";
-  $("on_hap").checked = !!SET.haptics;
+  $("on_hap").checked = !!SET.haptics; $("on_sound").checked = !!SET.sound;
   $("on_auto").checked = !!SET.auto; $("on_fadl").checked = !!SET.showFadl; $("on_ref").checked = !!SET.showRef; $("on_tk").checked = !!SET.tashkeel;
   document.querySelectorAll("#themechips button").forEach(b => b.classList.toggle("on", b.dataset.th === SET.theme));
 }
+$("on_hap").addEventListener("change",e=>{SET.haptics=e.target.checked;saveSet();});
+$("on_sound").addEventListener("change",e=>{SET.sound=e.target.checked;saveSet();});
 $("ssave").addEventListener("click", () => {
   const out = {};
   for(const id of ["morning", "evening"]){
