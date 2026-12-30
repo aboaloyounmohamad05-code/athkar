@@ -167,3 +167,36 @@ test("Sunnah book navigation shows offline hadiths from both sources without req
   assert.ok(await page.locator("#hadithResults .hadith-hit p").count() > 0);
   assert.deepEqual(errors, []);
 });
+
+
+test("calendar, navigation and analog clock remain inside their intended bounds", async () => {
+  const { page, errors } = await openApp(b, {});
+  await page.click("#tab_stats");
+  const calendar = await page.evaluate(() => {
+    const grid = document.querySelector("#stats .cgrid");
+    const panel = grid.parentElement;
+    const gr = grid.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+    const days = [...grid.querySelectorAll(".d")].map(el => {
+      const r = el.getBoundingClientRect();
+      return r.left >= pr.left - 1 && r.right <= pr.right + 1 && r.width > 0;
+    });
+    return { columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+      fits: gr.left >= pr.left - 1 && gr.right <= pr.right + 1, daysFit: days.every(Boolean),
+      patternOpacity: Number(getComputedStyle(document.body, "::before").opacity) };
+  });
+  assert.equal(calendar.columns, 7);
+  assert.equal(calendar.fits, true);
+  assert.equal(calendar.daysFit, true);
+  assert.ok(calendar.patternOpacity <= 0.05);
+  const nav = await page.locator(".tabbar").boundingBox();
+  const viewport = page.viewportSize();
+  assert.ok(nav.x >= 0 && nav.x + nav.width <= viewport.width);
+  await page.click("#tab_prayer");
+  const pivot = await page.locator("#clockHour").evaluate(el => {
+    const p = el.getScreenCTM().transformPoint(new DOMPoint(100, 100));
+    const r = document.querySelector(".prayer-clock svg").getBoundingClientRect();
+    return { dx: Math.abs(p.x - (r.left + r.width / 2)), dy: Math.abs(p.y - (r.top + r.height / 2)) };
+  });
+  assert.ok(pivot.dx < 2 && pivot.dy < 2, "clock hand rotation pivot must stay at the dial center");
+  assert.deepEqual(errors, []);
+});
