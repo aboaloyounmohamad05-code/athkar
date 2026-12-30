@@ -1497,3 +1497,24 @@ html[data-theme="light"] #quran .sunnah-main-card{background:linear-gradient(115
 #stats .calendar-dual>div{border-color:rgba(142,183,213,.58)}
 #quran .qlibrary-toolbar,#quran .hadith-pagination{border-color:rgba(185,162,217,.48)}
 #tasbih .statrow>div{border-color:rgba(121,189,181,.52)}
+
+
+/* Corrective pass: calendar legibility, centered navigation and SVG clock pivot */
+body::before{opacity:.035}
+#stats .panel{background:rgba(255,252,244,.96);box-shadow:0 10px 28px rgba(50,42,24,.08),inset 0 1px 0 rgba(255,255,255,.8)}
+html[data-theme="dark"] #stats .panel{background:rgba(7,27,19,.96);box-shadow:0 10px 28px rgba(0,0,0,.2)}
+#stats .calendar-dual{background:rgba(255,252,244,.96)}
+html[data-theme="dark"] #stats .calendar-dual{background:rgba(7,27,19,.96)}
+#stats .cgrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%;min-width:0}
+#stats .cgrid>.d,#stats .cgrid>div{box-sizing:border-box;min-width:0;max-width:100%}
+#stats .cgrid .d{min-height:48px;aspect-ratio:1/1;padding:3px 1px;overflow:hidden}
+#stats .cgrid .d b{font-size:clamp(13px,3.8vw,16px);line-height:1.15;white-space:nowrap}
+#stats .cgrid .d small{font-size:clamp(9px,2.7vw,11px);line-height:1.15;white-space:nowrap}
+.tabbar{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 16px));max-width:560px;box-sizing:border-box}
+.clock-hour,.clock-minute,.clock-second{transform-box:view-box;transform-origin:50% 50%}
+@media(max-width:390px){
+ #stats .panel{padding:12px 9px}
+ #stats .cgrid{gap:3px}
+ #stats .cgrid .d{min-height:42px}
+ #stats .cgrid .d small{font-size:9px}
+}
