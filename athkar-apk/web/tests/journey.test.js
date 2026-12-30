@@ -193,9 +193,11 @@ test("calendar, navigation and analog clock remain inside their intended bounds"
   assert.ok(nav.x >= 0 && nav.x + nav.width <= viewport.width);
   await page.click("#tab_prayer");
   const pivot = await page.locator("#clockHour").evaluate(el => {
-    const p = el.getScreenCTM().transformPoint(new DOMPoint(100, 100));
+    const m = el.getScreenCTM();
+    const x = m.a * 100 + m.c * 100 + m.e;
+    const y = m.b * 100 + m.d * 100 + m.f;
     const r = document.querySelector(".prayer-clock svg").getBoundingClientRect();
-    return { dx: Math.abs(p.x - (r.left + r.width / 2)), dy: Math.abs(p.y - (r.top + r.height / 2)) };
+    return { dx: Math.abs(x - (r.left + r.width / 2)), dy: Math.abs(y - (r.top + r.height / 2)) };
   });
   assert.ok(pivot.dx < 2 && pivot.dy < 2, "clock hand rotation pivot must stay at the dial center");
   assert.deepEqual(errors, []);
