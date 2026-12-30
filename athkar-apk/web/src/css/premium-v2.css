@@ -162,7 +162,7 @@ html[data-theme="light"] .tabbar .tab{color:#405448!important}
 /* Verified CI fixes: keep the brand motif subtle, preserve tab access, and fit
    tasbih controls on compact 360x640 viewports. */
 body::before{opacity:.045!important}
-body.has-tabs #tabbar{
+body.has-tabs #tabbar, body.has-tabs .tabbar{
   display:grid!important;
   visibility:visible!important;
   opacity:1!important;
@@ -174,4 +174,14 @@ body.has-tabs #tabbar{
   #tasbih .tsmain{padding:0}
   #tasbih .tsbtn{width:min(245px,68vw,31vh)}
   #tasbih .srow2{margin-top:0}
+}
+
+/* Compact portrait: reserve a safe gap above the fixed navigation. */
+@media(max-height:700px){
+  #tasbih .pg{padding-bottom:92px!important;gap:6px!important}
+  #tasbih .tsd,#tasbih #tsd,#tasbih #tst{gap:4px!important}
+  #tasbih .tsmain{padding:0!important;margin:0!important}
+  #tasbih .tsbtn{width:min(210px,58vw,27vh)!important}
+  #tasbih .srow2{margin:0!important;gap:6px!important}
+  #tasbih .statrow{margin-top:4px!important}
 }
