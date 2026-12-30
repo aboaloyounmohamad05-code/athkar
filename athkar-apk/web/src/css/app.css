@@ -1367,3 +1367,21 @@ html[data-theme="light"] .tabbar .tab:not(.on){color:#45594c!important}
 .qlibrary-search input{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--ink);font:inherit}
 html[data-theme="dark"] .qlibrary-search input{background:#0d3328;border-color:rgba(211,177,108,.45)}
 .qlibrary-search input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* v3.5 splash: photo wash, gold arch, name, verse */
+#splash{background:#06241b;overflow:hidden}
+#splash .sp-bg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,36,27,.55),rgba(6,36,27,.94) 62%,#06241b),url("images/MasjidNabawi.jpg") center 30%/cover;opacity:0;animation:spFade 1.2s .1s ease forwards}
+#splash svg,#splash .sp-t,#splash .sp-s,#splash .sp-rule{position:relative;z-index:1}
+#splash .sp-t{margin-top:4px;background:linear-gradient(180deg,#f7e7b5,#d8b46a);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:0}
+#splash .sp-rule{display:flex;align-items:center;gap:8px;animation:spUp .9s .35s ease both}
+#splash .sp-rule i{display:block;width:48px;height:1px;background:linear-gradient(90deg,transparent,#d8b46a)}
+#splash .sp-rule i:last-child{transform:scaleX(-1)}
+#splash .sp-rule b{width:7px;height:7px;transform:rotate(45deg);background:#d8b46a}
+@keyframes spFade{to{opacity:1}}
+
+/* v3.5 luxurious reader: double gold frame, ornament, glowing counter */
+#reader .card{position:relative;border:1px solid #c9a95c;box-shadow:0 10px 28px rgba(18,48,37,.14),inset 0 0 0 5px var(--panel,#fffdf6),inset 0 0 0 6px rgba(201,169,92,.55)}
+#reader .card::before{content:"";position:absolute;top:-1px;left:50%;width:74px;height:10px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#c9a95c 30%,#c9a95c 70%,transparent);clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);opacity:.9;pointer-events:none}
+#reader .counter{box-shadow:0 0 0 6px rgba(201,169,92,.16),0 8px 22px rgba(168,132,52,.28)}
+#reader .counter:active{box-shadow:0 0 0 10px rgba(201,169,92,.26),0 4px 12px rgba(168,132,52,.3)}
+html[data-theme="dark"] #reader .card{border-color:rgba(211,177,108,.6);box-shadow:0 10px 28px rgba(0,0,0,.4),inset 0 0 0 5px #0c2f25,inset 0 0 0 6px rgba(211,177,108,.4)}
