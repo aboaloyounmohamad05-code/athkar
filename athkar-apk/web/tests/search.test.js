@@ -18,6 +18,8 @@ test("navigation between home, sections and settings has no stale search overlay
   const { page, errors } = await openApp(b, {});
   await page.click("#openAllDhikr");
   assert.equal(await page.locator("#alladhkar").isVisible(), true);
+  // Settings is intentionally reached from the home hero, not hidden behind a global header.
+  await page.click("#tab_home");
   await page.click("#settingsbtn");
   assert.equal(await page.locator("#settings").isVisible(), true);
   await page.click("#tab_home");

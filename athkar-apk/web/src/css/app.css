@@ -1477,3 +1477,8 @@ html[data-theme="light"] #quran .sunnah-main-card{background:linear-gradient(115
   .panel,.qlibrary-card,.cat,.ringbtn{animation:premiumRise .42s ease both}
   @keyframes premiumRise{from{opacity:.72;transform:translateY(7px)}to{opacity:1;transform:none}}
 }
+
+/* Sub-pixel clearance for the compact 360×640 tasbih layout. */
+@media(max-height:660px) and (max-width:380px){
+  #tasbih .srow2{transform:translateY(-2px)}
+}
