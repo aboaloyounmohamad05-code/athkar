@@ -141,7 +141,7 @@ const suggestMode = () => {
 
 function show(name){
   for(const k in screens) screens[k].classList.toggle("on", k === name);
-  const tabbed = ["home","timedhikr","alladhkar","quran","stats","tasbih","prayer"].includes(name);
+  const tabbed = ["home","timedhikr","alladhkar","quran","stats","tasbih","prayer","settings"].includes(name);
   document.body.classList.toggle("has-tabs", tabbed);
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.to === name));
   if(name === "home"){ document.body.dataset.mode = timeMode(); refreshDyn(); refreshHome(); }
