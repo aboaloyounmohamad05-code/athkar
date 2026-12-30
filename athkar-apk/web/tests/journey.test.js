@@ -72,14 +72,14 @@ test("Quran search is independent and highlights the selected ayah in the Mushaf
   assert.deepEqual(errors, []);
 });
 
-test("timed-dhikr navigation tab is removed while the offline suggestion view remains in the app", async () => {
+test("time-appropriate dhikr remains a main navigation destination and works offline", async () => {
   const { page, errors } = await openApp(b, { now: "2026-12-23T09:00:00" });
-  assert.equal(await page.locator("#tab_timedhikr").count(), 0);
-  assert.equal(await page.locator("#timedhikr").count(), 1);
-  assert.equal(await page.locator("#timedhikr").isVisible(), false);
+  assert.equal(await page.locator("#tab_timedhikr").count(), 1);
+  await page.click("#tab_timedhikr");
+  assert.equal(await page.locator("#timedhikr").isVisible(), true);
+  assert.notEqual((await page.locator("#timeTitle").textContent()).trim(), "");
   assert.deepEqual(errors, []);
 });
-
 test("Quran reader renders authentic QCF4 page glyphs with page-specific offline fonts", async () => {
   const { page, errors } = await openApp(b, {});
   await page.click("#tab_quran");
