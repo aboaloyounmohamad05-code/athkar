@@ -1325,3 +1325,28 @@ html[data-theme="light"] .tabbar .tab:not(.on){color:#45594c!important}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* ===== Premium redesign: main navigation and prayer clock ===== */
+.hero{height:clamp(238px,34vh,292px)}
+.tabbar{width:min(560px,calc(100% - 16px));gap:3px;padding:5px}
+.tab{min-width:0;font-size:clamp(10px,2.7vw,13px);padding:7px 2px 6px;white-space:nowrap}
+.tab svg{width:clamp(20px,5.5vw,25px);height:clamp(20px,5.5vw,25px)}
+.tab span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.prayer-clock-panel{display:flex;flex-direction:column;align-items:center;gap:7px;padding:18px 12px 12px;
+  background:radial-gradient(circle at 50% 40%,rgba(216,180,106,.16),transparent 68%),var(--panel)}
+.prayer-clock{position:relative;width:min(224px,62vw);aspect-ratio:1;filter:drop-shadow(0 10px 24px rgba(0,0,0,.22))}
+.prayer-clock svg{width:100%;height:100%;overflow:visible}
+.clock-rim{fill:none;stroke:var(--gold);stroke-width:2}
+.clock-face{fill:var(--bg2);stroke:var(--line);stroke-width:1}
+.clock-ticks line{stroke:var(--gold-hi);stroke-width:1.2;opacity:.72}
+.clock-ticks line:nth-child(5n){stroke-width:2.6;opacity:1}
+.clock-hour,.clock-minute,.clock-second{fill:none;stroke-linecap:round;transform-origin:100px 100px}
+.clock-hour{stroke:var(--gold-hi);stroke-width:5}
+.clock-minute{stroke:var(--gold);stroke-width:3.2}
+.clock-second{stroke:#d77d5b;stroke-width:1.5}
+.clock-pin{fill:var(--gold-hi);stroke:var(--gold-lo);stroke-width:2}
+.clock-digital{position:absolute;left:50%;bottom:20%;transform:translateX(-50%);font-size:clamp(16px,4vw,20px);font-weight:800;
+  color:var(--gold-hi);letter-spacing:1px;font-variant-numeric:tabular-nums}
+.clock-caption{font-size:14px;color:var(--muted)}
+@media(max-width:360px){.tabbar{gap:1px;padding:4px}.tab{font-size:10px}}
