@@ -122,7 +122,7 @@ const suggestMode = () => {
 
 function show(name){
   for(const k in screens) screens[k].classList.toggle("on", k === name);
-  const tabbed = ["home","timedhikr","alladhkar","quran","stats","settings","tasbih","prayer"].includes(name);
+  const tabbed = ["home","timedhikr","alladhkar","quran","stats","tasbih","prayer"].includes(name);
   document.body.classList.toggle("has-tabs", tabbed);
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.to === name));
   if(name === "home"){ document.body.dataset.mode = timeMode(); refreshDyn(); refreshHome(); }
@@ -824,6 +824,13 @@ function updateNextPrayer(){
 $("nextp").addEventListener("click", () => { buzz(8); show("prayer"); });
 
 function cityName(){ return PR.city >= 0 && CITIES[PR.city] ? CITIES[PR.city][0] : "موقعي الحالي"; }
+function updatePrayerClock(){
+  const now=new Date(),hour=now.getHours()%12,minute=now.getMinutes(),second=now.getSeconds();
+  $("clockHour").setAttribute("transform","rotate("+((hour+minute/60)*30)+" 100 100)");
+  $("clockMinute").setAttribute("transform","rotate("+((minute+second/60)*6)+" 100 100)");
+  $("clockSecond").setAttribute("transform","rotate("+(second*6)+" 100 100)");
+  $("clockDigital").textContent=AR(pad2(now.getHours())+":"+pad2(minute));
+}
 function renderPrayer(){
   // الخيارات
   $("p_city").innerHTML = (PR.city < 0 ? '<option value="-1">موقعي الحالي</option>' : "") + CITIES.map((c, i) => `<option value="${i}">${c[0]}</option>`).join("");
@@ -834,6 +841,7 @@ function renderPrayer(){
   if(hasApp()){try{AthkarApp.setAdhanEnabled(!!PR.adhan);}catch(e){}}
   $("p_nnote").textContent = hasApp() ? "يمكنك تجربة الصوت وإيقافه من الأزرار هنا. يعمل الأذان عند دخول الوقت ما دام الخيار مفعّلاً." : "تجربة الأذان والتنبيهات الصوتية متاحة داخل تطبيق أندرويد فقط.";
   // الأوقات
+  updatePrayerClock();
   const now = new Date(), tm = dayTimes(now), n = nextPrayer();
   $("plist").innerHTML = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"].map(k => {
     const past = tm[k] && tm[k] < now, isNext = n && n.p === k && n.at.toDateString() === now.toDateString();
@@ -1031,7 +1039,7 @@ refreshDyn();
 refreshHome();
 if(hasApp()){try{AthkarApp.setAdhanEnabled(!!PR.adhan);}catch(e){}}
 syncPrayerAlarms();
-setInterval(() => { if(screens.home.classList.contains("on")){ updateSky(); updateNextPrayer(); } if(screens.prayer.classList.contains("on")) renderPrayer(); if(screens.timedhikr.classList.contains("on"))renderTimeDhikr(); }, 60000);
+setInterval(() => { if(screens.home.classList.contains("on")){ updateSky(); updateNextPrayer(); } if(screens.prayer.classList.contains("on")){ updatePrayerClock(); renderPrayer(); } if(screens.timedhikr.classList.contains("on"))renderTimeDhikr(); }, 1000);
 document.addEventListener("visibilitychange", () => { if(!document.hidden && screens.home.classList.contains("on")) refreshHome(); });
 setTimeout(() => {
   const sp = $("splash"); sp.classList.add("out");
