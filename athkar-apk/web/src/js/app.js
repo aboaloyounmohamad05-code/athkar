@@ -830,6 +830,10 @@ function updatePrayerClock(){
   $("clockMinute").setAttribute("transform","rotate("+((minute+second/60)*6)+" 100 100)");
   $("clockSecond").setAttribute("transform","rotate("+(second*6)+" 100 100)");
   $("clockDigital").textContent=AR(pad2(now.getHours())+":"+pad2(minute));
+  if(screens.prayer.classList.contains("on")){
+    const next=nextPrayer();
+    if(next) $("pn_rem").textContent=remText(next.at-now)+" · "+cityName();
+  }
 }
 function renderPrayer(){
   // الخيارات
@@ -1039,7 +1043,7 @@ refreshDyn();
 refreshHome();
 if(hasApp()){try{AthkarApp.setAdhanEnabled(!!PR.adhan);}catch(e){}}
 syncPrayerAlarms();
-setInterval(() => { if(screens.home.classList.contains("on")){ updateSky(); updateNextPrayer(); } if(screens.prayer.classList.contains("on")){ updatePrayerClock(); renderPrayer(); } if(screens.timedhikr.classList.contains("on"))renderTimeDhikr(); }, 1000);
+setInterval(() => { if(screens.home.classList.contains("on")){ updateSky(); updateNextPrayer(); } if(screens.prayer.classList.contains("on")) updatePrayerClock(); if(screens.timedhikr.classList.contains("on"))renderTimeDhikr(); }, 1000);
 document.addEventListener("visibilitychange", () => { if(!document.hidden && screens.home.classList.contains("on")) refreshHome(); });
 setTimeout(() => {
   const sp = $("splash"); sp.classList.add("out");
