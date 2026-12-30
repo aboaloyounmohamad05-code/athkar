@@ -284,25 +284,13 @@ $("themebtn").addEventListener("click", () => {
   SET.theme = light ? "dark" : "light"; saveSet(); applyTheme(); buzz(10);
 });
 
-/* ---------- صفحة التقدّم ---------- */
+/* ---------- التقويم الهجري والميلادي ---------- */
 const MONTHS = ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"];
 let cm = new Date(); cm.setDate(1);
 function renderStats(){
   const nowDate = new Date();
   $("hijriToday").textContent = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(nowDate);
   $("gregToday").textContent = new Intl.DateTimeFormat("ar",{day:"numeric",month:"long",year:"numeric"}).format(nowDate);
-  const sk = streakInfo();
-  $("st_now").textContent = AR(sk.cur);
-  $("st_best").textContent = AR(sk.best);
-  const mk = new Date().getFullYear() + "-" + pad2(new Date().getMonth() + 1);
-  let total = 0, monthDays = 0; const per = {};
-  for(const k in hist){
-    if(k.startsWith(mk) && dayDone(k)) monthDays++;
-    for(const m in hist[k]){ total += hist[k][m]; per[m] = (per[m] || 0) + hist[k][m]; }
-  }
-  $("st_month").textContent = AR(monthDays);
-  $("st_total").textContent = AR(total);
-  // التقويم
   const y = cm.getFullYear(), mo = cm.getMonth();
   $("cmon").textContent = MONTHS[mo] + " " + AR(y);
   const lead = (new Date(y, mo, 1).getDay() + 1) % 7, days = new Date(y, mo + 1, 0).getDate();
@@ -317,9 +305,6 @@ function renderStats(){
     g += `<div class="d${n ? " on" + n : ""}${k === today ? " today" : ""}${fut ? " fut" : ""}"><b>${AR(d)}</b><small>${hd}</small></div>`;
   }
   $("cgrid").innerHTML = g;
-  renderWeek(); renderBadges();
-  const other = total - ORDER.reduce((a, m) => a + (per[m] || 0), 0);
-  $("bymode").innerHTML = ORDER.map(m => `<div class="bm"><svg class="ic"><use href="#${META[m].icon}"/></svg><span>${DATA[m].title}</span><b>${AR(per[m] || 0)}</b></div>`).join("") + `<div class="bm"><svg class="ic"><use href="#i-star"/></svg><span>أذكار أخرى</span><b>${AR(other)}</b></div>`;
 }
 $("cprev").addEventListener("click", () => { cm.setMonth(cm.getMonth() - 1); renderStats(); });
 $("cnext").addEventListener("click", () => { cm.setMonth(cm.getMonth() + 1); renderStats(); });

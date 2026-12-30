@@ -1359,3 +1359,29 @@ html[data-theme="light"] .tabbar .tab:not(.on){color:#45594c!important}
 }
 #tasbih .pg{gap:11px}
 #tasbih .srow2{margin-top:-1px}
+
+
+/* Final navigation pass: six equal, touch-friendly destinations on every phone width. */
+body.has-tabs .tabbar{
+  display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  align-items:stretch;
+}
+body.has-tabs .tabbar .tab{
+  flex:initial;
+  min-width:0;
+  width:100%;
+  padding-inline:1px;
+}
+@media(max-width:360px){
+  body.has-tabs .tabbar .tab{font-size:10px;gap:3px}
+  body.has-tabs .tabbar .tab span{font-size:10px}
+}
+
+/* Calendar-first page: dates and month grid are the primary content. */
+#stats .calendar-dual{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#stats .calendar-dual>div{min-width:0;padding:14px 8px;border-radius:16px;background:var(--glow)}
+#stats .calendar-dual small{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+#stats .calendar-dual b{display:block;color:var(--gold-hi);font-size:17px;line-height:1.6}
+#stats .cgrid .d{min-height:54px}
+#stats .cgrid .d small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
