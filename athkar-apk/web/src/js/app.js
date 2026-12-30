@@ -1050,7 +1050,13 @@ refreshHome();
 if(hasApp()){try{AthkarApp.setAdhanEnabled(!!PR.adhan);}catch(e){}}
 syncPrayerAlarms();
 setInterval(() => { if(screens.home.classList.contains("on")){ updateSky(); updateNextPrayer(); } if(screens.prayer.classList.contains("on")) updatePrayerClock(); if(screens.timedhikr.classList.contains("on"))renderTimeDhikr(); }, 1000);
-document.addEventListener("visibilitychange", () => { if(!document.hidden && screens.home.classList.contains("on")) refreshHome(); });
+document.addEventListener("visibilitychange", () => {
+  if(!document.hidden){
+    // إعادة بناء أحداث الأيام السبعة عند عودة التطبيق، حتى لا تنتهي الجدولة بعد أسبوع.
+    syncPrayerAlarms();
+    if(screens.home.classList.contains("on")) refreshHome();
+  }
+});
 setTimeout(() => {
   const sp = $("splash"); sp.classList.add("out");
   setTimeout(() => sp.remove(), 900);
