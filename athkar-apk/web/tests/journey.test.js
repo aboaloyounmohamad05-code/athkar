@@ -17,6 +17,8 @@ test("home is compact and orders prayer before the time-appropriate dhikr", asyn
   assert.deepEqual(order, [...order].sort((a,b) => a-b));
   assert.equal(await page.locator("#journey").count(), 0);
   assert.equal(await page.locator("#daily").count(), 0);
+  const homeText = await page.locator("#home").innerText();
+  assert.doesNotMatch(homeText, /ذكر اليوم|ابدأ سلسلتك اليوم/);
   assert.deepEqual(errors, []);
 });
 

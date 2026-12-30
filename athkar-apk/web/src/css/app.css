@@ -1482,3 +1482,18 @@ html[data-theme="light"] #quran .sunnah-main-card{background:linear-gradient(115
 @media(max-height:660px) and (max-width:380px){
   #tasbih .srow2{transform:translateY(-2px)}
 }
+
+/* Distinct restrained accent for each destination; emerald and gold remain the brand anchors. */
+#prayer{--section-accent:#d7b46b}
+#timedhikr{--section-accent:#69b99a}
+#alladhkar{--section-accent:#c9a45b}
+#stats{--section-accent:#8eb7d5}
+#quran{--section-accent:#b9a2d9}
+#tasbih{--section-accent:#79bdb5}
+.screen.tabbed .pgt:after{background:linear-gradient(90deg,var(--section-accent),transparent)}
+#prayer .prayer-clock-panel{border-color:rgba(215,180,107,.58)}
+#timedhikr .time-suggestion{border-color:rgba(105,185,154,.58)}
+#alladhkar .ringbtn,#alladhkar .cat{border-color:rgba(201,164,91,.48)}
+#stats .calendar-dual>div{border-color:rgba(142,183,213,.58)}
+#quran .qlibrary-toolbar,#quran .hadith-pagination{border-color:rgba(185,162,217,.48)}
+#tasbih .statrow>div{border-color:rgba(121,189,181,.52)}
