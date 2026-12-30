@@ -18,7 +18,7 @@ test("navigation between home, sections and settings has no stale search overlay
   const { page, errors } = await openApp(b, {});
   await page.click("#openAllDhikr");
   assert.equal(await page.locator("#alladhkar").isVisible(), true);
-  await page.click("#tab_settings");
+  await page.click("#settingsbtn");
   assert.equal(await page.locator("#settings").isVisible(), true);
   await page.click("#tab_home");
   assert.equal(await page.locator("#home").isVisible(), true);
