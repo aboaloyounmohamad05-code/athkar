@@ -832,6 +832,8 @@ $("nextp").addEventListener("click", () => { buzz(8); show("prayer"); });
 function cityName(){ return PR.city >= 0 && CITIES[PR.city] ? CITIES[PR.city][0] : "موقعي الحالي"; }
 function updatePrayerClock(){
   const now=new Date(),hour=now.getHours()%12,minute=now.getMinutes(),second=now.getSeconds();
+  // Rotate each complete SVG hand group around the shared dial center.
+  // Keeping the transform on a <g> avoids CSS transform-origin conflicts on SVG paths.
   $("clockHour").setAttribute("transform","rotate("+((hour+minute/60)*30)+" 100 100)");
   $("clockMinute").setAttribute("transform","rotate("+((minute+second/60)*6)+" 100 100)");
   $("clockSecond").setAttribute("transform","rotate("+(second*6)+" 100 100)");
