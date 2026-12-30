@@ -30,11 +30,6 @@ jobs:
           test -f ../app/src/main/assets/qcf4/pages/604.json
           test -f ../app/src/main/assets/qcf4/fonts-woff2/QCF4_Hafs_01_W.woff2
           test -f ../app/src/main/assets/qcf4/fonts-woff2/QCF4_QBSML.woff2
-      - name: Bundle the mosque hero photograph for offline display and browser tests
-        run: |
-          mkdir -p ../app/src/main/assets/images
-          curl -fL --retry 3 https://upload.wikimedia.org/wikipedia/commons/b/b8/MasjidNabawi.jpg -o ../app/src/main/assets/images/MasjidNabawi.jpg
-          test -s ../app/src/main/assets/images/MasjidNabawi.jpg
       - run: npx playwright install --with-deps chromium
       - name: Generate assets/index.html from sources
         run: node build.js
