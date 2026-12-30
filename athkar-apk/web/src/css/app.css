@@ -1350,3 +1350,12 @@ html[data-theme="light"] .tabbar .tab:not(.on){color:#45594c!important}
   color:var(--gold-hi);letter-spacing:1px;font-variant-numeric:tabular-nums}
 .clock-caption{font-size:14px;color:var(--muted)}
 @media(max-width:360px){.tabbar{gap:1px;padding:4px}.tab{font-size:10px}}
+
+
+/* Premium v1 corrective pass — align six destinations and mobile controls */
+.tabbar{grid-template-columns:repeat(6,minmax(0,1fr));}
+#quranSearch,#mushafSearch,#hadithBooksSearch,#hadithSearch{
+  background-color:var(--bg2)!important;color:var(--ink)!important;border:1px solid var(--line);
+}
+#tasbih .pg{gap:11px}
+#tasbih .srow2{margin-top:-1px}
