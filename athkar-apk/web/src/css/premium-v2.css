@@ -157,3 +157,21 @@ html[data-theme="light"] .tabbar .tab{color:#405448!important}
  @keyframes p2-enter{from{opacity:.65;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Verified CI fixes: keep the brand motif subtle, preserve tab access, and fit
+   tasbih controls on compact 360x640 viewports. */
+body::before{opacity:.045!important}
+body.has-tabs #tabbar{
+  display:grid!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  z-index:1000!important;
+}
+@media(max-height:700px){
+  #tasbih .pg{gap:10px;padding-top:10px}
+  #tasbih .tsmain{padding:0}
+  #tasbih .tsbtn{width:min(245px,68vw,31vh)}
+  #tasbih .srow2{margin-top:0}
+}
