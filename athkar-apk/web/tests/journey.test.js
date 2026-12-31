@@ -17,6 +17,27 @@ test("home is compact and orders prayer before the time-appropriate dhikr", asyn
   assert.deepEqual(order, [...order].sort((a,b) => a-b));
   assert.equal(await page.locator("#journey").count(), 0);
   assert.equal(await page.locator("#daily").count(), 0);
+  const homeText = await page.locator("#home").innerText();
+  assert.doesNotMatch(homeText, /ذكر اليوم|ابدأ سلسلتك اليوم/);
+  assert.deepEqual(errors, []);
+});
+
+test("home quick shortcuts open their intended existing destinations", async () => {
+  const { page, errors } = await openApp(b, {});
+  const shortcuts = page.locator("#homeShortcuts .hs");
+  assert.equal(await shortcuts.count(), 4);
+  await page.locator('#homeShortcuts [data-go="tasbih"]').click();
+  assert.equal(await page.locator("#tasbih").isVisible(), true);
+  await page.click("#tab_home");
+  await page.locator('#homeShortcuts [data-go="quran"]').click();
+  assert.equal(await page.locator("#quranSurahView").isVisible(), true);
+  await page.waitForFunction(() => document.querySelectorAll("#surahGrid .surah-card").length === 114);
+  await page.click("#tab_home");
+  await page.locator('#homeShortcuts [data-go="sunnah"]').click();
+  assert.equal(await page.locator("#sunnahHome").isVisible(), true);
+  await page.click("#tab_home");
+  await page.locator('#homeShortcuts [data-go="timedhikr"]').click();
+  assert.equal(await page.locator("#timedhikr").isVisible(), true);
   assert.deepEqual(errors, []);
 });
 
@@ -72,14 +93,14 @@ test("Quran search is independent and highlights the selected ayah in the Mushaf
   assert.deepEqual(errors, []);
 });
 
-test("timed-dhikr navigation tab is removed while the offline suggestion view remains in the app", async () => {
+test("time-appropriate dhikr remains a main navigation destination and works offline", async () => {
   const { page, errors } = await openApp(b, { now: "2026-12-23T09:00:00" });
-  assert.equal(await page.locator("#tab_timedhikr").count(), 0);
-  assert.equal(await page.locator("#timedhikr").count(), 1);
-  assert.equal(await page.locator("#timedhikr").isVisible(), false);
+  assert.equal(await page.locator("#tab_timedhikr").count(), 1);
+  await page.click("#tab_timedhikr");
+  assert.equal(await page.locator("#timedhikr").isVisible(), true);
+  assert.notEqual((await page.locator("#timeTitle").textContent()).trim(), "");
   assert.deepEqual(errors, []);
 });
-
 test("Quran reader renders authentic QCF4 page glyphs with page-specific offline fonts", async () => {
   const { page, errors } = await openApp(b, {});
   await page.click("#tab_quran");
@@ -163,5 +184,40 @@ test("Sunnah book navigation shows offline hadiths from both sources without req
   await page.locator("#hadithBooksGrid .hadith-book-card").first().click();
   await page.waitForFunction(() => document.querySelector("#hadithResults .hadith-card-source")?.textContent.includes("صحيح مسلم"));
   assert.ok(await page.locator("#hadithResults .hadith-hit p").count() > 0);
+  assert.deepEqual(errors, []);
+});
+
+
+test("calendar, navigation and analog clock remain inside their intended bounds", async () => {
+  const { page, errors } = await openApp(b, {});
+  await page.click("#tab_stats");
+  const calendar = await page.evaluate(() => {
+    const grid = document.querySelector("#stats .cgrid");
+    const panel = grid.parentElement;
+    const gr = grid.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+    const days = [...grid.querySelectorAll(".d")].map(el => {
+      const r = el.getBoundingClientRect();
+      return r.left >= pr.left - 1 && r.right <= pr.right + 1 && r.width > 0;
+    });
+    return { columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+      fits: gr.left >= pr.left - 1 && gr.right <= pr.right + 1, daysFit: days.every(Boolean),
+      patternOpacity: Number(getComputedStyle(document.body, "::before").opacity) };
+  });
+  assert.equal(calendar.columns, 7);
+  assert.equal(calendar.fits, true);
+  assert.equal(calendar.daysFit, true);
+  assert.ok(calendar.patternOpacity <= 0.05);
+  const nav = await page.locator(".tabbar").boundingBox();
+  const viewport = page.viewportSize();
+  assert.ok(nav.x >= 0 && nav.x + nav.width <= viewport.width);
+  await page.click("#tab_prayer");
+  const pivot = await page.locator("#clockHour").evaluate(el => {
+    const m = el.getScreenCTM();
+    const x = m.a * 100 + m.c * 100 + m.e;
+    const y = m.b * 100 + m.d * 100 + m.f;
+    const r = document.querySelector(".prayer-clock svg").getBoundingClientRect();
+    return { dx: Math.abs(x - (r.left + r.width / 2)), dy: Math.abs(y - (r.top + r.height / 2)) };
+  });
+  assert.ok(pivot.dx < 2 && pivot.dy < 2, "clock hand rotation pivot must stay at the dial center");
   assert.deepEqual(errors, []);
 });

@@ -24,6 +24,10 @@ public class Prayers {
 
     static void setAdhanEnabled(Context c, boolean enabled) {
         sp(c).edit().putBoolean("adhan_enabled", enabled).apply();
+        // إيقاف التشغيل فور تعطيل الخيار، حتى لو كان الأذان يعمل حالياً.
+        if (!enabled) {
+            try { AdhanService.stop(c); } catch (RuntimeException ignored) { }
+        }
     }
 
     static boolean isAdhanEnabled(Context c) {
