@@ -22,6 +22,25 @@ test("home is compact and orders prayer before the time-appropriate dhikr", asyn
   assert.deepEqual(errors, []);
 });
 
+test("home quick shortcuts open their intended existing destinations", async () => {
+  const { page, errors } = await openApp(b, {});
+  const shortcuts = page.locator("#homeShortcuts .hs");
+  assert.equal(await shortcuts.count(), 4);
+  await page.locator('#homeShortcuts [data-go="tasbih"]').click();
+  assert.equal(await page.locator("#tasbih").isVisible(), true);
+  await page.click("#tab_home");
+  await page.locator('#homeShortcuts [data-go="quran"]').click();
+  assert.equal(await page.locator("#quranSurahView").isVisible(), true);
+  await page.waitForFunction(() => document.querySelectorAll("#surahGrid .surah-card").length === 114);
+  await page.click("#tab_home");
+  await page.locator('#homeShortcuts [data-go="sunnah"]').click();
+  assert.equal(await page.locator("#sunnahHome").isVisible(), true);
+  await page.click("#tab_home");
+  await page.locator('#homeShortcuts [data-go="timedhikr"]').click();
+  assert.equal(await page.locator("#timedhikr").isVisible(), true);
+  assert.deepEqual(errors, []);
+});
+
 test("all adhkar screen contains main and secondary categories with icons", async () => {
   const { page, errors } = await openApp(b, {});
   await page.click("#openAllDhikr");
