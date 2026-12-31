@@ -1385,3 +1385,11 @@ html[data-theme="dark"] .qlibrary-search input{background:#0d3328;border-color:r
 #reader .counter{box-shadow:0 0 0 6px rgba(201,169,92,.16),0 8px 22px rgba(168,132,52,.28)}
 #reader .counter:active{box-shadow:0 0 0 10px rgba(201,169,92,.26),0 4px 12px rgba(168,132,52,.3)}
 html[data-theme="dark"] #reader .card{border-color:rgba(211,177,108,.6);box-shadow:0 10px 28px rgba(0,0,0,.4),inset 0 0 0 5px #0c2f25,inset 0 0 0 6px rgba(211,177,108,.4)}
+
+/* v3.5 all-adhkar: flat sections instead of nested boxes, readable eyebrow, no empty grid slot */
+#alladhkar .home-block{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:6px 0 14px}
+#alladhkar .block-heading{padding:0 2px 10px}
+#alladhkar .block-eyebrow{display:block;margin:0 0 4px;font-size:12px;line-height:1.4;font-weight:700;color:var(--gold-d,#a8843a)}
+#alladhkar .block-heading h2{margin:0;font-size:22px;line-height:1.3}
+#alladhkar #rings>*:last-child:nth-child(odd){grid-column:1/-1}
+#alladhkar .rings,#alladhkar .cats{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
