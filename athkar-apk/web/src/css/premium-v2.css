@@ -88,7 +88,7 @@ html[data-theme="light"] .tabbar .tab{color:#405448!important}
 #prayer .prayer-clock-panel{padding:20px 14px 14px;border:1px solid rgba(201,164,91,.48);border-radius:26px}
 #prayer .prayer-clock{width:min(246px,68vw);max-width:246px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.2))}
 #prayer .prayer-clock svg{display:block;width:100%;height:auto;overflow:visible}
-#prayer .clock-hour-hand,#prayer .clock-minute-hand,#prayer .clock-second-hand{transform-box:view-box;transform-origin:100px 100px}
+/* SVG group transform attributes rotate around their explicit 100,100 pivot. Do not layer CSS transform-origin on top. */
 #prayer .clock-hour-hand path{stroke:var(--gold-hi);stroke-width:5.5;stroke-linecap:round;fill:none}
 #prayer .clock-minute-hand path{stroke:var(--gold);stroke-width:3.4;stroke-linecap:round;fill:none}
 #prayer .clock-second-hand path{stroke:#d77d5b;stroke-width:1.6;stroke-linecap:round;fill:none}
@@ -178,7 +178,7 @@ body.has-tabs #tabbar, body.has-tabs .tabbar{
 
 /* Compact portrait: reserve a safe gap above the fixed navigation. */
 @media(max-height:700px){
-  #tasbih .pg{padding-bottom:92px!important;gap:6px!important}
+  #tasbih .pg{padding-bottom:92px!important;gap:2px!important}
   #tasbih .tsd,#tasbih #tsd,#tasbih #tst{gap:4px!important}
   #tasbih .tsmain{padding:0!important;margin:0!important}
   #tasbih .tsbtn{width:min(210px,58vw,27vh)!important}
