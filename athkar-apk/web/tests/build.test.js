@@ -15,3 +15,11 @@ test("generated page has exactly one <script>, one <style> and the app title", (
   assert.equal(out.split("<style>").length, 2);
   assert.match(out, /<title>مسلم<\/title>/);
 });
+
+test("premium v2 stylesheet is part of the generated app and preserves the six agreed destinations", () => {
+  const out = build();
+  assert.match(out, /Premium v2 — coherent component system/);
+  for (const id of ["tab_home","tab_prayer","tab_timedhikr","tab_alladhkar","tab_stats","tab_quran"]) {
+    assert.match(out, new RegExp('id="' + id + '"'));
+  }
+});

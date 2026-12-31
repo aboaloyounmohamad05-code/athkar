@@ -95,3 +95,22 @@ test("adhan playback service has wake-lock permission and a packaged M4A source"
   assert.match(service, /prepareAsync\(\)/);
   assert.ok(fs.existsSync(audio) && fs.statSync(audio).size > 100000, "adhan recording must be packaged");
 });
+
+test("SVG prayer-clock hands rotate as centered groups around the same dial pivot", async () => {
+  const { page, errors } = await openApp(b, { now: "2026-12-18T15:15:30+03:00" });
+  await page.click("#tab_prayer");
+  const hands = await page.evaluate(() => {
+    updatePrayerClock();
+    return ["clockHour","clockMinute","clockSecond"].map(id => {
+      const node = document.getElementById(id);
+      return { tag: node.tagName.toLowerCase(), transform: node.getAttribute("transform") };
+    });
+  });
+  assert.deepEqual(hands.map(x => x.tag), ["g","g","g"]);
+  assert.deepEqual(hands.map(x => x.transform), [
+    "rotate(97.5 100 100)",
+    "rotate(93 100 100)",
+    "rotate(180 100 100)"
+  ]);
+  assert.deepEqual(errors, []);
+});

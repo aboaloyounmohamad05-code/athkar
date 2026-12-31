@@ -23,7 +23,7 @@ const META = {
 
 /* ---------- الإعدادات والمظهر ---------- */
 const SAVED_SET = store.get("athkar_set_v1", {});
-const SET = Object.assign({theme: "light", haptics: true, fs: 1, auto: false, showFadl: true, showRef: true, tashkeel: true}, SAVED_SET);
+const SET = Object.assign({theme: "light", haptics: true, sound: false, fs: 1, auto: false, showFadl: true, showRef: true, tashkeel: true}, SAVED_SET);
 const saveSet = () => store.set("athkar_set_v1", SET);
 // لا نستبدل اختيار المظهر السابق عند التحديث؛ نضيف الافتراضي فقط للمستخدم الجديد.
 if(!SET.v4){ SET.v4 = 1; if(!SAVED_SET.theme) SET.theme = "light"; }
@@ -42,6 +42,25 @@ function buzz(ms){
   try{
     if(hasApp() && typeof AthkarApp.vibrate === "function") AthkarApp.vibrate(ms);
     else if(navigator.vibrate) navigator.vibrate(ms);
+  }catch(e){}
+}
+let uiAudioContext=null;
+function playCompletionTone(){
+  if(!SET.sound || screens.quran.classList.contains("on") || screens.prayer.classList.contains("on")) return;
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    uiAudioContext=uiAudioContext||new Ctx();
+    if(uiAudioContext.state==="suspended")uiAudioContext.resume();
+    const now=uiAudioContext.currentTime;
+    [659.25,880].forEach((hz,i)=>{
+      const osc=uiAudioContext.createOscillator(),gain=uiAudioContext.createGain();
+      osc.type="sine";osc.frequency.setValueAtTime(hz,now+i*.11);
+      gain.gain.setValueAtTime(.0001,now+i*.11);
+      gain.gain.exponentialRampToValueAtTime(.055,now+i*.11+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+i*.11+.22);
+      osc.connect(gain);gain.connect(uiAudioContext.destination);
+      osc.start(now+i*.11);osc.stop(now+i*.11+.24);
+    });
   }catch(e){}
 }
 let toastT;
@@ -122,7 +141,7 @@ const suggestMode = () => {
 
 function show(name){
   for(const k in screens) screens[k].classList.toggle("on", k === name);
-  const tabbed = ["home","timedhikr","alladhkar","quran","stats","settings","tasbih","prayer"].includes(name);
+  const tabbed = ["home","timedhikr","alladhkar","quran","stats","tasbih","prayer","settings"].includes(name);
   document.body.classList.toggle("has-tabs", tabbed);
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.to === name));
   if(name === "home"){ document.body.dataset.mode = timeMode(); refreshDyn(); refreshHome(); }
@@ -265,25 +284,13 @@ $("themebtn").addEventListener("click", () => {
   SET.theme = light ? "dark" : "light"; saveSet(); applyTheme(); buzz(10);
 });
 
-/* ---------- صفحة التقدّم ---------- */
+/* ---------- التقويم الهجري والميلادي ---------- */
 const MONTHS = ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"];
 let cm = new Date(); cm.setDate(1);
 function renderStats(){
   const nowDate = new Date();
   $("hijriToday").textContent = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(nowDate);
   $("gregToday").textContent = new Intl.DateTimeFormat("ar",{day:"numeric",month:"long",year:"numeric"}).format(nowDate);
-  const sk = streakInfo();
-  $("st_now").textContent = AR(sk.cur);
-  $("st_best").textContent = AR(sk.best);
-  const mk = new Date().getFullYear() + "-" + pad2(new Date().getMonth() + 1);
-  let total = 0, monthDays = 0; const per = {};
-  for(const k in hist){
-    if(k.startsWith(mk) && dayDone(k)) monthDays++;
-    for(const m in hist[k]){ total += hist[k][m]; per[m] = (per[m] || 0) + hist[k][m]; }
-  }
-  $("st_month").textContent = AR(monthDays);
-  $("st_total").textContent = AR(total);
-  // التقويم
   const y = cm.getFullYear(), mo = cm.getMonth();
   $("cmon").textContent = MONTHS[mo] + " " + AR(y);
   const lead = (new Date(y, mo, 1).getDay() + 1) % 7, days = new Date(y, mo + 1, 0).getDate();
@@ -298,9 +305,6 @@ function renderStats(){
     g += `<div class="d${n ? " on" + n : ""}${k === today ? " today" : ""}${fut ? " fut" : ""}"><b>${AR(d)}</b><small>${hd}</small></div>`;
   }
   $("cgrid").innerHTML = g;
-  renderWeek(); renderBadges();
-  const other = total - ORDER.reduce((a, m) => a + (per[m] || 0), 0);
-  $("bymode").innerHTML = ORDER.map(m => `<div class="bm"><svg class="ic"><use href="#${META[m].icon}"/></svg><span>${DATA[m].title}</span><b>${AR(per[m] || 0)}</b></div>`).join("") + `<div class="bm"><svg class="ic"><use href="#i-star"/></svg><span>أذكار أخرى</span><b>${AR(other)}</b></div>`;
 }
 $("cprev").addEventListener("click", () => { cm.setMonth(cm.getMonth() - 1); renderStats(); });
 $("cnext").addEventListener("click", () => { cm.setMonth(cm.getMonth() + 1); renderStats(); });
@@ -396,7 +400,7 @@ $("counter").addEventListener("click", () => {
     pulse($("counter"));
     if(counts[idx] === 0){
       doneAt = performance.now();
-      buzz(45); burst();
+      buzz(45); playCompletionTone(); burst();
       if(SET.auto){ const mi = idx, mm = mode; setTimeout(() => { if(screens.reader.classList.contains("on") && idx === mi && mode === mm && counts[idx] === 0) next(); }, 750); }
     } else buzz(12);
     drawCounter();
@@ -521,10 +525,12 @@ function fillSettings(){
   $("crashp").style.display = crash ? "" : "none";
   $("crashtxt").value = crash;
   $("sstatus").textContent = "";
-  $("on_hap").checked = !!SET.haptics;
+  $("on_hap").checked = !!SET.haptics; $("on_sound").checked = !!SET.sound;
   $("on_auto").checked = !!SET.auto; $("on_fadl").checked = !!SET.showFadl; $("on_ref").checked = !!SET.showRef; $("on_tk").checked = !!SET.tashkeel;
   document.querySelectorAll("#themechips button").forEach(b => b.classList.toggle("on", b.dataset.th === SET.theme));
 }
+$("on_hap").addEventListener("change",e=>{SET.haptics=e.target.checked;saveSet();});
+$("on_sound").addEventListener("change",e=>{SET.sound=e.target.checked;saveSet();});
 $("ssave").addEventListener("click", () => {
   const out = {};
   for(const id of ["morning", "evening"]){
@@ -824,6 +830,19 @@ function updateNextPrayer(){
 $("nextp").addEventListener("click", () => { buzz(8); show("prayer"); });
 
 function cityName(){ return PR.city >= 0 && CITIES[PR.city] ? CITIES[PR.city][0] : "موقعي الحالي"; }
+function updatePrayerClock(){
+  const now=new Date(),hour=now.getHours()%12,minute=now.getMinutes(),second=now.getSeconds();
+  // Rotate each complete SVG hand group around the shared dial center.
+  // Keeping the transform on a <g> avoids CSS transform-origin conflicts on SVG paths.
+  $("clockHour").setAttribute("transform","rotate("+((hour+minute/60)*30)+" 100 100)");
+  $("clockMinute").setAttribute("transform","rotate("+((minute+second/60)*6)+" 100 100)");
+  $("clockSecond").setAttribute("transform","rotate("+(second*6)+" 100 100)");
+  $("clockDigital").textContent=AR(pad2(now.getHours())+":"+pad2(minute));
+  if(screens.prayer.classList.contains("on")){
+    const next=nextPrayer();
+    if(next) $("pn_rem").textContent=remText(next.at-now)+" · "+cityName();
+  }
+}
 function renderPrayer(){
   // الخيارات
   $("p_city").innerHTML = (PR.city < 0 ? '<option value="-1">موقعي الحالي</option>' : "") + CITIES.map((c, i) => `<option value="${i}">${c[0]}</option>`).join("");
@@ -834,6 +853,7 @@ function renderPrayer(){
   if(hasApp()){try{AthkarApp.setAdhanEnabled(!!PR.adhan);}catch(e){}}
   $("p_nnote").textContent = hasApp() ? "يمكنك تجربة الصوت وإيقافه من الأزرار هنا. يعمل الأذان عند دخول الوقت ما دام الخيار مفعّلاً." : "تجربة الأذان والتنبيهات الصوتية متاحة داخل تطبيق أندرويد فقط.";
   // الأوقات
+  updatePrayerClock();
   const now = new Date(), tm = dayTimes(now), n = nextPrayer();
   $("plist").innerHTML = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"].map(k => {
     const past = tm[k] && tm[k] < now, isNext = n && n.p === k && n.at.toDateString() === now.toDateString();
@@ -1031,8 +1051,14 @@ refreshDyn();
 refreshHome();
 if(hasApp()){try{AthkarApp.setAdhanEnabled(!!PR.adhan);}catch(e){}}
 syncPrayerAlarms();
-setInterval(() => { if(screens.home.classList.contains("on")){ updateSky(); updateNextPrayer(); } if(screens.prayer.classList.contains("on")) renderPrayer(); if(screens.timedhikr.classList.contains("on"))renderTimeDhikr(); }, 60000);
-document.addEventListener("visibilitychange", () => { if(!document.hidden && screens.home.classList.contains("on")) refreshHome(); });
+setInterval(() => { if(screens.home.classList.contains("on")){ updateSky(); updateNextPrayer(); } if(screens.prayer.classList.contains("on")) updatePrayerClock(); if(screens.timedhikr.classList.contains("on"))renderTimeDhikr(); }, 1000);
+document.addEventListener("visibilitychange", () => {
+  if(!document.hidden){
+    // إعادة بناء أحداث الأيام السبعة عند عودة التطبيق، حتى لا تنتهي الجدولة بعد أسبوع.
+    syncPrayerAlarms();
+    if(screens.home.classList.contains("on")) refreshHome();
+  }
+});
 setTimeout(() => {
   const sp = $("splash"); sp.classList.add("out");
   setTimeout(() => sp.remove(), 900);

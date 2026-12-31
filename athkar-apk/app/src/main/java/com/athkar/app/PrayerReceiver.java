@@ -19,8 +19,10 @@ public class PrayerReceiver extends BroadcastReceiver {
             long t = intent.getLongExtra("t", 0);
             Prayers.scheduleNext(c);
             if (k == null || p == null || System.currentTimeMillis() - t > 10 * 60 * 1000L) return;
+            // تجاهل أي إنذار أذان قديم إذا عطّل المستخدم الخيار بعد جدولته.
+            if ("adhan".equals(k) && !Prayers.isAdhanEnabled(c)) return;
             show(c, k, p);
-            if ("adhan".equals(k) && Prayers.isAdhanEnabled(c)) {
+            if ("adhan".equals(k)) {
                 try { AdhanService.start(c); } catch (Exception ignored) { }
             }
         } catch (Exception ignored) { }
