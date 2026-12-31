@@ -11,7 +11,7 @@ const read = (...p) => fs.readFileSync(path.join(SRC, ...p), "utf8");
 const dataFiles = () =>
   fs.readdirSync(path.join(SRC, "js", "data")).filter(f => f.endsWith(".js")).sort().map(f => path.join("data", f));
 
-const CSS = ["fonts.css", "base.css", "app.css", "premium-v2.css"].map(f => path.join("css", f));
+const CSS = ["fonts.css", "base.css", "app.css", "premium-v2.css", "premium-editorial.css"].map(f => path.join("css", f));
 const JS = [...dataFiles(), "app.js"];
 
 function build() {
