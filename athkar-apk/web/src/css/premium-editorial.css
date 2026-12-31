@@ -344,3 +344,7 @@ html[data-theme="light"] #stats .calendar-dual b{color:#725a31}
   .screen{animation:none}
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
+
+
+/* Reader counter: preserve the 118px minimum touch target on standard phones. */
+#reader .counter{box-sizing:border-box;width:122px;height:122px;min-width:122px;min-height:122px;flex:0 0 122px}
