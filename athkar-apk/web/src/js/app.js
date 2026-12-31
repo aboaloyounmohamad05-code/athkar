@@ -236,6 +236,13 @@ function renderCats(){
 function go(m){ buzz(10); if(m === "custom"){ openCustom(); return; } start(m); }
 document.querySelectorAll("#rings [data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
 $("openAllDhikr").addEventListener("click", () => { buzz(8); show("alladhkar"); });
+document.querySelectorAll("#homeShortcuts .hs").forEach(b => b.addEventListener("click", () => {
+  buzz(8); const g = b.dataset.go;
+  if(g === "sunnah"){ show("quran"); const o = $("openSunnahLibrary"); if(o) o.click(); }
+  else if(g === "quran"){ show("quran"); const o = $("openQuranLibrary"); if(o) o.click(); }
+  else show(g);
+}));
+
 
 function renderTimeDhikr(){
   const m=suggestMode(),p=loadProg(m),done=doneToday(m)&&!p;
