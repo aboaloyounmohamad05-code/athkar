@@ -23,3 +23,15 @@ test("premium v2 stylesheet is part of the generated app and preserves the six a
     assert.match(out, new RegExp('id="' + id + '"'));
   }
 });
+
+test("independent editorial design is loaded after the base premium layer without changing app destinations", () => {
+  const out = build();
+  assert.match(out, /Premium editorial redesign — independent visual direction/);
+  assert.match(out, /--x-forest:#092b22/);
+  assert.match(out, /#prayer \.prayer-clock-panel/);
+  assert.match(out, /#quran \.mushaf-page/);
+  assert.match(out, /#reader \.counter/);
+  const v2 = out.indexOf("Premium v2 — coherent component system");
+  const editorial = out.indexOf("Premium editorial redesign — independent visual direction");
+  assert.ok(editorial > v2, "editorial layer must override the v2 design layer");
+});
