@@ -119,7 +119,7 @@ function fracOf(m){
 }
 
 /* ---------- التنقّل بين الشاشات ---------- */
-const screens = {home: $("home"), timedhikr: $("timedhikr"), alladhkar: $("alladhkar"), quran: $("quran"), stats: $("stats"), reader: $("reader"), finish: $("finish"), settings: $("settings"), tasbih: $("tasbih"), custom: $("customscr"), prayer: $("prayer")};
+const screens = {home: $("home"), timedhikr: $("timedhikr"), alladhkar: $("alladhkar"), duas: $("duas"), quran: $("quran"), stats: $("stats"), reader: $("reader"), finish: $("finish"), settings: $("settings"), tasbih: $("tasbih"), custom: $("customscr"), prayer: $("prayer")};
 let mode = "morning", idx = 0, counts = [];
 const hourNow = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
 const timeMode = () => { const h = hourNow(); return (h >= 4.5 && h < 15.5) ? "morning" : "evening"; };
@@ -141,12 +141,14 @@ const suggestMode = () => {
 
 function show(name){
   for(const k in screens) screens[k].classList.toggle("on", k === name);
-  const tabbed = ["home","timedhikr","alladhkar","quran","stats","tasbih","prayer"].includes(name);
+  const tabbed = ["home","timedhikr","alladhkar","duas","quran","stats","tasbih","prayer"].includes(name);
   document.body.classList.toggle("has-tabs", tabbed);
-  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.to === name));
+  const tabOf = {alladhkar:"home", duas:"home", timedhikr:"home", tasbih:"home"}[name] || name;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.to === tabOf));
   if(name === "home"){ document.body.dataset.mode = timeMode(); refreshDyn(); refreshHome(); }
   if(name === "timedhikr"){ refreshHome(); renderTimeDhikr(); }
   if(name === "alladhkar"){ refreshDyn(); renderCats(); refreshHome(); }
+  if(name === "duas") renderDuas();
   if(name === "quran") initQuran();
   if(name === "tasbih") renderTasbih();
   if(name !== "prayer") stopCompass();
@@ -236,13 +238,7 @@ function renderCats(){
 function go(m){ buzz(10); if(m === "custom"){ openCustom(); return; } start(m); }
 document.querySelectorAll("#rings [data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
 $("openAllDhikr").addEventListener("click", () => { buzz(8); show("alladhkar"); });
-document.querySelectorAll("#homeShortcuts .hs").forEach(b => b.addEventListener("click", () => {
-  buzz(8); const g = b.dataset.go;
-  if(g === "sunnah"){ show("quran"); const o = $("openSunnahLibrary"); if(o) o.click(); }
-  else if(g === "quran"){ show("quran"); const o = $("openQuranLibrary"); if(o) o.click(); }
-  else show(g);
-}));
-
+$("openDuas").addEventListener("click", () => { buzz(8); show("duas"); });
 function renderTimeDhikr(){
   const m=suggestMode(),p=loadProg(m),done=doneToday(m)&&!p;
   $("timeIcon").innerHTML='<svg class="ic"><use href="#'+META[m].icon+'"/></svg>';
@@ -981,6 +977,30 @@ function drawCompass(){
   $("q_note").textContent = "ابتعد عن المعادن والمغناطيس، وحرّك الهاتف على شكل ٨ لمعايرته. المسافة نحو " + AR(km) + " كم.";
 }
 
+/* ===================== الأدعية (نصوصها مولّدة من بيانات القرآن والصحيحين) ===================== */
+let duaCat = "";
+function duaRef(d){
+  if(d.k === "q") return d.sn + " · " + (d.a === d.b ? "الآية " + AR(d.a) : "الآيات " + AR(d.a) + "–" + AR(d.b));
+  return (d.k === "b" ? "صحيح البخاري" : "صحيح مسلم") + " · الحديث " + AR(d.n);
+}
+function duaItem(d){ return {tag: d.t, t: d.x, r: duaRef(d)}; }
+function renderDuas(){
+  const cats = [...new Set(DUAS.map(d => d.c))];
+  $("duaChips").innerHTML = ["", ...cats].map(c => '<button type="button" class="dchip' + (c === duaCat ? " on" : "") + '" data-c="' + c + '" role="tab" aria-selected="' + (c === duaCat) + '">' + (c || "الكل") + "</button>").join("");
+  const list = DUAS.map((d, i) => [d, i]).filter(([d]) => !duaCat || d.c === duaCat);
+  let last = "";
+  $("duaList").innerHTML = list.map(([d, i]) => {
+    const head = (!duaCat && d.c !== last) ? '<h3 class="dua-cat">' + d.c + "</h3>" : ""; last = d.c;
+    return head + '<article class="dua-card"><header><b>' + d.t + '</b></header><p class="dua-text">' + d.x + '</p><footer><span class="dua-ref">' + duaRef(d) + '</span><span class="dua-acts"><button type="button" class="dua-btn" data-share="' + i + '" aria-label="مشاركة ' + d.t + '"><svg class="ic"><use href="#i-share"/></svg><span>مشاركة</span></button><button type="button" class="dua-btn" data-copy="' + i + '" aria-label="نسخ ' + d.t + '"><svg class="ic"><use href="#i-copy"/></svg><span>نسخ</span></button></span></footer></article>';
+  }).join("");
+}
+$("duaChips").addEventListener("click", e => { const b = e.target.closest(".dchip"); if(!b) return; duaCat = b.dataset.c; renderDuas(); buzz(6); $("duas").scrollIntoView({block:"start"}); });
+$("duaList").addEventListener("click", e => {
+  const sh = e.target.closest("[data-share]"), cp = e.target.closest("[data-copy]");
+  if(sh) openShare(duaItem(DUAS[+sh.dataset.share]));
+  else if(cp){ const it = duaItem(DUAS[+cp.dataset.copy]); copyText(shareText(it)); }
+});
+
 /* ===================== المشاركة كنص أو صورة ===================== */
 let shareItem = null;
 function openShare(it){
@@ -1003,6 +1023,10 @@ $("sh_img").addEventListener("click", async () => {
     }
   }catch(e){ toast("تعذّر إنشاء الصورة"); }
 });
+function partsText(el, fb){
+  const kids = Array.from(el.children).map(k => k.textContent.replace(/\s+/g, " ").trim()).filter(Boolean);
+  return (kids.length ? kids.join(" · ") : el.textContent.replace(/\s+/g, " ").trim()) || fb;
+}
 function wrapText(g, text, maxW){
   const words = text.split(/\s+/), lines = []; let cur = "";
   for(const w of words){
@@ -1012,48 +1036,83 @@ function wrapText(g, text, maxW){
   if(cur) lines.push(cur);
   return lines;
 }
+function starPath(g, cx, cy, R, r, n){
+  g.beginPath();
+  for(let i = 0; i < n * 2; i++){
+    const ang = Math.PI * i / n - Math.PI / 2, rad = i % 2 ? r : R;
+    const x = cx + Math.cos(ang) * rad, y = cy + Math.sin(ang) * rad;
+    i ? g.lineTo(x, y) : g.moveTo(x, y);
+  }
+  g.closePath();
+}
+function ornamentRule(g, cx, y, half){
+  g.save(); g.strokeStyle = "#d8b46a"; g.fillStyle = "#d8b46a"; g.lineWidth = 2;
+  g.globalAlpha = .75;
+  g.beginPath(); g.moveTo(cx - half, y); g.lineTo(cx - 28, y); g.moveTo(cx + 28, y); g.lineTo(cx + half, y); g.stroke();
+  g.globalAlpha = 1; starPath(g, cx, y, 15, 7, 8); g.fill();
+  g.beginPath(); g.arc(cx - 44, y, 3.2, 0, 7); g.arc(cx + 44, y, 3.2, 0, 7); g.fill();
+  g.restore();
+}
 async function makeImage(it){
-  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
-  const g = c.getContext("2d");
+  const W = 1080, MINH = 1350, fam = "Qomra, Brackets, serif";
   try{ await document.fonts.load("70px Qomra"); await document.fonts.load("40px Brackets"); await document.fonts.ready; }catch(e){}
-  const fam = "Qomra, Brackets, serif";
+  const text = String(it.t || "").replace(/\s+/g, " ").trim();
+  const ref = String(it.r || "").replace(/\s+/g, " ").trim();
+  const tag = String(it.tag || "").replace(/\s+/g, " ").trim();
+  // القياس أولاً: حجم الخط يتدرج حسب الطول، والارتفاع يتمدد ليتسع النص كله
+  const m = document.createElement("canvas").getContext("2d"); m.direction = "rtl";
+  const maxW = 820, len = text.length;
+  const size = len <= 160 ? 68 : len <= 320 ? 58 : len <= 700 ? 50 : 44;
+  m.font = `${size}px ${fam}`;
+  const lines = wrapText(m, text, maxW), lh = Math.round(size * 1.85);
+  m.font = `34px ${fam}`;
+  const refLines = ref ? wrapText(m, ref, 800) : [];
+  const TOP = 420, textH = lines.length * lh;
+  const refH = refLines.length * 52;
+  const need = TOP + textH + 110 + refH + 230, H = Math.max(MINH, need), pad = Math.floor((H - need) / 2) - 20;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
   // الخلفية
-  let bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#176a52"); bg.addColorStop(1, "#06180f");
+  const bg = g.createLinearGradient(0, 0, W * .6, H); bg.addColorStop(0, "#176a52"); bg.addColorStop(1, "#06180f");
   g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  const glow = g.createRadialGradient(W / 2, 260, 20, W / 2, 260, 700); glow.addColorStop(0, "rgba(244,226,176,.22)"); glow.addColorStop(1, "rgba(244,226,176,0)");
-  g.fillStyle = glow; g.fillRect(0, 0, W, H);
-  // الإطار
+  const glow = g.createRadialGradient(W / 2, 260, 20, W / 2, 260, 720); glow.addColorStop(0, "rgba(244,226,176,.22)"); glow.addColorStop(1, "rgba(244,226,176,0)");
+  g.fillStyle = glow; g.fillRect(0, 0, W, Math.min(H, 1400));
+  // زخرفة النجوم الثمانية كنسيج خفيف
+  g.save(); g.strokeStyle = "rgba(216,180,106,.10)"; g.lineWidth = 1.4;
+  for(let y = 90; y < H; y += 150) for(let x = (Math.round(y / 150) % 2 ? 75 : 0); x < W + 75; x += 150){ starPath(g, x, y, 46, 26, 8); g.stroke(); }
+  g.restore();
+  // حجب النسيج خلف النص ليبقى مقروءاً
+  // الإطار المزدوج وزخارف الزوايا
   g.strokeStyle = "#d8b46a"; g.lineWidth = 4; g.strokeRect(44, 44, W - 88, H - 88);
   g.lineWidth = 1.5; g.globalAlpha = .6; g.strokeRect(62, 62, W - 124, H - 124); g.globalAlpha = 1;
+  g.fillStyle = "#d8b46a";
+  for(const [x, y] of [[44, 44], [W - 44, 44], [44, H - 44], [W - 44, H - 44]]){ starPath(g, x, y, 26, 12, 8); g.fill(); }
+  for(const x of [W / 2]){ starPath(g, x, 44, 16, 7, 8); g.fill(); starPath(g, x, H - 44, 16, 7, 8); g.fill(); }
+  // القوس (المحراب) أعلى الصورة
+  g.save(); g.strokeStyle = "#d8b46a"; g.lineWidth = 3; g.globalAlpha = .85;
+  g.beginPath(); g.moveTo(W / 2 - 90, 132); g.bezierCurveTo(W / 2 - 90, 96, W / 2 - 30, 90, W / 2, 66);
+  g.bezierCurveTo(W / 2 + 30, 90, W / 2 + 90, 96, W / 2 + 90, 132); g.stroke(); g.restore();
   g.direction = "rtl"; g.textAlign = "center"; g.textBaseline = "alphabetic";
-  // الرأس
-  g.fillStyle = "#f4e2b0"; g.font = `42px ${fam}`; g.fillText("بسم الله الرحمن الرحيم", W / 2, 140);
+  g.fillStyle = "#f4e2b0"; g.font = `44px ${fam}`; g.fillText("بسم الله الرحمن الرحيم", W / 2, 195);
   // الوسم
   g.font = `38px ${fam}`;
-  const tw = g.measureText(it.tag).width + 70, tx = (W - tw) / 2;
-  const pg = g.createLinearGradient(0, 180, 0, 240); pg.addColorStop(0, "#f7e7b5"); pg.addColorStop(1, "#d8b46a");
-  g.fillStyle = pg; g.beginPath(); g.roundRect ? g.roundRect(tx, 180, tw, 62, 31) : g.rect(tx, 180, tw, 62); g.fill();
-  g.fillStyle = "#2a1d00"; g.fillText(it.tag, W / 2, 224);
-  // النص: نصغّر الخط حتى يتسع
-  const text = it.t, maxW = 860, boxTop = 290, boxH = 640;
-  let size = 76, lines = [];
-  for(; size >= 30; size -= 4){
-    g.font = `${size}px ${fam}`; lines = wrapText(g, text, maxW);
-    if(lines.length * size * 1.85 <= boxH) break;
-  }
-  const lh = size * 1.85, total = lines.length * lh;
-  let y = boxTop + (boxH - total) / 2 + lh * .72;
-  g.fillStyle = "#fbf1d2";
+  const tw = Math.min(W - 200, g.measureText(tag).width + 80), tx = (W - tw) / 2;
+  const pg = g.createLinearGradient(0, 245, 0, 309); pg.addColorStop(0, "#f7e7b5"); pg.addColorStop(1, "#d8b46a");
+  g.fillStyle = pg; g.beginPath(); g.roundRect ? g.roundRect(tx, 245, tw, 64, 32) : g.rect(tx, 245, tw, 64); g.fill();
+  g.fillStyle = "#2a1d00"; g.fillText(tag, W / 2, 290, W - 240);
+  ornamentRule(g, W / 2, 358, 260);
+  // النص
+  g.font = `${size}px ${fam}`; g.fillStyle = "#fbf1d2";
+  let y = TOP + pad + lh * .72;
   for(const ln of lines){ g.fillText(ln, W / 2, y); y += lh; }
-  // الفاصل والمرجع
-  g.strokeStyle = "#d8b46a"; g.globalAlpha = .6; g.beginPath(); g.moveTo(W / 2 - 120, 985); g.lineTo(W / 2 + 120, 985); g.stroke(); g.globalAlpha = 1;
-  if(it.r){
-    g.font = `34px ${fam}`; g.fillStyle = "#c9d6c6";
-    const rl = wrapText(g, it.r, 840).slice(0, 3); let ry = 1050;
-    for(const ln of rl){ g.fillText(ln, W / 2, ry); ry += 52; }
-  }
+  // المرجع
+  const refTop = TOP + pad + textH + 40;
+  ornamentRule(g, W / 2, refTop, 200);
+  g.font = `34px ${fam}`; g.fillStyle = "#c9d6c6";
+  let ry = refTop + 68;
+  for(const ln of refLines){ g.fillText(ln, W / 2, ry); ry += 52; }
   // التذييل
-  g.fillStyle = "#d8b46a"; g.font = `44px ${fam}`; g.fillText("مسلم", W / 2, 1255);
+  g.fillStyle = "#d8b46a"; g.font = `46px ${fam}`; g.fillText("مسلم", W / 2, H - 120);
   return c.toDataURL("image/png");
 }
 
@@ -1075,7 +1134,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden && scr
 setTimeout(() => {
   const sp = $("splash"); sp.classList.add("out");
   setTimeout(() => sp.remove(), 900);
-}, 1500);
+}, 2100);
 
 /* ---------- القرآن والسنة: تحميل النص الكامل من مصدر خارجي موثق ---------- */
 let qData=null,hData=null,qLoadPromise=null,hLoadPromise={},qPage=1,qSurah=1,selectedHadithSource="bukhari",selectedHadithSection="1",hadithPage=0;
@@ -1139,7 +1198,7 @@ function loadQcf4Font(name){
 }
 async function renderMushafPage(page,direction="next"){
   if(!qData)return;
-  qPage=Math.max(1,Math.min(604,page));const requestedPage=qPage;
+  qPage=Math.max(1,Math.min(604,page));const requestedPage=qPage;clearVerseSel();
   $("quranResults").innerHTML='<div class="qcf4-loading" role="status">جارٍ تجهيز صفحة المصحف…</div>';
   try{
     const data=await loadQcf4Page(requestedPage);if(requestedPage!==qPage)return;
@@ -1148,11 +1207,12 @@ async function renderMushafPage(page,direction="next"){
     await Promise.all([...fonts].map(loadQcf4Font));if(requestedPage!==qPage)return;
     const highlightedWords=new Set();let verseWords=[];
     if(qHighlightVerse&&qHighlightVerse.page===requestedPage){for(const line of data.lines)for(const word of line.words||[]){verseWords.push(word);if(word.type==="end"&&word.verse_key){if(String(word.verse_key)===qHighlightVerse.key)verseWords.forEach(w=>highlightedWords.add(w));verseWords=[];}}}
+    const vkOf=new Map();{let buf=[];for(const line of data.lines)for(const word of line.words||[]){if(word.type==="end"&&word.verse_key){buf.push(word);buf.forEach(w=>vkOf.set(w,String(word.verse_key)));buf=[];}else if(word.type==="word"||word.type==="end")buf.push(word);}}
     const lines=data.lines.map(line=>'<div class="qcf4-line" data-line="'+AR(line.line)+'">'+(line.words||[]).map(word=>{
       const font=/^QCF4_(?:Hafs_\d{2}|QBSML)$/.test(word.font||"")?word.font:data.font;
       const label=word.type==="end"?(word.verse_key?"نهاية الآية "+word.verse_key:"علامة نهاية آية"):String(word.text||"");
       const mark=highlightedWords.has(word)?" qcf4-search-highlight":"";
-      return '<span class="qcf4-word type-'+qEsc(word.type||"word")+mark+'" style="font-family:\''+font+'\'" aria-label="'+qEsc(label)+'">'+qEsc(word.char||"")+'</span>';
+      return '<span class="qcf4-word type-'+qEsc(word.type||"word")+mark+'" style="font-family:\''+font+'\'"'+(vkOf.has(word)?' data-vk="'+vkOf.get(word)+'"':'')+' aria-label="'+qEsc(label)+'">'+qEsc(word.char||"")+'</span>';
     }).join("")+'</div>').join("");
     const stage=$("mushafStage");stage.classList.remove("page-turn-next","page-turn-prev");void stage.offsetWidth;stage.classList.add(direction==="prev"?"page-turn-prev":"page-turn-next");
     $("quranResults").innerHTML='<div class="mushaf-page qcf4-page" dir="rtl" aria-label="صفحة المصحف '+AR(requestedPage)+'">'+lines+'</div>';
@@ -1168,7 +1228,7 @@ async function renderMushafPage(page,direction="next"){
 // مشاركة آيات نتائج البحث مع اسم السورة ورقم الآية.
 function renderSurahSearchResults(hits){
   $("quranSearchResults").innerHTML=hits.length?'<div class="qsearch-results">'+hits.slice(0,60).map(({s,a})=>'<button class="search-hit" data-page="'+a.page+'" data-surah="'+s.number+'" data-ayah="'+a.numberInSurah+'"><b>'+qEsc(s.name)+' · الآية '+AR(a.numberInSurah)+'</b><span>'+qEsc(quranDisplayText(s.number,a))+'</span><em class="verse-share" data-share-verse="'+s.number+':'+a.numberInSurah+'">مشاركة الآية</em></button>').join("")+'</div>':'<div class="empty">لا توجد نتائج مطابقة.</div>';
-  $("quranSearchResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",e=>{if(e.target.closest("[data-share-verse]"))return;const p=+b.dataset.page,sn=+b.dataset.surah,an=+b.dataset.ayah;openSurah(sn);qHighlightVerse={page:p,key:sn+":"+an};renderMushafPage(p);}));$("quranSearchResults").querySelectorAll("[data-share-verse]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const [sn,an]=b.dataset.shareVerse.split(":").map(Number),s=qData.surahs.find(x=>x.number===sn),a=s&&s.ayahs.find(x=>x.numberInSurah===an);if(s&&a)openShare({tag:"القرآن الكريم",t:quranDisplayText(sn,a),r:"سورة "+s.name+" · الآية "+AR(an)});}));
+  $("quranSearchResults").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",e=>{if(e.target.closest("[data-share-verse]"))return;const p=+b.dataset.page,sn=+b.dataset.surah,an=+b.dataset.ayah;openSurah(sn);qHighlightVerse={page:p,key:sn+":"+an};renderMushafPage(p);}));$("quranSearchResults").querySelectorAll("[data-share-verse]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const [sn,an]=b.dataset.shareVerse.split(":").map(Number),s=qData.surahs.find(x=>x.number===sn),a=s&&s.ayahs.find(x=>x.numberInSurah===an);if(s&&a)openShare({tag:"القرآن الكريم",t:quranDisplayText(sn,a),r:surahLabel(s)+" · الآية "+AR(an)});}));
 }
 function buildQuranSearchIndex(){
   if(qSearchIndex)return Promise.resolve(qSearchIndex);if(qIndexBuilding)return qIndexBuilding;
@@ -1211,7 +1271,7 @@ function hadithCardMarkup(h){
   return '<article class="hadith-hit"><header class="hadith-card-head"><span class="hadith-card-source">'+source+'</span><span class="hadith-number">الحديث '+AR(number)+'</span></header><p class="hadith-card-text">'+qEsc(text)+'</p><footer class="hadith-card-foot"><span>ضمن: <strong>'+qEsc(section)+'</strong></span>'+(refNumber==null?'':'<span>رقمه في الكتاب: <strong>'+AR(refNumber)+'</strong></span>')+'</footer><button type="button" class="btn hadith-share" data-share-hadith="'+qEsc(String(number))+'">مشاركة الحديث </button></article>';
 }
 // مشاركة الحديث من البطاقة مع نصه ومصدره ورقمه.
-$("hadithResults").addEventListener("click",e=>{const b=e.target.closest("[data-share-hadith]");if(!b)return;const card=b.closest(".hadith-hit");const body=card&&card.querySelector(".hadith-card-text");const head=card&&card.querySelector(".hadith-card-head");const foot=card&&card.querySelector(".hadith-card-foot");if(body)openShare({tag:head?head.textContent.trim():"الحديث النبوي",t:body.textContent,r:(foot?foot.textContent:"")});});
+$("hadithResults").addEventListener("click",e=>{const b=e.target.closest("[data-share-hadith]");if(!b)return;const card=b.closest(".hadith-hit");const body=card&&card.querySelector(".hadith-card-text");const head=card&&card.querySelector(".hadith-card-head");const foot=card&&card.querySelector(".hadith-card-foot");if(body)openShare({tag:head?partsText(head,"الحديث النبوي"):"الحديث النبوي",t:body.textContent,r:foot?partsText(foot,""):""});});
 function renderHadithPage(){
   const items=hadithItemsForSection(selectedHadithSource,selectedHadithSection),pages=Math.max(1,Math.ceil(items.length/HADITH_PAGE_SIZE));hadithPage=Math.max(0,Math.min(hadithPage,pages-1));
   const shown=items.slice(hadithPage*HADITH_PAGE_SIZE,(hadithPage+1)*HADITH_PAGE_SIZE);
@@ -1245,6 +1305,11 @@ $("quranSearch").addEventListener("input",e=>{const term=e.target.value.trim();i
 $("mushafSearch").addEventListener("input",e=>scheduleQuranSearch(e.target.value,"reader"));
 $("hadithBooksSearch").addEventListener("input",e=>{clearTimeout(hSearchTimer);hSearchTimer=setTimeout(()=>renderHadithBooks(e.target.value),250);});
 $("hadithSearch").addEventListener("input",e=>scheduleHadithSearch(e.target.value));
+function surahLabel(s){const n=String(s.name||"");return n.replace(/[\u064B-\u0652\u0670]/g,"").startsWith("سورة")?n:"سورة "+n;}
+function clearVerseSel(){document.querySelectorAll(".qcf4-word.verse-sel").forEach(w=>w.classList.remove("verse-sel"));const b=$("verseBar");if(b)b.hidden=true;}
+$("quranResults").addEventListener("click",e=>{const w=e.target.closest("[data-vk]");if(!w){clearVerseSel();return;}const key=w.dataset.vk,[sn,an]=key.split(":").map(Number),s=qData&&qData.surahs.find(x=>x.number===sn),a=s&&s.ayahs.find(x=>x.numberInSurah===an);if(!a)return;document.querySelectorAll(".qcf4-word.verse-sel").forEach(x=>x.classList.remove("verse-sel"));$("quranResults").querySelectorAll('[data-vk="'+key+'"]').forEach(x=>x.classList.add("verse-sel"));const bar=$("verseBar");bar.hidden=false;bar.dataset.key=key;$("verseBarLabel").textContent=surahLabel(s)+" · الآية "+AR(an);});
+$("verseShare").addEventListener("click",()=>{const key=$("verseBar").dataset.key;if(!key)return;const [sn,an]=key.split(":").map(Number),s=qData.surahs.find(x=>x.number===sn),a=s.ayahs.find(x=>x.numberInSurah===an);openShare({tag:"القرآن الكريم",t:quranDisplayText(sn,a),r:surahLabel(s)+" · الآية "+AR(an)});});
+$("verseClose").addEventListener("click",clearVerseSel);
 $("quranPagePrev").addEventListener("click",()=>renderMushafPage(qPage-1,"prev"));
 $("quranPageNext").addEventListener("click",()=>renderMushafPage(qPage+1,"next"));
 $("hadithPrev").addEventListener("click",()=>{hadithPage--;renderHadithPage();});
